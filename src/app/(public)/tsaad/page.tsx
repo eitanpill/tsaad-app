@@ -129,7 +129,7 @@ export default async function LandingPage() {
         <div className="pt-hero-grid">
           <div className="pt-hero-text">
             <p className="pt-eyebrow">{L.hero.eyebrow}</p>
-            <h1 id="land-h1">{L.hero.title}</h1>
+            <h1 id="land-h1"><span className="pt-mark">{L.hero.title}</span></h1>
             <p className="pt-sub">
               <b>{L.hero.subtitle}</b>
               {L.hero.lead}

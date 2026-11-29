@@ -345,7 +345,7 @@ test.describe("day screen", () => {
     await expect(page.getByText("הסימון של יום 2 נסגר. אפשר לצפות בסרטון.")).toBeVisible();
     // the day's own content is shown, but nothing can be marked
     await expect(page.getByText(DAYS[1].habit.title).first()).toBeVisible();
-    await expect(page.locator("p.opening")).toHaveText(DAYS[1].opening.replace(" קחו נשימה אחת איתי, ומתחילים.", ""));
+    await expect(page.locator("p.opening")).toHaveText(DAYS[1].opening.replace(" קחו נשימה יחד איתי, מתחילים.", ""));
     await expect(page.getByRole("button", { name: /^(הרגל|תנועה|מדיטציה)/ })).toHaveCount(0);
     await expect(page.locator(".t-actions .ro-item")).toHaveCount(3);
     await expect(page.locator(".t-actions").getByText("לא סומן")).toHaveCount(3);
