@@ -4,6 +4,7 @@ import { copy } from "@/content/copy.he";
 import { requireUser } from "@/lib/auth/dal";
 import { LogoutForm } from "../_components/LogoutForm";
 import { DeleteAccountForm } from "./DeleteAccountForm";
+import { INTRO_PATH } from "@/content/intro";
 
 export const metadata: Metadata = { title: `${copy.account.title} | ${copy.brand.name}` };
 
@@ -26,6 +27,12 @@ export default async function AccountPage() {
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section className="t t-acc-legal" aria-labelledby="acc-intro-h">
+        <h2 id="acc-intro-h">{A.intro.heading}</h2>
+        <p className="acc-intro-lead">{A.intro.lead}</p>
+        <Link href={INTRO_PATH}>{A.intro.link}</Link>
       </section>
 
       <section className="t t-acc-out" aria-labelledby="acc-out-h">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { WithRoundPhoto } from "@/components/AvitalPhoto";
 import { SprigDoodle, SunDoodle } from "@/components/Doodles";
 import { copy } from "@/content/copy.he";
+import { INTRO_PATH } from "@/content/intro";
 import { fill, withStartDate } from "@/lib/format";
 import { liveWhen, type LiveSession } from "@/lib/live/model";
 import { timeTokens } from "@/lib/times";
@@ -156,6 +157,7 @@ export function BeforeStart({
         <div className="prep-links">
           <Link href="/reminders" className="btn-p">{B.remindersCta}</Link>
           <Link href="/install" className="btn-p btn-p--soft">{B.installCta}</Link>
+          <Link href={INTRO_PATH} className="btn-p btn-p--soft">{B.introCta}</Link>
         </div>
       </section>
 

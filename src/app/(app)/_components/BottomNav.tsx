@@ -18,10 +18,10 @@ function isCurrent(pathname: string, href: string): boolean {
   return href === "/path" && pathname.startsWith("/day/");
 }
 
-/** ניווט תחתון. מסך ההתקנה (/install) הוא צעד הדרכה בלי ניווט, כמו בעיצוב. */
+/** ניווט תחתון. מסך ההתקנה (/install) ומסך סרטון ההסבר (/intro) הם צעדי הדרכה בלי ניווט, כמו בעיצוב. */
 export function BottomNav() {
   const pathname = usePathname();
-  if (pathname === "/install") return null;
+  if (pathname === "/install" || pathname === "/intro") return null;
   return (
     <nav className="bnav" aria-label={copy.a11y.mainNav}>
       {ITEMS.map(({ href, label, Icon }) => (
