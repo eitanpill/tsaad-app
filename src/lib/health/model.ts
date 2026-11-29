@@ -1,26 +1,26 @@
 /**
- * הצהרת הבריאות: גרסת הנוסח והאפשרויות. בלי server-only, כדי שהטופס והבדיקות יוכלו לייבא.
- * כל שינוי בנוסח ההצהרה (copy.health) מחייב גרסה חדשה כאן: מי שאישר גרסה קודמת יתבקש לאשר שוב.
+ * הצהרת הבריאות: גרסת הנוסח. בלי server-only, כדי שהטופס והבדיקות יוכלו לייבא.
+ * כל שינוי בנוסח ההצהרה (copy.health.declaration) מחייב גרסה חדשה כאן: מי שאישר גרסה קודמת יתבקש לאשר שוב.
+ * 2026-11-29b: לפי אביטל, תיבת סימון אחת עם הצהרה (במקום בחירה בין שתי אפשרויות ושלושה אישורים).
  */
-export const HEALTH_DECLARATION_VERSION = "2026-11-29";
+export const HEALTH_DECLARATION_VERSION = "2026-11-29b";
 
-export const HEALTH_STATUSES = ["no_known_condition", "doctor_cleared"] as const;
+/** הערכים שהטבלה מקבלת (CHECK במסד). ההצהרה הנוכחית שומרת תמיד את הראשון: "אין מגבלה רפואית, באחריותי". */
+export const HEALTH_STATUSES = [
+  "no_known_condition",
+  "doctor_cleared",
+] as const;
 export type HealthStatus = (typeof HEALTH_STATUSES)[number];
 
-/** שלוש ההתחייבויות שחייבים לסמן (שמות השדות בטופס). */
-export const HEALTH_CONFIRMS = ["listen", "notMedical", "truthful"] as const;
+/** שם תיבת הסימון בטופס. */
+export const HEALTH_AGREE_FIELD = "agree";
 
-export type HealthFormInput = { status: unknown; confirms: Record<string, unknown> };
-export type HealthFormError = "statusRequired" | "confirmRequired";
+export type HealthFormError = "confirmRequired";
 
-/** ולידציה של הטופס, בלי אמון בלקוח: אפשרות אחת מהשתיים, וכל שלוש ההתחייבויות מסומנות. */
-export function parseHealthForm(input: HealthFormInput): { ok: true; status: HealthStatus } | { ok: false; error: HealthFormError } {
-  const status = input.status;
-  if (typeof status !== "string" || !(HEALTH_STATUSES as readonly string[]).includes(status)) {
-    return { ok: false, error: "statusRequired" };
-  }
-  for (const c of HEALTH_CONFIRMS) {
-    if (input.confirms[c] !== "on") return { ok: false, error: "confirmRequired" };
-  }
-  return { ok: true, status: status as HealthStatus };
+/** ולידציה בשרת, בלי אמון בלקוח: התיבה חייבת להיות מסומנת. */
+export function parseHealthForm(input: {
+  agree: unknown;
+}): { ok: true; status: HealthStatus } | { ok: false; error: HealthFormError } {
+  if (input.agree !== "on") return { ok: false, error: "confirmRequired" };
+  return { ok: true, status: "no_known_condition" };
 }

@@ -14,7 +14,9 @@ export const HEALTH_PATH = "/health";
  */
 export async function requireParticipant(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES)) return user;
-  if (!(await hasCurrentDeclaration(getDb(), user.userId))) redirect(HEALTH_PATH);
+  if (isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES))
+    return user;
+  if (!(await hasCurrentDeclaration(getDb(), user.userId)))
+    redirect(HEALTH_PATH);
   return user;
 }
