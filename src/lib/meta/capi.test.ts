@@ -59,7 +59,7 @@ describe("meta conversions api", () => {
     const r = await sendCheckoutEvent({ pixelId: "1102227115079573", token: "tok", testCode: "TEST1" }, base, f as unknown as typeof fetch);
     expect(r).toEqual({ ok: true, status: 200 });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://graph.facebook.com/v23.0/1102227115079573/events");
+    expect(url).toBe("https://graph.facebook.com/v24.0/1102227115079573/events");
     expect(url).not.toContain("tok");
     const body = JSON.parse(String(init.body));
     expect(body.access_token).toBe("tok");
