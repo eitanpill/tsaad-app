@@ -396,6 +396,9 @@
 | `admin.participants.link.issueReset` | קישור איפוס סיסמה |  |
 | `admin.participants.link.issueActivateFor` | קישור הפעלה חדש עבור {name} |  |
 | `admin.participants.link.issueResetFor` | קישור איפוס סיסמה עבור {name} |  |
+| `admin.participants.metaPurchase.button` | שליחת הרכישה למטא |  |
+| `admin.participants.metaPurchase.buttonFor` | שליחת הרכישה של {name} למטא |  |
+| `admin.participants.metaPurchase.hint` | לרכישה שקרתה לפני שהשליחה האוטומטית למטא עלתה. לחיצה נוספת לא נספרת פעמיים. |  |
 | `admin.participants.disable.button` | השבתה |  |
 | `admin.participants.disable.enable` | הפעלה מחדש |  |
 | `admin.participants.disable.buttonFor` | השבתה של {name} |  |
@@ -427,10 +430,14 @@
 | `admin.participants.errors.disabledUser` | החשבון מושבת. הפעילו אותו מחדש כדי להנפיק קישור. |  |
 | `admin.participants.errors.confirmMismatch` | שם המשתמש שהוקלד לא תואם. לא נמחק כלום. |  |
 | `admin.participants.errors.invalidDay` | בחרו יום בין 0 ל־14. |  |
+| `admin.participants.errors.metaNotEligible` | אפשר לשלוח רכישה למטא רק להרשמה אחרי תשלום שקרתה לפני שהשליחה האוטומטית עלתה, ובתוך 7 ימים. |  |
+| `admin.participants.errors.metaOff` | השליחה למטא כבויה כרגע (בהגדרות ב־Vercel). לא נשלח כלום. |  |
+| `admin.participants.errors.metaFailed` | מטא לא קיבלה את האירוע. נסו שוב מאוחר יותר. |  |
 | `admin.participants.done.disabled` | {name} הושבת/ה. |  |
 | `admin.participants.done.enabled` | {name} הופעל/ה מחדש. |  |
 | `admin.participants.done.deleted` | המשתתף נמחק. |  |
 | `admin.participants.done.previewStopped` | התצוגה המקדימה הופסקה. |  |
+| `admin.participants.done.metaSent` | הרכישה של {name} נשלחה למטא. |  |
 | `admin.previewBanner.text` | מצב תצוגה מקדימה: יום {n} |  |
 | `admin.previewBanner.textBefore` | מצב תצוגה מקדימה: לפני ההתחלה (יום 0) |  |
 | `admin.previewBanner.label` | תצוגה מקדימה |  |
@@ -1060,4 +1067,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 890 מחרוזות.
+סך הכול 897 מחרוזות.

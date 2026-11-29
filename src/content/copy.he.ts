@@ -459,6 +459,11 @@ export const copy = {
         issueActivateFor: "קישור הפעלה חדש עבור {name}",
         issueResetFor: "קישור איפוס סיסמה עבור {name}",
       },
+      metaPurchase: {
+        button: "שליחת הרכישה למטא",
+        buttonFor: "שליחת הרכישה של {name} למטא",
+        hint: "לרכישה שקרתה לפני שהשליחה האוטומטית למטא עלתה. לחיצה נוספת לא נספרת פעמיים.",
+      },
       disable: {
         button: "השבתה",
         enable: "הפעלה מחדש",
@@ -497,12 +502,16 @@ export const copy = {
         disabledUser: "החשבון מושבת. הפעילו אותו מחדש כדי להנפיק קישור.",
         confirmMismatch: "שם המשתמש שהוקלד לא תואם. לא נמחק כלום.",
         invalidDay: "בחרו יום בין 0 ל־14.",
+        metaNotEligible: "אפשר לשלוח רכישה למטא רק להרשמה אחרי תשלום שקרתה לפני שהשליחה האוטומטית עלתה, ובתוך 7 ימים.",
+        metaOff: "השליחה למטא כבויה כרגע (בהגדרות ב־Vercel). לא נשלח כלום.",
+        metaFailed: "מטא לא קיבלה את האירוע. נסו שוב מאוחר יותר.",
       },
       done: {
         disabled: "{name} הושבת/ה.",
         enabled: "{name} הופעל/ה מחדש.",
         deleted: "המשתתף נמחק.",
         previewStopped: "התצוגה המקדימה הופסקה.",
+        metaSent: "הרכישה של {name} נשלחה למטא.",
       },
     },
     previewBanner: {

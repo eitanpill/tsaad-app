@@ -8,7 +8,10 @@ export type ErrorKey =
   | "self"
   | "disabledUser"
   | "confirmMismatch"
-  | "invalidDay";
+  | "invalidDay"
+  | "metaNotEligible"
+  | "metaOff"
+  | "metaFailed";
 
 /** מצב של טופס ניהול. קישור חד־פעמי חוזר רק כאן (בזיכרון הדפדפן), ולא נשמר בשום מקום. */
 export type AdminState =
