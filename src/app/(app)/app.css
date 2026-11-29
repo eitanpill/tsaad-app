@@ -1049,3 +1049,31 @@ html:has(.bnav) { scroll-padding-bottom: 100px; }
 .act .mark .dot { position: static; margin: 0; inset: auto; }
 .act .did { font-size: 12px; font-weight: 700; line-height: 1.1; }
 .marks-head { display: flex; flex-direction: column; gap: 2px; }
+
+/* Explainer video (/intro): the skip link sits right under the lead; the vertical video fits the screen height. */
+.intro-skip { margin-top: 12px; }
+.intro-video { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.intro-player {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  max-height: 72vh;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  border-radius: var(--radius-btn);
+  background: #000;
+}
+.intro-cc { text-align: center; }
+.intro-transcript summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.intro-transcript summary:focus-visible, .intro-transcript summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.intro-transcript__body p { margin: 0 0 8px; }
+.intro-next { display: flex; }
+.intro-next .btn-p { flex: 1; }
+.acc-intro-lead { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
