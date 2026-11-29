@@ -127,7 +127,6 @@ export default async function LivePage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={joinLabel(focus.day)}
-            aria-describedby="live-reg"
           >
             <LiveIcon />
             {copy.live.join}
@@ -139,7 +138,6 @@ export default async function LivePage() {
             type="button"
             className="lv-join lv-join--off"
             aria-disabled="true"
-            aria-describedby="live-reg"
           >
             <LiveIcon />
             {focus.state === "open" ? copy.live.linkMissing : copy.live.linkOpensLater}
@@ -147,9 +145,6 @@ export default async function LivePage() {
         )}
         {focus.state !== "passed" ? calendarLink(focus) : null}
         {attendance(focus)}
-        <span id="live-reg" className="lv-note">
-          {copy.live.linkRegisteredOnly}
-        </span>
       </section>
 
       {/* Every session, in order (opening, day 7, day 14). The tiles below carry the actions of the sessions that are not in focus. */}

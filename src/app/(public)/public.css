@@ -107,6 +107,9 @@
 .pub-land .pt p { font-size: 16px; line-height: 1.6; }
 .pub-land .pt-hero { padding: 22px 24px 32px; }
 .pub-land .pt-hero h1 { margin-top: 18px; }
+/* שם האתגר במרכז ומודגש (הערת אביטל 2026-11-26): קו מרקר רך מאחורי הטקסט. הטקסט עצמו נשאר בצבע הרגיל, כך שהניגודיות לא משתנה. */
+.pub-land .pt-hero h1 { text-align: center; }
+.pub-land .pt-hero h1 .pt-mark { background: linear-gradient(transparent 66%, #F6D3C1 66%, #F6D3C1 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 6px; }
 .pub-land .pt-sub { margin: 14px 0 22px; font-size: 17px; }
 .pub-land .pt-sub b { margin-bottom: 4px; }
 .pt-hero-grid { display: flex; flex-direction: column; gap: 22px; }

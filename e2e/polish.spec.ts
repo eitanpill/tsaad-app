@@ -26,7 +26,7 @@ const TT = {
   day14Late: "2026-12-14T22:30:00+02:00",
   offerExpired: "2026-12-16T21:01:00+02:00",
 };
-const INVITE = "קחו נשימה אחת איתי, ומתחילים.";
+const INVITE = "קחו נשימה יחד איתי, מתחילים.";
 
 let s: Session;
 async function seed(rows: Array<[number, string]>) {
@@ -64,7 +64,7 @@ test.describe("server A", () => {
     await seed([]);
     const { ctx, page } = await open(browser, s, TT.day4Morning, "/today");
     await expect(page.getByRole("heading", { level: 2, name: "מה עשיתי היום" })).toBeVisible();
-    await expect(page.getByText("התנועה והמדיטציה נמצאות בסרטון של היום. אחרי שעשיתם, מסמנים כאן.")).toBeVisible();
+    await expect(page.getByText("אחרי התרגול והמדיטציה של היום, מסמנים כאן מה עשיתם.")).toBeVisible();
     for (const a of ["habit", "move", "meditate"]) {
       const b = page.locator(`[data-action-key="4:${a}"]`);
       await expect(b).toContainText("עשיתי");
@@ -85,7 +85,7 @@ test.describe("server A", () => {
   test("evening: no 'ומתחילים'", async ({ browser }) => {
     await seed([]);
     const { ctx, page } = await open(browser, s, TT.day4Evening, "/today");
-    await expect(page.locator("p.opening")).toHaveText("יום 4. ההרגל של היום: 7 דקות אמבטיית שמש.");
+    await expect(page.locator("p.opening")).toHaveText("יום 4. ההרגל של היום: 5 דקות של אמבטיית שמש.");
     await ctx.close();
   });
 

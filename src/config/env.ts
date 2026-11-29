@@ -151,6 +151,20 @@ export const envSchema = z.object({
       .regex(/^([A-Za-z0-9_-]*,){0,13}[A-Za-z0-9_-]*$/, "up to 14 comma-separated ids"),
   ),
 
+  /**
+   * הקלטות המדיטציה (שמע): מארח ה־Pull Zone של Bunny Storage (למשל tsaad-audio.b-cdn.net). בלעדיו אין נגן שמע.
+   */
+  BUNNY_AUDIO_HOST: optional(z.string().regex(/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.b-cdn\.net$/, "a *.b-cdn.net hostname")),
+  /** נתיבי קובצי השמע של ימים 1..14 בתוך ה־Pull Zone, מופרדים בפסיקים לפי הסדר; מקום ריק = אין עדיין הקלטה ליום. */
+  BUNNY_AUDIO_FILES: optional(
+    z
+      .string()
+      .regex(/^([A-Za-z0-9_./-]*,){0,13}[A-Za-z0-9_./-]*$/, "up to 14 comma-separated file paths")
+      .refine((v) => !v.split(",").some((p) => p.includes("..") || p.startsWith("/") || p.includes("//")), "no '..', leading '/' or '//'"),
+  ),
+  /** מפתח Token Authentication של ה־Pull Zone (Security → Token Authentication). אופציונלי; כשמוגדר, כל קישור לשמע נחתם לשעתיים. */
+  BUNNY_AUDIO_TOKEN_KEY: optional(z.string().min(1)),
+
   VAPID_PUBLIC_KEY: optional(z.string().min(1)),
   VAPID_PRIVATE_KEY: optional(z.string().min(1)),
   VAPID_SUBJECT: optional(
@@ -191,12 +205,16 @@ export const envSchema = z.object({
   /** "notice" (ברירת מחדל, וגם לכל ערך אחר): נטען עם באנר שמאפשר לסרב. "optin": נטען רק אחרי "אישור". */
   META_PIXEL_CONSENT: optional(z.string().max(16)),
   /**
-   * Conversions API (Purchase מהשרת על הרשמה חדשה, src/lib/meta/capi.ts). סוד: רק ב־Vercel, לעולם לא בקוד.
-   * META_CAPI_MODE: off (ברירת מחדל) | test (עם META_CAPI_TEST_CODE, רק ב־Test events) | live. ערך לא תקין = כבוי, בלי להפיל.
+   * Conversions API של מטא (סוד: רק ב־Vercel, לעולם לא בקוד; src/lib/meta/capi.ts). שני שימושים:
+   * 1. InitiateCheckout מהשרת בלחיצה על "להרשמה" בדף המכירה (/go/challenge), עם אותו event_id של הפיקסל. פועל כשיש טוקן ו־META_PIXEL_ID.
+   * 2. Purchase מהשרת על הרשמה חדשה מ־GHL. נשלט ב־META_CAPI_MODE: off (ברירת מחדל) | test (עם META_CAPI_TEST_CODE) | live. ערך לא תקין = כבוי.
    */
   META_CAPI_TOKEN: optional(z.string().max(600)),
   META_CAPI_MODE: optional(z.string().max(16)),
+  /** אופציונלי: קוד מלשונית Test events ב־Events Manager, לבדיקה בלבד. להסיר אחרי הבדיקה. */
   META_CAPI_TEST_CODE: optional(z.string().max(64)),
+  /** Microsoft Clarity בדף המכירה בלבד (מזהה הפרויקט, למשל zl35x0m4al). לא הוגדר או לא תקין = לא נטען. אותו באנר הסכמה של הפיקסל. */
+  CLARITY_PROJECT_ID: optional(z.string().max(32)),
   /** ערך utm_campaign לכל הצעה (מצייני המקום [UTM_SESSION] ו־[UTM_YESODOT]). */
   OFFER_UTM_SESSION: optional(utmValue),
   OFFER_UTM_BUNDLE: optional(utmValue),

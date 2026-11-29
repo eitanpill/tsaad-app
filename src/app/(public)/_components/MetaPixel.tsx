@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { copy } from "@/content/copy.he";
-import { META_CONSENT_KEY, META_SCRIPT_URL, type MetaConsentMode } from "@/lib/meta/pixel";
+import { fill } from "@/lib/format";
+import { META_CONSENT_KEY, META_SCRIPT_URL, clarityScriptUrl, type MetaConsentMode } from "@/lib/meta/pixel";
 
 type Choice = "granted" | "denied";
 type Fbq = ((...args: unknown[]) => void) & {
@@ -14,7 +15,8 @@ type Fbq = ((...args: unknown[]) => void) & {
   version: string;
   disablePushState?: boolean;
 };
-type MetaWindow = Window & { fbq?: Fbq; _fbq?: Fbq };
+type Clarity = ((...args: unknown[]) => void) & { q?: unknown[][] };
+type MetaWindow = Window & { fbq?: Fbq; _fbq?: Fbq; clarity?: Clarity };
 
 const P = copy.landing.pixel;
 
@@ -33,6 +35,15 @@ function saveChoice(v: Choice) {
   } catch {
     // אחסון חסום: ההחלטה תקפה רק לביקור הזה.
   }
+}
+
+function newEventId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 /**
@@ -65,23 +76,75 @@ function loadPixel(pixelId: string): Fbq {
 }
 
 /**
+ * Microsoft Clarity, בגרסת TypeScript של הקוד הרשמי: תור clarity(), והסקריפט נטען מהקוד שלנו ('strict-dynamic').
+ * Clarity מסתירה בעצמה תוכן של שדות קלט (ובדף המכירה אין שדות כאלה). פעם אחת לחלון.
+ */
+function loadClarity(projectId: string): Clarity {
+  const w = window as MetaWindow;
+  if (w.clarity) return w.clarity;
+  const c = function (...args: unknown[]) {
+    (c.q = c.q || []).push(args);
+  } as Clarity;
+  w.clarity = c;
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = clarityScriptUrl(projectId);
+  document.head.appendChild(s);
+  return c;
+}
+
+/** עצירת Clarity: בלי עוגיות מכאן והלאה, וסיום ההקלטה (סירוב, או יציאה מדף המכירה בתוך האפליקציה). */
+function stopClarity(c: Clarity | null) {
+  if (!c) return;
+  c("consent", false);
+  c("stop");
+}
+
+/**
  * פיקסל מטא בדף המכירה: PageView בטעינה, ViewContent כשמגיעים לחלק "מה מקבלים" ([data-meta-viewcontent]),
  * ו־InitiateCheckout בלחיצה על כל כפתור הרשמה (הקישורים ל־/go/challenge, כולל הכפתור הצף).
  * הרכישה עצמה מתבצעת בדף התשלום החיצוני, ולכן Purchase נשלח מהשרת (lib/meta/capi.ts), לא מכאן.
  * באנר קטן (לא חוסם, בלי מלכודת פוקוס) מודיע ומאפשר לסרב; ההחלטה נשמרת במכשיר. בלי JavaScript: אין פיקסל ואין באנר.
  */
-export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: MetaConsentMode; value: number }) {
+export function MetaPixel({
+  pixelId,
+  clarityId = null,
+  mode,
+  value,
+}: {
+  pixelId: string | null;
+  clarityId?: string | null;
+  mode: MetaConsentMode;
+  value: number;
+}) {
   const [banner, setBanner] = useState(false);
   const fbqRef = useRef<Fbq | null>(null);
+  const clarityRef = useRef<Clarity | null>(null);
+  const startedRef = useRef(false);
   const bannerRef = useRef<HTMLElement | null>(null);
 
   const start = useCallback(() => {
-    if (fbqRef.current) return;
-    const fbq = loadPixel(pixelId);
-    fbq("consent", "grant");
-    fbq("track", "PageView");
-    fbqRef.current = fbq;
-  }, [pixelId]);
+    if (startedRef.current) return;
+    startedRef.current = true;
+    if (pixelId) {
+      const fbq = loadPixel(pixelId);
+      fbq("consent", "grant");
+      fbq("track", "PageView");
+      fbqRef.current = fbq;
+    }
+    if (clarityId) {
+      const c = loadClarity(clarityId);
+      c("consent");
+      clarityRef.current = c;
+    }
+  }, [pixelId, clarityId]);
+
+  const stop = useCallback(() => {
+    fbqRef.current?.("consent", "revoke");
+    fbqRef.current = null;
+    stopClarity(clarityRef.current);
+    clarityRef.current = null;
+  }, []);
 
   useEffect(() => {
     const choice = readChoice();
@@ -90,10 +153,16 @@ export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: Met
     setBanner(choice === null);
 
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a[href]");
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || !fbqRef.current) return;
-      if (new URL((a as HTMLAnchorElement).href, location.href).pathname !== "/go/challenge") return;
-      fbqRef.current("track", "InitiateCheckout", { value, currency: "ILS" });
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== "/go/challenge") return;
+      // מזהה אירוע משותף: הפיקסל שולח אותו כאן, והשרת (/go → Conversions API) שולח אותו שוב; מטא סופרת פעם אחת.
+      // ה־eid נוסף לקישור רק כשהפיקסל פעיל, ולכן השרת שולח רק למי שלא סירב.
+      const eid = newEventId();
+      url.searchParams.set("eid", eid);
+      a.href = url.pathname + url.search;
+      fbqRef.current("track", "InitiateCheckout", { value, currency: "ILS" }, { eventID: eid });
     };
     document.addEventListener("click", onClick);
 
@@ -119,11 +188,11 @@ export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: Met
     return () => {
       io?.disconnect();
       document.removeEventListener("click", onClick);
-      // יציאה מדף המכירה בתוך האפליקציה: הפיקסל נשאר בזיכרון, אבל לא שולח יותר כלום.
-      fbqRef.current?.("consent", "revoke");
-      fbqRef.current = null;
+      // יציאה מדף המכירה בתוך האפליקציה: הסקריפטים נשארים בזיכרון, אבל לא שולחים יותר כלום.
+      stop();
+      startedRef.current = false;
     };
-  }, [mode, start, value]);
+  }, [mode, start, stop, value]);
 
   // בזמן שהבאנר פתוח הכפתור הצף מוסתר (שניהם בתחתית המסך ואסור שאחד יכסה את השני).
   useEffect(() => {
@@ -138,10 +207,7 @@ export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: Met
   const decide = (v: Choice) => {
     saveChoice(v);
     if (v === "granted") start();
-    else {
-      fbqRef.current?.("consent", "revoke");
-      fbqRef.current = null;
-    }
+    else stop();
     // הפוקוס היה על כפתור שנעלם: מחזירים אותו לתוכן (2.4.3).
     if (bannerRef.current?.contains(document.activeElement)) {
       const main = document.getElementById("main");
@@ -157,7 +223,9 @@ export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: Met
   return (
     <section ref={bannerRef} className="pt-consent" aria-label={P.region} data-mode={mode}>
       <p>
-        {mode === "optin" ? P.optin : P.notice}{" "}
+        {fill(mode === "optin" ? P.optin : P.notice, {
+          tools: [pixelId ? P.tools.meta : null, clarityId ? P.tools.clarity : null].filter(Boolean).join(P.tools.join),
+        })}{" "}
         <Link href="/legal/privacy#p-pixel" className="plink">
           {P.more}
         </Link>

@@ -41,7 +41,7 @@ h1 { letter-spacing: -0.01em; }
 }
 .t-hero { background: var(--sky); }
 .t-hero h1 { font-size: 40px; line-height: 1.05; }
-.t-hero p, .t-hero .opening { font-size: 16px; line-height: 1.6; color: var(--maroon); font-weight: 400; max-width: 30ch; }
+.t-hero p, .t-hero .opening, .t-hero .opening-note { font-size: 16px; line-height: 1.6; color: var(--maroon); font-weight: 400; max-width: 30ch; }
 .t-hero .eyebrow-s { color: var(--maroon); }
 .hero-sun { margin-block: -18px 0; animation: flowbreathe 6s ease-in-out infinite; transform-origin: center; }
 @keyframes flowbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
@@ -69,6 +69,16 @@ h1 { letter-spacing: -0.01em; }
 .video-cap { padding: 14px 8px 2px; }
 .video-cap h2 { font-size: 21px; }
 .video-cap span { background: transparent; padding: 0; font-weight: 500; }
+/* Meditation audio: a soft pebble under the video with the browser's own player (keyboard and screen reader friendly). */
+.t-audio { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 18px; background: var(--sky, #EDF5FD); color: var(--maroon); border-radius: var(--peb-2, var(--peb-1)); box-shadow: var(--shadow-lift); }
+.audio-cap h2 { margin: 0; font-size: 19px; font-weight: 800; }
+.audio-cap p { margin: 2px 0 0; font-size: 15px; }
+.audio-el { display: block; width: 100%; min-height: 44px; border-radius: 24px; }
+/* :focus, not :focus-visible: Chrome moves focus into the player's own controls, where :focus-visible does not reach the host. */
+.audio-el:focus, .audio-el:focus-within { outline: 3px solid var(--forest); outline-offset: 3px; }
+.t-audio .video-note { padding: 0; }
+.audio-err { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.audio-err p { margin: 0; font-size: 15px; font-weight: 700; }
 .video-len { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
 .video-len__opt {
   position: relative;
@@ -84,7 +94,9 @@ h1 { letter-spacing: -0.01em; }
   box-shadow: var(--shadow-lift);
   cursor: pointer;
 }
-.video-len__opt:nth-child(odd) { border-radius: var(--peb-btn-2); }
+.video-len__legend { grid-column: 1 / -1; float: inline-start; width: 100%; padding: 0 4px; margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.video-len__legend + .video-len__opt { clear: both; }
+.video-len__opt:nth-child(even) { border-radius: var(--peb-btn-2); }
 .video-len__opt input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .video-len__opt label { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .video-len__label { font-family: var(--font-heading), 'Noto Sans Hebrew', sans-serif; font-size: 16px; font-weight: 800; }
@@ -270,3 +282,10 @@ h1 { letter-spacing: -0.01em; }
   .btn-group { transition: none; }
   .btn-group:hover { transform: none; }
 }
+
+/* משפט הבוקר של אביטל (מעל שורת הפתיחה), וההסבר המקופל "למה ההרגל הזה?". summary בגובה 44px לפחות. */
+.t-hero .opening-note { font-weight: 500; }
+.habit-why { margin-top: 10px; max-width: 34ch; }
+.habit-why summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 500; color: var(--terracotta-text); text-decoration: underline; text-underline-offset: 3px; }
+.habit-why[open] summary { margin-bottom: 2px; }
+.t-hero .habit-why p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--maroon); max-width: none; }

@@ -89,7 +89,6 @@ export function BeforeStart({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={copy.a11y.live.join0}
-          aria-describedby="open-live-note"
         >
           <LiveIcon />
           {L.join}
@@ -97,7 +96,7 @@ export function BeforeStart({
       ) : opening.state === "passed" ? (
         <p className="lv-join lv-join--off">{L.ended}</p>
       ) : (
-        <button type="button" className="lv-join lv-join--off" aria-disabled="true" aria-describedby="open-live-note">
+        <button type="button" className="lv-join lv-join--off" aria-disabled="true">
           <LiveIcon />
           {opening.state === "open" ? L.linkMissing : L.linkOpensLater}
         </button>
@@ -107,9 +106,6 @@ export function BeforeStart({
           {L.addToCalendar}
         </a>
       ) : null}
-      <span id="open-live-note" className="lv-note">
-        {L.linkRegisteredOnly}
-      </span>
     </section>
   ) : null;
   return (
@@ -164,10 +160,6 @@ export function BeforeStart({
       </section>
 
       {openingIsToday ? null : liveCard}
-
-      <section className="t t-note ar-note">
-        <p>{copy.locked.schedule}</p>
-      </section>
     </div>
   );
 }

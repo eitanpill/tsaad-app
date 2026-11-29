@@ -29,7 +29,9 @@ import { GroupJoin } from "./GroupJoin";
 import { HabitChecklist, habitKey, type HabitRow } from "./HabitChecklist";
 import { PathStrip } from "./PathStrip";
 import { Ring } from "./Ring";
+import { AudioTile } from "./AudioTile";
 import { VideoTile } from "./VideoTile";
+import { HabitWhy } from "../_components/HabitWhy";
 
 export type BoardProps = {
   schedule: Schedule;
@@ -47,9 +49,13 @@ export type BoardProps = {
   /** הכותרת (h1): הברכה, עם השם הפרטי כשיש; ביום לייב: ההודעה על המפגש. */
   hero: string;
   /** משפט הפתיחה בצילום של היום (רק כשיש יום פתוח), או null. invite: "קחו נשימה... ומתחילים", רק כשמתאים לשעה (נקבע בשרת). */
-  opening: { lead: string; invite: string | null } | null;
+  opening: { note: string | null; lead: string; invite: string | null; why: string } | null;
   videoAvailableLong: boolean;
   videoAvailableShort: boolean;
+  /** הקלטת מדיטציה הוגדרה ליום (נגן שמע מתחת לסרטון). */
+  audioAvailable: boolean;
+  /** תצוגה מקדימה של מנהל: בחירת אורך התרגול מוצגת תמיד. */
+  previewing: boolean;
   /** תמונה ממוזערת של סרטון היום (רק כשהוגדרו מארח ומזהה), או null. */
   poster: string | null;
   /** חלון ההצעה של יום 14 פתוח (נקבע בשרת): מוסיף קישור להצעות באריח הסיום. */
@@ -211,12 +217,14 @@ export function TodayBoard(p: BoardProps) {
         <SunDoodle className="hero-sun" size={64} />
         {p.eyebrow ? <span className="eyebrow-s">{p.eyebrow}</span> : null}
         <h1 id="hero-h">{p.hero}</h1>
+        {p.opening?.note && !finished && !ended ? <p className="opening-note">{p.opening.note}</p> : null}
         {p.opening ? (
           <p className="opening">
             {p.opening.lead}
             {p.opening.invite && todaySteps === 0 && !finished && !ended ? ` ${p.opening.invite}` : null}
           </p>
         ) : null}
+        {p.opening ? <HabitWhy why={p.opening.why} /> : null}
       </section>
 
       <GroupJoin />
@@ -257,7 +265,8 @@ export function TodayBoard(p: BoardProps) {
 
       {p.day ? (
         <div className="ar-video">
-          <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} />
+          <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
+          {p.audioAvailable || actionsForDay(p.day).includes("meditate") ? <AudioTile day={p.day} available={p.audioAvailable} /> : null}
         </div>
       ) : null}
 

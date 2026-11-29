@@ -8,10 +8,11 @@ import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth/dal";
 import { fill } from "@/lib/format";
 import { getAppClock } from "@/lib/preview/context";
-import { OPENING_INVITE, dayOpeningLead, dayTitles } from "@/lib/today/titles";
+import { OPENING_INVITE, dayNote, dayOpeningLead, dayTitles } from "@/lib/today/titles";
 import { listCompletions } from "@/lib/today/completions";
 import { listDayHabitChecks } from "@/lib/habits/checks";
 import { getHabitList } from "@/lib/habits/list";
+import { getAudioConfig, hasAudio } from "@/lib/today/audio";
 import { getVideoConfig, hasVideo, posterUrl } from "@/lib/today/video";
 import { firstNameOf } from "@/lib/today/first-name";
 import { actionKey, greetingKey, nextBoundary, todayModel } from "@/lib/today/view";
@@ -27,7 +28,7 @@ export const metadata: Metadata = { title: `${copy.nav.today} | ${copy.brand.nam
 
 export default async function TodayPage() {
   const user = await requireUser();
-  const { now, schedule } = await getAppClock();
+  const { now, schedule, previewDay } = await getAppClock();
   const cfg = getConfig();
   const model = todayModel(now, schedule);
 
@@ -81,7 +82,13 @@ export default async function TodayPage() {
   const opening =
     day === null
       ? null
-      : { lead: dayOpeningLead(day), invite: greetingKey(now, tz) !== "evening" && !(todayLive && !liveAhead) ? OPENING_INVITE : null };
+      : {
+          // משפט הבוקר של אביטל: לא בערב (הוא כתוב לבוקר).
+          note: greetingKey(now, tz) !== "evening" ? dayNote(day).note : null,
+          lead: dayOpeningLead(day),
+          invite: greetingKey(now, tz) !== "evening" && !(todayLive && !liveAhead) ? OPENING_INVITE : null,
+          why: dayNote(day).why,
+        };
   const boundaries = [nextBoundary(now, schedule), todayLive ? nextLiveChange([todayLive]) : null]
     .filter((d): d is Date => d !== null)
     .map((d) => d.getTime());
@@ -119,6 +126,8 @@ export default async function TodayPage() {
         olderChecked={olderChecked}
         videoAvailableLong={day !== null && hasVideo(day, getVideoConfig(cfg.env))}
         videoAvailableShort={day !== null && hasVideo(day, getVideoConfig(cfg.env), "short")}
+        audioAvailable={day !== null && hasAudio(day, getAudioConfig(cfg.env))}
+        previewing={previewDay !== null}
         poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST) : null}
         offerOpen={offerOpen}
         nextChangeIso={next ? next.toISOString() : null}

@@ -41,6 +41,7 @@ const ALLOWED_PLACEHOLDERS = new Set([
 // Variables the code fills in at render time.
 const ALLOWED_TOKENS = new Set([
   "done",
+  "tools", // landing.pixel: the measurement tools that are on (MetaPixel.tsx)
   "page",
   "pages",
   "until",
@@ -130,34 +131,33 @@ describe("days", () => {
     }
   });
 
-  it("matches Pit's content file for a few anchor days", () => {
+  it("matches Avital's final scripts (2026-11-23) for a few anchor days", () => {
     expect(DAYS[0].habit.title).toBe("כוס מים חמימים עם לימון כשקמים");
-    expect(DAYS[0].movement.title).toBe("מתיחת בוקר עדינה בעמידה");
-    expect(DAYS[3].habit.title).toBe("7 דקות אמבטיית שמש");
+    expect(DAYS[0].movement.title).toBe("איפוס לכל הגוף בעמידה");
+    expect(DAYS[3].habit.title).toBe("5 דקות של אמבטיית שמש");
     expect(DAYS[3].movement.title).toBe("חיזוק פלג גוף תחתון");
-    expect(DAYS[3].meditation.title).toBe("להקשיב ל־3 צלילים סביבכם");
+    expect(DAYS[3].meditation.title).toBe("4 דקות של הקשבה לצלילים סביבנו");
     expect(DAYS[11].habit.title).toBe("חצי שעה בלי מסכים לפני השינה");
     expect(DAYS[13].habit.title).toBe("לבחור את ההרגלים שממשיכים איתם");
   });
 
-  it("keeps the approved short title on day 13 meditation, with Pit's long wording as detail", () => {
-    expect(DAYS[12].meditation.title).toBe("7 דקות מודרכות: לבחור הרגלים מיטיבים");
-    expect(DAYS[12].meditation.detail).toBe(
-      "7 דקות מודרכות על הרגלים: מה עומד מאחוריהם ולמה חשוב לבחור בהרגלים מיטיבים",
-    );
+  it("gives day N a meditation of N minutes (at least 3) on non-live days, with no detail lines", () => {
+    for (const d of DAYS.filter((x) => !x.live)) {
+      expect(d.meditation.title.startsWith(`${Math.max(3, d.day)} דקות`), d.meditation.title).toBe(true);
+    }
     const withDetail = DAYS.flatMap((d) => [d.habit, d.movement, d.meditation]).filter((a) => a.detail);
-    expect(withDetail).toHaveLength(1);
+    expect(withDetail).toHaveLength(0);
   });
 
   it("has a filmed opening line per day that names the day and the habit", () => {
     for (const d of DAYS) {
       expect(d.opening.startsWith(`יום ${d.day}. ההרגל של היום: `), d.opening).toBe(true);
-      expect(d.opening.endsWith("קחו נשימה אחת איתי, ומתחילים."), d.opening).toBe(true);
+      expect(d.opening.endsWith("קחו נשימה יחד איתי, מתחילים."), d.opening).toBe(true);
       expect(d.opening.includes('"'), d.opening).toBe(false);
-      expect(d.opening).toBe(`יום ${d.day}. ההרגל של היום: ${d.habit.title}. קחו נשימה אחת איתי, ומתחילים.`);
+      expect(d.opening).toBe(`יום ${d.day}. ההרגל של היום: ${d.habit.title}. קחו נשימה יחד איתי, מתחילים.`);
     }
     expect(DAYS[11].opening).toBe(
-      "יום 12. ההרגל של היום: חצי שעה בלי מסכים לפני השינה. קחו נשימה אחת איתי, ומתחילים.",
+      "יום 12. ההרגל של היום: חצי שעה בלי מסכים לפני השינה. קחו נשימה יחד איתי, מתחילים.",
     );
   });
 

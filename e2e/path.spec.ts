@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { DAYS } from "../src/content/days";
+import { HEALTH_DECLARATION_VERSION } from "../src/lib/health/model";
 
 /**
  * השביל (/path) והמסך של יום (/day/[n]): מצבי האבנים לפי שעון השרת (שעון הבדיקות, ראו today.spec.ts), נעילה,
@@ -40,6 +41,7 @@ test.beforeAll(async ({ browser }) => {
     [username, `${username}@example.test`],
   );
   userId = r.rows[0].id as string;
+  await pool.query(`insert into health_declarations (user_id, version, status) values ($1, $2, 'no_known_condition')`, [userId, HEALTH_DECLARATION_VERSION]);
   const token = randomBytes(32).toString("base64url");
   await pool.query(
     `insert into activation_tokens (user_id, token_hash, purpose, expires_at) values ($1, $2, 'activate', now() + interval '30 minutes')`,
@@ -345,7 +347,7 @@ test.describe("day screen", () => {
     await expect(page.getByText("הסימון של יום 2 נסגר. אפשר לצפות בסרטון.")).toBeVisible();
     // the day's own content is shown, but nothing can be marked
     await expect(page.getByText(DAYS[1].habit.title).first()).toBeVisible();
-    await expect(page.locator("p.opening")).toHaveText(DAYS[1].opening.replace(" קחו נשימה אחת איתי, ומתחילים.", ""));
+    await expect(page.locator("p.opening")).toHaveText(DAYS[1].opening.replace(" קחו נשימה יחד איתי, מתחילים.", ""));
     await expect(page.getByRole("button", { name: /^(הרגל|תנועה|מדיטציה)/ })).toHaveCount(0);
     await expect(page.locator(".t-actions .ro-item")).toHaveCount(3);
     await expect(page.locator(".t-actions").getByText("לא סומן")).toHaveCount(3);

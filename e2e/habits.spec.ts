@@ -27,7 +27,7 @@ test("day 3 shows three habits, only the last is new; toggles persist after relo
   const { ctx, page } = await open(browser, s, DAY3, "/today");
   await expect(page.getByRole("checkbox")).toHaveCount(3);
   await expect(page.getByText("חדש היום")).toHaveCount(1);
-  await expect(page.getByRole("checkbox", { name: /חצי שעה בלי טלפון מרגע ההתעוררות.*חדש היום/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /רבע שעה בלי טלפון מרגע ההתעוררות.*חדש היום/ })).toBeVisible();
   await expectReflowAndTargets(page);
   await axe(page);
 
@@ -43,7 +43,7 @@ test("day 3 shows three habits, only the last is new; toggles persist after relo
   await expect(page.getByText("כוס ריקה")).toBeVisible();
 
   // the new habit IS the habit step: the cup fills and the existing habit button shows pressed
-  const fresh = page.getByRole("checkbox", { name: /חצי שעה בלי טלפון מרגע ההתעוררות/ });
+  const fresh = page.getByRole("checkbox", { name: /רבע שעה בלי טלפון מרגע ההתעוררות/ });
   await fresh.focus();
   await page.keyboard.press("Space");
   await expect(fresh).toBeChecked();
@@ -53,14 +53,14 @@ test("day 3 shows three habits, only the last is new; toggles persist after relo
 
   await page.reload();
   await expect(page.getByRole("checkbox", { name: /כוס מים חמימים עם לימון/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /חצי שעה בלי טלפון/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /רבע שעה בלי טלפון/ })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /לסדר את המיטה/ })).not.toBeChecked();
   await expect(page.getByText("2 מתוך 3 הרגלים")).toBeVisible();
   await axe(page);
 
   // unticking via the existing habit button clears the checklist item (single source of truth)
   await page.getByRole("button", { pressed: true, name: /הרגל/ }).click();
-  await expect(page.getByRole("checkbox", { name: /חצי שעה בלי טלפון/ })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /רבע שעה בלי טלפון/ })).not.toBeChecked();
   await ctx.close();
 });
 

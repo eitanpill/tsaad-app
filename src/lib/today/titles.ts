@@ -20,8 +20,14 @@ export function dayOpening(day: number): string {
   return DAYS[day - 1].opening;
 }
 
-/** סוף משפט הפתיחה, הזמנה להתחיל ("קחו נשימה אחת איתי, ומתחילים."). מתאים רק לפני שמתחילים את היום. */
-export const OPENING_INVITE = "קחו נשימה אחת איתי, ומתחילים.";
+/** משפט הבוקר של אביטל ליום אחד, וההסבר למה ההרגל. אותו כלל: רק ליום שנפתח. */
+export function dayNote(day: number): { note: string; why: string } {
+  const d = DAYS[day - 1];
+  return { note: d.note, why: d.habitWhy };
+}
+
+/** סוף משפט הפתיחה, הזמנה להתחיל ("קחו נשימה יחד איתי, מתחילים."). מתאים רק לפני שמתחילים את היום. */
+export const OPENING_INVITE = "קחו נשימה יחד איתי, מתחילים.";
 
 /** משפט הפתיחה בלי ההזמנה: "יום N. ההרגל של היום: ...". לימים שעברו, לערב, ואחרי שכבר סימנו. */
 export function dayOpeningLead(day: number): string {

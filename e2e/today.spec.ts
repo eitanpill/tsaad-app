@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { HEALTH_DECLARATION_VERSION } from "../src/lib/health/model";
 
 /**
  * מסך "היום": מצבים, נגישות (axe), מקלדת, תנועה, CSP וסימון. השעון של השרת מוזרק לבקשות דרך הכותרת
@@ -42,6 +43,7 @@ async function activate(browser: Browser, username: string) {
     [username, `${username}@example.test`],
   );
   const id = r.rows[0].id as string;
+  await pool.query(`insert into health_declarations (user_id, version, status) values ($1, $2, 'no_known_condition')`, [id, HEALTH_DECLARATION_VERSION]);
   const token = randomBytes(32).toString("base64url");
   await pool.query(
     `insert into activation_tokens (user_id, token_hash, purpose, expires_at) values ($1, $2, 'activate', now() + interval '30 minutes')`,
@@ -139,7 +141,7 @@ test.describe("states (axe, copy, server clock)", () => {
     await expect(page.locator(".t-hero .eyebrow-s")).toHaveCount(0);
     await expect(page.locator(".chip")).toHaveText("יום 1 מתוך 14");
     await expect(page.locator("p.opening")).toHaveText(
-      "יום 1. ההרגל של היום: כוס מים חמימים עם לימון כשקמים. קחו נשימה אחת איתי, ומתחילים.",
+      "יום 1. ההרגל של היום: כוס מים חמימים עם לימון כשקמים. קחו נשימה יחד איתי, מתחילים.",
     );
     await expect(page.getByRole("img", { name: "הכוס של היום, ריקה" })).toBeVisible();
     await expect(page.getByRole("img", { name: "0 ימים של תרגול" })).toBeVisible();
@@ -356,8 +358,10 @@ test.describe("shell, motion, video, CSP", () => {
     }
     expect(order[0]).toBe("דילוג לתוכן");
     // the long/short choice is one tab stop (a radio group), before the play button
+    // the meditation audio player sits right under the video, before the actions
     // the WhatsApp group button sits right under the heading, before the path strip
-    expect(order.slice(1, 8)).toEqual(["YOGIT, למסך היום", "עצירת אנימציה", expect.stringContaining("להצטרפות לקבוצ"), expect.stringContaining("ימים של תרגול"), expect.stringContaining("התרגול המלא"), expect.stringContaining("הפעלת סרטון"), expect.stringMatching(/^הרגל/)]);
+    // "why this habit?" (a closed details) is the first stop inside the hero
+    expect(order.slice(1, 9)).toEqual(["YOGIT, למסך היום", "עצירת אנימציה", "למה ההרגל הזה?", expect.stringContaining("להצטרפות לקבוצ"), expect.stringContaining("ימים של תרגול"), expect.stringContaining("התרגול המלא"), expect.stringContaining("הפעלת סרטון"), "הקלטת המדיטציה של יום 1"]);
     // focus ring is drawn
     const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
     expect(outline).toBe("solid");
