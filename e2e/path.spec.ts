@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { DAYS } from "../src/content/days";
+import { HEALTH_DECLARATION_VERSION } from "../src/lib/health/model";
 
 /**
  * השביל (/path) והמסך של יום (/day/[n]): מצבי האבנים לפי שעון השרת (שעון הבדיקות, ראו today.spec.ts), נעילה,
@@ -40,6 +41,7 @@ test.beforeAll(async ({ browser }) => {
     [username, `${username}@example.test`],
   );
   userId = r.rows[0].id as string;
+  await pool.query(`insert into health_declarations (user_id, version, status) values ($1, $2, 'no_known_condition')`, [userId, HEALTH_DECLARATION_VERSION]);
   const token = randomBytes(32).toString("base64url");
   await pool.query(
     `insert into activation_tokens (user_id, token_hash, purpose, expires_at) values ($1, $2, 'activate', now() + interval '30 minutes')`,

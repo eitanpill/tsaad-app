@@ -207,6 +207,29 @@ export const habitChecks = pgTable(
   ],
 );
 
+/**
+ * הצהרת בריאות: שלב חובה אחרי ההרשמה, לפני הכניסה לאפליקציה. שורה אחת לכל משתמש (נדרס כשמאשרים גרסה חדשה).
+ * נשמר רק המינימום: איזו גרסה של הנוסח אושרה, מתי, ואיזו משתי האפשרויות סומנה. בלי אבחנות, תרופות או טקסט חופשי.
+ * נמחק יחד עם החשבון (cascade).
+ */
+export const healthDeclarations = pgTable(
+  "health_declarations",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** גרסת הנוסח (HEALTH_DECLARATION_VERSION). שינוי בנוסח = גרסה חדשה = מבקשים לאשר שוב. */
+    version: text("version").notNull(),
+    /** no_known_condition: לא ידוע על מגבלה. doctor_cleared: יש מצב רפואי, הריון או פציעה, ויש אישור רופא. */
+    status: text("status").notNull(),
+    acceptedAt: ts("accepted_at").notNull().defaultNow(),
+  },
+  (t) => [
+    check("health_declarations_status", sql`${t.status} in ('no_known_condition', 'doctor_cleared')`),
+    check("health_declarations_version", sql`char_length(${t.version}) between 1 and 32`),
+  ],
+);
+
 export const pushSubscriptions = pgTable(
   "push_subscriptions",
   {

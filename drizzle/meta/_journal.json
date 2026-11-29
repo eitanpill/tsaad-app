@@ -127,6 +127,13 @@
       "when": 1795015520272,
       "tag": "0017_reminder_log_evening_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795925006778,
+      "tag": "0018_health_declarations",
+      "breakpoints": true
     }
   ]
 }
