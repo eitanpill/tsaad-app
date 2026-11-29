@@ -35,6 +35,15 @@ function saveChoice(v: Choice) {
   }
 }
 
+function newEventId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 /**
  * הקוד הרשמי של מטא, בגרסת TypeScript: תור fbq, והסקריפט fbevents.js נטען כ־<script> שנוצר מהקוד שלנו
  * (מותר ב־CSP דרך 'strict-dynamic', בלי סקריפט inline). פעם אחת לחלון.
@@ -89,10 +98,16 @@ export function MetaPixel({ pixelId, mode, value }: { pixelId: string; mode: Met
     setBanner(choice === null);
 
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a[href]");
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || !fbqRef.current) return;
-      if (new URL((a as HTMLAnchorElement).href, location.href).pathname !== "/go/challenge") return;
-      fbqRef.current("track", "InitiateCheckout", { value, currency: "ILS" });
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== "/go/challenge") return;
+      // מזהה אירוע משותף: הפיקסל שולח אותו כאן, והשרת (/go → Conversions API) שולח אותו שוב; מטא סופרת פעם אחת.
+      // ה־eid נוסף לקישור רק כשהפיקסל פעיל, ולכן השרת שולח רק למי שלא סירב.
+      const eid = newEventId();
+      url.searchParams.set("eid", eid);
+      a.href = url.pathname + url.search;
+      fbqRef.current("track", "InitiateCheckout", { value, currency: "ILS" }, { eventID: eid });
     };
     document.addEventListener("click", onClick);
     return () => {

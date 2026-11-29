@@ -45,7 +45,28 @@ describe("MetaPixel", () => {
     fireEvent.click(screen.getByText("login"));
     fireEvent.click(screen.getByText("join"));
     const tracked = calls().filter((c) => c[0] === "track");
-    expect(tracked).toEqual([["track", "PageView"], ["track", "InitiateCheckout", { value: 79, currency: "ILS" }]]);
+    expect(tracked).toHaveLength(2);
+    expect(tracked[0]).toEqual(["track", "PageView"]);
+    const [, name, data, opts] = tracked[1] as [string, string, unknown, { eventID: string }];
+    expect(name).toBe("InitiateCheckout");
+    expect(data).toEqual({ value: 79, currency: "ILS" });
+    expect(opts.eventID).toMatch(/^[0-9a-f-]{36}$/);
+    // the same id goes to the server (/go → Conversions API) for deduplication
+    expect(screen.getByText("join").getAttribute("href")).toBe(`/go/challenge?eid=${opts.eventID}`);
+    expect(screen.getByText("login").getAttribute("href")).toBe("/login");
+  });
+
+  it("after 'no thanks' a signup click gets no event id (so the server sends nothing either)", () => {
+    render(
+      <>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- כמו כפתורי ההרשמה בדף */}
+        <a href="/go/challenge">join</a>
+        <MetaPixel pixelId="123456789" mode="notice" value={79} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: P.decline }));
+    fireEvent.click(screen.getByText("join"));
+    expect(screen.getByText("join").getAttribute("href")).toBe("/go/challenge");
   });
 
   it("'no thanks' revokes, remembers, and the next visit loads nothing", () => {
