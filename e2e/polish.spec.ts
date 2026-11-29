@@ -64,7 +64,7 @@ test.describe("server A", () => {
     await seed([]);
     const { ctx, page } = await open(browser, s, TT.day4Morning, "/today");
     await expect(page.getByRole("heading", { level: 2, name: "מה עשיתי היום" })).toBeVisible();
-    await expect(page.getByText("אחרי התרגול והמדיטציה של היום, מסמנים כאן מה עשיתם.")).toBeVisible();
+    await expect(page.getByText("התנועה בסרטון של היום, והמדיטציה בהקלטה שמתחתיו. אחרי שעשיתם, מסמנים כאן.")).toBeVisible();
     for (const a of ["habit", "move", "meditate"]) {
       const b = page.locator(`[data-action-key="4:${a}"]`);
       await expect(b).toContainText("עשיתי");
