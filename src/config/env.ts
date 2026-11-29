@@ -204,6 +204,17 @@ export const envSchema = z.object({
   META_PIXEL_ID: optional(z.string().max(64)),
   /** "notice" (ברירת מחדל, וגם לכל ערך אחר): נטען עם באנר שמאפשר לסרב. "optin": נטען רק אחרי "אישור". */
   META_PIXEL_CONSENT: optional(z.string().max(16)),
+  /**
+   * Conversions API של מטא (סוד: רק ב־Vercel, לעולם לא בקוד; src/lib/meta/capi.ts). שני שימושים:
+   * 1. InitiateCheckout מהשרת בלחיצה על "להרשמה" בדף המכירה (/go/challenge), עם אותו event_id של הפיקסל. פועל כשיש טוקן ו־META_PIXEL_ID.
+   * 2. Purchase מהשרת על הרשמה חדשה מ־GHL. נשלט ב־META_CAPI_MODE: off (ברירת מחדל) | test (עם META_CAPI_TEST_CODE) | live. ערך לא תקין = כבוי.
+   */
+  META_CAPI_TOKEN: optional(z.string().max(600)),
+  META_CAPI_MODE: optional(z.string().max(16)),
+  /** אופציונלי: קוד מלשונית Test events ב־Events Manager, לבדיקה בלבד. להסיר אחרי הבדיקה. */
+  META_CAPI_TEST_CODE: optional(z.string().max(64)),
+  /** Microsoft Clarity בדף המכירה בלבד (מזהה הפרויקט, למשל zl35x0m4al). לא הוגדר או לא תקין = לא נטען. אותו באנר הסכמה של הפיקסל. */
+  CLARITY_PROJECT_ID: optional(z.string().max(32)),
   /** ערך utm_campaign לכל הצעה (מצייני המקום [UTM_SESSION] ו־[UTM_YESODOT]). */
   OFFER_UTM_SESSION: optional(utmValue),
   OFFER_UTM_BUNDLE: optional(utmValue),

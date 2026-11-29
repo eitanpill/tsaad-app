@@ -1,10 +1,14 @@
+import { after } from "next/server";
 import { getConfig } from "@/config";
+import { copy } from "@/content/copy.he";
+import { getAppOrigin } from "@/lib/auth/config";
 import { getDb } from "@/db";
 import { clientIp } from "@/lib/auth/request";
 import { logger } from "@/lib/logger";
 import { ClickLimiter, isPrefetchOrBot } from "@/lib/offer/click-limit";
 import { isOfferKey, recordOfferClick, type OfferKey } from "@/lib/offer/clicks";
 import { getOfferLinks } from "@/lib/offer/config";
+import { capiConfig, sendCheckoutEvent, validEventId } from "@/lib/meta/capi";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const limiter = new ClickLimiter();
@@ -34,8 +38,38 @@ export async function GET(req: Request, ctx: { params: Promise<{ offer: string }
     } catch (e) {
       logger.error("offer click count failed", { offer: t.offer, error: e });
     }
+    sendMetaCheckout(req, t.offer);
   }
   return redirectTo(t.url);
+}
+
+/**
+ * Conversions API (src/lib/meta/capi.ts): רק להרשמה לאתגר, רק עם eid תקין מדף המכירה (= הפיקסל פעיל והמבקר לא סירב),
+ * ורק כשהוגדרו META_PIXEL_ID ו־META_CAPI_TOKEN. נשלח אחרי שההפניה כבר יצאה (after), וכשל רק נרשם.
+ */
+function sendMetaCheckout(req: Request, offer: OfferKey) {
+  if (offer !== "challenge") return;
+  const cfg = capiConfig(getConfig().env);
+  const eventId = validEventId(new URL(req.url).searchParams.get("eid"));
+  if (!cfg || !eventId) return;
+  let origin: string;
+  try {
+    origin = getAppOrigin() || new URL(req.url).origin;
+  } catch {
+    origin = new URL(req.url).origin;
+  }
+  const event = {
+    eventId,
+    sourceUrl: `${origin}/tsaad`,
+    ip: clientIp(req.headers),
+    userAgent: req.headers.get("user-agent"),
+    cookieHeader: req.headers.get("cookie"),
+    value: Number(copy.landing.price.amount),
+  };
+  after(async () => {
+    const r = await sendCheckoutEvent(cfg, event);
+    if (!r.ok) logger.error("meta capi send failed", { status: r.status ?? null });
+  });
 }
 
 /** HEAD: אותה תשובה, בלי ספירה (בודקי קישורים ותצוגות מקדימות). */
