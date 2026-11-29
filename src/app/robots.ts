@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/live",
           "/reminders",
           "/install",
+          "/intro",
           "/offer",
           "/yesodot",
           "/account",
