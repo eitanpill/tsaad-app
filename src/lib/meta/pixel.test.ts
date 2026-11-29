@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMetaPixelPath, metaConsentMode, metaPixelId } from "./pixel";
+import { clarityProjectId, isMetaPixelPath, metaConsentMode, metaPixelId } from "./pixel";
 
 describe("meta pixel config", () => {
   it("accepts only a numeric pixel id", () => {
@@ -18,5 +18,9 @@ describe("meta pixel config", () => {
     expect(isMetaPixelPath("/tsaad")).toBe(true);
     expect(isMetaPixelPath("/tsaad/")).toBe(true);
     for (const p of ["/", "/today", "/login", "/tsaad-x", "/tsaad/x", "/legal/privacy"]) expect(isMetaPixelPath(p)).toBe(false);
+  });
+  it("clarity project id: letters and digits only", () => {
+    expect(clarityProjectId("zl35x0m4al")).toBe("zl35x0m4al");
+    for (const bad of [undefined, "", "zl35", "zl35x0m4al/../x", "a b c d e f", "zl35x0m4al\"'"]) expect(clarityProjectId(bad)).toBeNull();
   });
 });

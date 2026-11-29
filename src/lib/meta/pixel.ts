@@ -31,3 +31,16 @@ export const META_SCRIPT_URL = `${META_SCRIPT_ORIGIN}/en_US/fbevents.js`;
 
 /** מפתח ההחלטה בדפדפן (localStorage, רק במכשיר הזה). */
 export const META_CONSENT_KEY = "yogit-meta-consent";
+
+/**
+ * Microsoft Clarity (מפות חום והקלטות גלילה), גם הוא בדף המכירה בלבד ותחת אותו באנר ואותה החלטה של הפיקסל.
+ * המזהה מ־CLARITY_PROJECT_ID (אותיות וספרות). בלי מזהה תקין: לא נטען וה־CSP לא משתנה.
+ */
+export const CLARITY_ID_RE = /^[a-z0-9]{6,20}$/i;
+export const CLARITY_ORIGINS = "https://*.clarity.ms https://c.bing.com";
+export const clarityScriptUrl = (id: string) => `https://www.clarity.ms/tag/${id}`;
+
+export function clarityProjectId(raw: string | undefined | null): string | null {
+  const v = raw?.trim();
+  return v && CLARITY_ID_RE.test(v) ? v : null;
+}

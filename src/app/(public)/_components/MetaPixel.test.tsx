@@ -5,7 +5,7 @@ import { copy } from "@/content/copy.he";
 import { META_CONSENT_KEY, META_SCRIPT_URL } from "@/lib/meta/pixel";
 import { MetaPixel } from "./MetaPixel";
 
-type W = Window & { fbq?: { queue: unknown[][] }; _fbq?: unknown };
+type W = Window & { fbq?: { queue: unknown[][] }; _fbq?: unknown; clarity?: { q?: unknown[][] } };
 const P = copy.landing.pixel;
 const calls = () => (window as W).fbq?.queue ?? [];
 const scripts = () => Array.from(document.head.querySelectorAll(`script[src="${META_SCRIPT_URL}"]`));
@@ -15,6 +15,8 @@ afterEach(() => {
   window.localStorage.clear();
   delete (window as W).fbq;
   delete (window as W)._fbq;
+  delete (window as W).clarity;
+  document.head.querySelectorAll('script[src^="https://www.clarity.ms/"]').forEach((s) => s.remove());
   scripts().forEach((s) => s.remove());
   document.body.innerHTML = "";
 });
@@ -29,7 +31,8 @@ describe("MetaPixel", () => {
       ["consent", "grant"],
       ["track", "PageView"],
     ]);
-    expect(screen.getByRole("region", { name: P.region })).toHaveTextContent(P.notice);
+    expect(screen.getByRole("region", { name: P.region })).toHaveTextContent(P.tools.meta);
+    expect(screen.getByRole("region", { name: P.region })).not.toHaveTextContent("Clarity");
     expect(document.documentElement.dataset.pixelBanner).toBe("open");
   });
 
@@ -88,7 +91,7 @@ describe("MetaPixel", () => {
   it("optin mode: nothing loads until 'accept'", () => {
     render(<MetaPixel pixelId="123456789" mode="optin" value={79} />);
     expect(scripts()).toHaveLength(0);
-    expect(screen.getByRole("region")).toHaveTextContent(P.optin);
+    expect(screen.getByRole("region")).toHaveTextContent("אפשר להפעיל");
     fireEvent.click(screen.getByRole("button", { name: P.accept }));
     expect(scripts()).toHaveLength(1);
     expect(calls()).toContainEqual(["track", "PageView"]);
@@ -106,5 +109,43 @@ describe("MetaPixel", () => {
     const { unmount } = render(<MetaPixel pixelId="123456789" mode="notice" value={79} />);
     unmount();
     expect(calls().at(-1)).toEqual(["consent", "revoke"]);
+  });
+
+  describe("Microsoft Clarity", () => {
+    const clarityScripts = () => document.head.querySelectorAll('script[src="https://www.clarity.ms/tag/zl35x0m4al"]');
+    const cq = () => (window as W).clarity?.q ?? [];
+
+    it("loads with the pixel under the same banner, and the banner names both", () => {
+      render(<MetaPixel pixelId="123456789" clarityId="zl35x0m4al" mode="notice" value={79} />);
+      expect(clarityScripts()).toHaveLength(1);
+      expect(cq()).toEqual([["consent"]]);
+      const text = screen.getByRole("region").textContent ?? "";
+      expect(text).toContain(`${P.tools.meta}${P.tools.join}${P.tools.clarity}`);
+    });
+
+    it("Clarity alone (no pixel id) still works", () => {
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      expect(clarityScripts()).toHaveLength(1);
+      expect(scripts()).toHaveLength(0);
+      expect(screen.getByRole("region")).toHaveTextContent(P.tools.clarity);
+    });
+
+    it("'no thanks' stops Clarity and the next visit does not load it", () => {
+      const { unmount } = render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      fireEvent.click(screen.getByRole("button", { name: P.decline }));
+      expect(cq().slice(-2)).toEqual([["consent", false], ["stop"]]);
+      unmount();
+      delete (window as W).clarity;
+      clarityScripts().forEach((s) => s.remove());
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      expect(clarityScripts()).toHaveLength(0);
+    });
+
+    it("optin: nothing loads before 'accept'", () => {
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="optin" value={79} />);
+      expect(clarityScripts()).toHaveLength(0);
+      fireEvent.click(screen.getByRole("button", { name: P.accept }));
+      expect(clarityScripts()).toHaveLength(1);
+    });
   });
 });

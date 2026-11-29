@@ -209,6 +209,8 @@ export const envSchema = z.object({
    * (src/lib/meta/capi.ts), עם אותו event_id של הפיקסל כדי שמטא לא תספור פעמיים. לא הוגדר = רק הפיקסל בדפדפן.
    */
   META_CAPI_TOKEN: optional(z.string().max(512)),
+  /** Microsoft Clarity בדף המכירה בלבד (מזהה הפרויקט, למשל zl35x0m4al). לא הוגדר או לא תקין = לא נטען. אותו באנר הסכמה של הפיקסל. */
+  CLARITY_PROJECT_ID: optional(z.string().max(32)),
   /** אופציונלי: קוד מלשונית Test events ב־Events Manager, לבדיקה בלבד. להסיר אחרי הבדיקה. */
   META_CAPI_TEST_CODE: optional(z.string().max(32)),
   /** ערך utm_campaign לכל הצעה (מצייני המקום [UTM_SESSION] ו־[UTM_YESODOT]). */

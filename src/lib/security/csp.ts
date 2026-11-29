@@ -11,7 +11,7 @@
  *   ולכן player.mediadelivery.net לא נוסף. מה שהנגן עצמו טוען נקבע ב־CSP של ה־iframe, לא כאן.
  */
 // יחסי ולא "@/": הקובץ נטען גם מ־next.config.ts, שם הכינוי לא קיים.
-import { META_EVENTS_ORIGIN, META_SCRIPT_ORIGIN } from "../meta/pixel";
+import { CLARITY_ORIGINS, META_EVENTS_ORIGIN, META_SCRIPT_ORIGIN } from "../meta/pixel";
 
 export const BUNNY_EMBED_ORIGIN = "https://iframe.mediadelivery.net";
 
@@ -28,22 +28,24 @@ const CDN_HOST_RE = /^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.b-cdn\.net$/;
  * @param opts.metaPixel רק בדף המכירה ורק כשהוגדר META_PIXEL_ID (src/lib/meta/pixel.ts): מתיר את הסקריפט של מטא
  *   (connect.facebook.net; עם 'strict-dynamic' הוא נטען ממילא מהקוד שלנו, והמארח נשאר לדפדפנים ישנים) ואת שליחת האירועים
  *   ל־www.facebook.com (img-src ו־connect-src). שאר הדפים לא מקבלים שום מקור של מטא.
+ * @param opts.clarity באותו תנאי, עם CLARITY_PROJECT_ID: ‎*.clarity.ms ו־c.bing.com ל־script-src, img-src ו־connect-src.
  */
-export function buildCsp(nonce: string, opts: { dev?: boolean; thumbHost?: string; audioHost?: string; metaPixel?: boolean } = {}): string {
+export function buildCsp(nonce: string, opts: { dev?: boolean; thumbHost?: string; audioHost?: string; metaPixel?: boolean; clarity?: boolean } = {}): string {
   const dev = opts.dev ?? false;
   const thumb = opts.thumbHost && CDN_HOST_RE.test(opts.thumbHost) ? ` https://${opts.thumbHost}` : "";
   // מארח הקלטות המדיטציה (BUNNY_AUDIO_HOST): נוסף ל־media-src בלבד.
   const audio = opts.audioHost && CDN_HOST_RE.test(opts.audioHost) ? ` https://${opts.audioHost}` : "";
   const metaScript = opts.metaPixel ? ` ${META_SCRIPT_ORIGIN}` : "";
   const metaEvents = opts.metaPixel ? ` ${META_EVENTS_ORIGIN}` : "";
+  const clarity = opts.clarity ? ` ${CLARITY_ORIGINS}` : "";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${metaScript}${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${metaScript}${clarity}${dev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
-    `img-src 'self' data: blob:${thumb}${metaEvents}`,
+    `img-src 'self' data: blob:${thumb}${metaEvents}${clarity}`,
     "font-src 'self' data:",
-    `connect-src 'self'${metaEvents}${dev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${metaEvents}${clarity}${dev ? " ws: wss:" : ""}`,
     `media-src 'self' blob:${audio}`,
     // רישום ה־service worker (/sw.js) וה־manifest. worker-src מפורש: עם 'strict-dynamic' ב־script-src, 'self' לא נספר שם.
     "worker-src 'self'",
