@@ -14,7 +14,10 @@ import {
   enableParticipant,
   findParticipant,
   issueParticipantLink,
+  purchaseBackfillTarget,
 } from "@/lib/admin/participants";
+import { backfillEventId, purchaseBackfillEligible } from "@/lib/meta/backfill";
+import { sendPurchase } from "@/lib/meta/capi";
 import { adminGate } from "@/lib/admin/guard";
 import { getActivationTtlMinutes, getAppOrigin, getSessionSecret } from "@/lib/auth/config";
 import { fill } from "@/lib/format";
@@ -111,6 +114,41 @@ export async function setDisabledAction(_prev: AdminState, formData: FormData): 
     return { status: "done", message: fill(disable ? copy.admin.participants.done.disabled : copy.admin.participants.done.enabled, { name }) };
   } catch (e) {
     logger.error("admin: set disabled failed", { error: e });
+    return err("generic");
+  }
+}
+
+/** Purchase ידני למטא לרכישה שהתפספסה (lib/meta/backfill.ts). הפרטים נקראים מהמסד בשרת, ולא נרשמים ביומן. */
+export async function sendMetaPurchaseAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const gate = await adminGate();
+  if (!gate.ok) return err(gate.error);
+  const id = str(formData, "id");
+  if (!UUID.test(id)) return err("notFound");
+  const name = str(formData, "name").trim();
+  try {
+    const u = await purchaseBackfillTarget(getDb(), id);
+    if (!u) return err("notFound");
+    if (!u.ghlContactId || !purchaseBackfillEligible({ createdAt: u.createdAt, hasGhlContact: true })) return err("metaNotEligible");
+    const origin = getAppOrigin();
+    const r = await sendPurchase(
+      {
+        eventId: backfillEventId(id),
+        email: u.email,
+        phoneE164: u.phone,
+        ghlContactId: u.ghlContactId,
+        value: Number(copy.landing.price.amount),
+        currency: "ILS",
+        eventTime: u.createdAt,
+        sourceUrl: origin ? `${origin}/tsaad` : undefined,
+      },
+      { log: logger },
+    );
+    logger.info("admin: meta purchase backfill", { actorId: gate.actor.userId, targetId: id, result: r });
+    if (r === "off") return err("metaOff");
+    if (r === "failed") return err("metaFailed");
+    return { status: "done", message: fill(copy.admin.participants.done.metaSent, { name }) };
+  } catch (e) {
+    logger.error("admin: meta purchase backfill failed", { error: e });
     return err("generic");
   }
 }

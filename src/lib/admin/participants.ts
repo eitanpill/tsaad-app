@@ -176,7 +176,19 @@ export type ParticipantRow = {
   activated: boolean;
   disabled: boolean;
   lastActivity: Date | null;
+  /** נוצר מהרשמה ב־GHL (אחרי תשלום), לא ידנית. */
+  hasGhlContact: boolean;
 };
+
+/** פרטים לשליחת Purchase ידנית למטא (lib/meta/backfill.ts). רק בשרת; לא מוצג ולא נרשם ביומן. */
+export async function purchaseBackfillTarget(
+  db: Db,
+  userId: string,
+): Promise<{ email: string | null; phone: string | null; ghlContactId: string | null; createdAt: Date } | null> {
+  const res = await db.execute(sql`select email, phone, ghl_contact_id, created_at from users where id = ${userId}`);
+  const r = rowsOf<{ email: string | null; phone: string | null; ghl_contact_id: string | null; created_at: string | Date }>(res)[0];
+  return r ? { email: r.email, phone: r.phone, ghlContactId: r.ghl_contact_id, createdAt: new Date(r.created_at) } : null;
+}
 
 export const PARTICIPANTS_PAGE_SIZE = 25;
 
@@ -198,7 +210,7 @@ export async function listParticipants(
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, Math.floor(args.page ?? 1) || 1), pages);
   const res = await db.execute(
-    sql`select u.id, u.username, u.display_name, u.email, u.phone, u.created_at,
+    sql`select u.id, u.username, u.display_name, u.email, u.phone, u.created_at, (u.ghl_contact_id is not null) as has_ghl,
                (u.password_hash is not null or u.activated_at is not null) as activated,
                (u.disabled_at is not null) as disabled,
                greatest(
@@ -219,6 +231,7 @@ export async function listParticipants(
     activated: boolean;
     disabled: boolean;
     last_activity: string | Date | null;
+    has_ghl: boolean;
   }>(res).map((r) => ({
     id: r.id,
     username: r.username,
@@ -229,6 +242,7 @@ export async function listParticipants(
     activated: r.activated,
     disabled: r.disabled,
     lastActivity: toDate(r.last_activity),
+    hasGhlContact: r.has_ghl === true,
   }));
   return { rows, total, page, pageSize };
 }

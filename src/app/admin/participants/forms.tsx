@@ -7,6 +7,7 @@ import {
   addParticipantAction,
   deleteParticipantAction,
   newLinkAction,
+  sendMetaPurchaseAction,
   setDisabledAction,
   startPreviewAction,
 } from "./actions";
@@ -148,6 +149,20 @@ export function DisableForm({ id, name, disabled }: { id: string; name: string; 
       <input type="hidden" name="disable" value={disabled ? "0" : "1"} />
       <button className="adm-btn" aria-disabled={pending || undefined} aria-label={fill(disabled ? P.disable.enableFor : P.disable.buttonFor, { name })}>
         {disabled ? P.disable.enable : P.disable.button}
+      </button>
+      <Status state={state} />
+    </form>
+  );
+}
+
+export function MetaPurchaseForm({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState(sendMetaPurchaseAction, IDLE);
+  return (
+    <form action={action} onSubmit={blockWhile(pending)}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="name" value={name} />
+      <button className="adm-btn" aria-disabled={pending || undefined} aria-label={fill(P.metaPurchase.buttonFor, { name })}>
+        {P.metaPurchase.button}
       </button>
       <Status state={state} />
     </form>

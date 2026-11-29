@@ -9,7 +9,8 @@ import { fill } from "@/lib/format";
 import { activePreviewDay } from "@/lib/preview/context";
 import { isAdminUsername } from "@/lib/stats/admin";
 import "../stats/stats.css";
-import { DeleteForm, DisableForm, AddForm, FocusOnMount, NewLinkForm, PreviewForm } from "./forms";
+import { DeleteForm, DisableForm, AddForm, FocusOnMount, MetaPurchaseForm, NewLinkForm, PreviewForm } from "./forms";
+import { purchaseBackfillEligible } from "@/lib/meta/backfill";
 import { stopPreviewAction } from "./actions";
 
 const P = copy.admin.participants;
@@ -138,6 +139,7 @@ export default async function ParticipantsPage({ searchParams }: Props) {
                     <div className="adm-actions">
                       {r.disabled ? null : <NewLinkForm id={r.id} name={r.displayName} activated={r.activated} />}
                       <DisableForm id={r.id} name={r.displayName} disabled={r.disabled} />
+                      {purchaseBackfillEligible(r) ? <MetaPurchaseForm id={r.id} name={r.displayName} /> : null}
                       <Link className="adm-btn" href={`${href(list.page)}${href(list.page).includes("?") ? "&" : "?"}delete=${r.id}`} aria-label={fill(P.remove.buttonFor, { name: r.displayName })}>
                         {P.remove.button}
                       </Link>
@@ -157,6 +159,7 @@ export default async function ParticipantsPage({ searchParams }: Props) {
         ) : null}
       </section>
       <p className="adm-note">{P.disable.hint}</p>
+      <p className="adm-note">{P.metaPurchase.hint}</p>
     </main>
   );
 }
