@@ -204,6 +204,15 @@ export const envSchema = z.object({
   META_PIXEL_ID: optional(z.string().max(64)),
   /** "notice" (ברירת מחדל, וגם לכל ערך אחר): נטען עם באנר שמאפשר לסרב. "optin": נטען רק אחרי "אישור". */
   META_PIXEL_CONSENT: optional(z.string().max(16)),
+  /**
+   * טוקן Conversions API של מטא (סודי, בשרת בלבד). עם META_PIXEL_ID: לחיצה על "להרשמה" בדף המכירה נשלחת גם מהשרת
+   * (src/lib/meta/capi.ts), עם אותו event_id של הפיקסל כדי שמטא לא תספור פעמיים. לא הוגדר = רק הפיקסל בדפדפן.
+   */
+  META_CAPI_TOKEN: optional(z.string().max(512)),
+  /** Microsoft Clarity בדף המכירה בלבד (מזהה הפרויקט, למשל zl35x0m4al). לא הוגדר או לא תקין = לא נטען. אותו באנר הסכמה של הפיקסל. */
+  CLARITY_PROJECT_ID: optional(z.string().max(32)),
+  /** אופציונלי: קוד מלשונית Test events ב־Events Manager, לבדיקה בלבד. להסיר אחרי הבדיקה. */
+  META_CAPI_TEST_CODE: optional(z.string().max(32)),
   /** ערך utm_campaign לכל הצעה (מצייני המקום [UTM_SESSION] ו־[UTM_YESODOT]). */
   OFFER_UTM_SESSION: optional(utmValue),
   OFFER_UTM_BUNDLE: optional(utmValue),

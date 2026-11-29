@@ -41,6 +41,7 @@ const ALLOWED_PLACEHOLDERS = new Set([
 // Variables the code fills in at render time.
 const ALLOWED_TOKENS = new Set([
   "done",
+  "tools", // landing.pixel: the measurement tools that are on (MetaPixel.tsx)
   "page",
   "pages",
   "until",

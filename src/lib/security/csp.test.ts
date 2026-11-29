@@ -41,6 +41,14 @@ describe("csp", () => {
     expect(/connect-src ([^;]+)/.exec(px)![1]).toBe("'self' https://www.facebook.com");
     expect(px).toContain("frame-src https://iframe.mediadelivery.net");
   });
+  it("opens Clarity hosts only when asked", () => {
+    expect(prod).not.toContain("clarity");
+    const c = buildCsp("abc", { clarity: true });
+    for (const d of ["script-src", "img-src", "connect-src"]) {
+      expect(new RegExp(`${d} ([^;]+)`).exec(c)![1]).toContain("https://*.clarity.ms https://c.bing.com");
+    }
+    expect(/frame-src ([^;]+)/.exec(c)![1]).not.toContain("clarity");
+  });
   it("nonces are unique and base64", () => {
     const a = newNonce();
     expect(a).toMatch(/^[A-Za-z0-9+/]{22}==$/);
