@@ -139,7 +139,7 @@ test.describe("states (axe, copy, server clock)", () => {
     await expect(page.locator(".t-hero .eyebrow-s")).toHaveCount(0);
     await expect(page.locator(".chip")).toHaveText("יום 1 מתוך 14");
     await expect(page.locator("p.opening")).toHaveText(
-      "יום 1. ההרגל של היום: כוס מים חמימים עם לימון כשקמים. קחו נשימה אחת איתי, ומתחילים.",
+      "יום 1. ההרגל של היום: כוס מים חמימים עם לימון כשקמים. קחו נשימה יחד איתי, מתחילים.",
     );
     await expect(page.getByRole("img", { name: "הכוס של היום, ריקה" })).toBeVisible();
     await expect(page.getByRole("img", { name: "0 ימים של תרגול" })).toBeVisible();

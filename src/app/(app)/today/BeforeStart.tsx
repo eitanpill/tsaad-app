@@ -164,10 +164,6 @@ export function BeforeStart({
       </section>
 
       {openingIsToday ? null : liveCard}
-
-      <section className="t t-note ar-note">
-        <p>{copy.locked.schedule}</p>
-      </section>
     </div>
   );
 }
