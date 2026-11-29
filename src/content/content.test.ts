@@ -19,6 +19,7 @@ const FORBIDDEN = [
 
 // Placeholders that appear in the original spec, plus the accessibility contact named in the brief.
 const ALLOWED_PLACEHOLDERS = new Set([
+  "[SUPPORT_CONTACT]",
   "[MORNING_URL_CHALLENGE_79]",
   "[MORNING_URL_SESSION_271]",
   "[MORNING_URL_YESODOT_1265]",

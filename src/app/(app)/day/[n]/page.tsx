@@ -9,7 +9,8 @@ import { actionsForDay, stepsFor, type Action } from "@/lib/days";
 import { fill } from "@/lib/format";
 import { dayScreen, parseDayParam } from "@/lib/path/view";
 import { getAppClock } from "@/lib/preview/context";
-import { dayOpeningLead, dayTitles, formatUnlockDate } from "@/lib/today/titles";
+import { dayNote, dayOpeningLead, dayTitles, formatUnlockDate } from "@/lib/today/titles";
+import { HabitWhy } from "../../_components/HabitWhy";
 import { listDayCompletions } from "@/lib/today/completions";
 import { buildChecklist } from "@/lib/habits/model";
 import { listDayHabitChecks } from "@/lib/habits/checks";
@@ -89,6 +90,7 @@ export default async function DayPage({ params }: Props) {
         <span className="eyebrow-s">{stateText}</span>
         <h1 id="day-h">{fill(copy.common.dayLabel, { n })}</h1>
         <p className="opening">{dayOpeningLead(n)}</p>
+        <HabitWhy why={dayNote(n).why} />
       </section>
 
       <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />

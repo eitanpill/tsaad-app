@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { HEALTH_DECLARATION_VERSION as HEALTH_VERSION } from "../src/lib/health/model";
 
 /** עזרים משותפים לבדיקות של שלב 9 (live, reminders, install, pwa): משתמש, שעון בדיקות, axe, צילומי מסך. */
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -34,6 +35,8 @@ export async function createUser(browser: Browser, prefix: string) {
     [username, `${username}@example.test`],
   );
   const userId = r.rows[0].id as string;
+  // הצהרת הבריאות כבר אושרה (הזרימה עצמה נבדקת ב־health.spec.ts).
+  await pool.query(`insert into health_declarations (user_id, version, status) values ($1, $2, 'no_known_condition')`, [userId, HEALTH_VERSION]);
   const token = randomBytes(32).toString("base64url");
   await pool.query(
     `insert into activation_tokens (user_id, token_hash, purpose, expires_at) values ($1, $2, 'activate', now() + interval '30 minutes')`,

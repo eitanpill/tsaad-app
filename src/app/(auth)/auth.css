@@ -259,3 +259,14 @@
   .auth-art p { margin: 0; font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: 22px; text-align: center; }
   .auth-header { padding-bottom: 12px; }
 }
+
+/* הצהרת בריאות: קבוצות בחירה עם legend, ושורות לחיצות גדולות (לפחות 44px) שכל הטקסט שלהן הוא התווית. */
+.hd-group { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hd-group legend { padding: 0; margin-bottom: 4px; font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: 16px; }
+.hd-choice { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 12px; border: 2px solid var(--muted); border-radius: var(--radius-btn); background: #fff; font-size: 16px; line-height: 1.5; cursor: pointer; }
+.hd-choice input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--forest); }
+.hd-choice:has(input:checked) { border-color: var(--forest); background: var(--cream); }
+.hd-group[aria-invalid='true'] .hd-choice { border-color: var(--terracotta-text); }
+.hd-privacy { margin-top: 14px; }
+.hd-link { color: var(--terracotta-text); text-decoration: underline; text-underline-offset: 3px; }
+.hd-ltr { direction: ltr; unicode-bidi: isolate; }

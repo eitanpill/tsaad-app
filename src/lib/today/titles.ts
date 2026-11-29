@@ -20,6 +20,12 @@ export function dayOpening(day: number): string {
   return DAYS[day - 1].opening;
 }
 
+/** משפט הבוקר של אביטל ליום אחד, וההסבר למה ההרגל. אותו כלל: רק ליום שנפתח. */
+export function dayNote(day: number): { note: string; why: string } {
+  const d = DAYS[day - 1];
+  return { note: d.note, why: d.habitWhy };
+}
+
 /** סוף משפט הפתיחה, הזמנה להתחיל ("קחו נשימה יחד איתי, מתחילים."). מתאים רק לפני שמתחילים את היום. */
 export const OPENING_INVITE = "קחו נשימה יחד איתי, מתחילים.";
 
