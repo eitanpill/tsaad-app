@@ -41,7 +41,7 @@ h1 { letter-spacing: -0.01em; }
 }
 .t-hero { background: var(--sky); }
 .t-hero h1 { font-size: 40px; line-height: 1.05; }
-.t-hero p, .t-hero .opening { font-size: 16px; line-height: 1.6; color: var(--maroon); font-weight: 400; max-width: 30ch; }
+.t-hero p, .t-hero .opening, .t-hero .opening-note { font-size: 16px; line-height: 1.6; color: var(--maroon); font-weight: 400; max-width: 30ch; }
 .t-hero .eyebrow-s { color: var(--maroon); }
 .hero-sun { margin-block: -18px 0; animation: flowbreathe 6s ease-in-out infinite; transform-origin: center; }
 @keyframes flowbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
@@ -282,3 +282,10 @@ h1 { letter-spacing: -0.01em; }
   .btn-group { transition: none; }
   .btn-group:hover { transform: none; }
 }
+
+/* משפט הבוקר של אביטל (מעל שורת הפתיחה), וההסבר המקופל "למה ההרגל הזה?". summary בגובה 44px לפחות. */
+.t-hero .opening-note { font-weight: 500; }
+.habit-why { margin-top: 10px; max-width: 34ch; }
+.habit-why summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 500; color: var(--terracotta-text); text-decoration: underline; text-underline-offset: 3px; }
+.habit-why[open] summary { margin-bottom: 2px; }
+.t-hero .habit-why p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--maroon); max-width: none; }

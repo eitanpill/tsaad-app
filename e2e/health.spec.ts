@@ -1,0 +1,79 @@
+import { createHash, randomBytes } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { axe, pool } from "./helpers";
+
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** משתמש חדש בלי הצהרה: מקבלים קישור הפעלה, בוחרים סיסמה, ונוחתים בהצהרת הבריאות לפני כל מסך באפליקציה. */
+async function freshUser() {
+  const username = `hd-${randomBytes(3).toString("hex")}`;
+  const r = await pool.query(
+    `insert into users (username, display_name, email) values ($1, 'בדיקה', $2) returning id`,
+    [username, `${username}@example.test`],
+  );
+  const userId = r.rows[0].id as string;
+  const token = randomBytes(32).toString("base64url");
+  await pool.query(
+    `insert into activation_tokens (user_id, token_hash, purpose, expires_at) values ($1, $2, 'activate', now() + interval '30 minutes')`,
+    [userId, sha(token)],
+  );
+  return { userId, token };
+}
+
+test("health declaration: required after activation, validated, stored minimally, then the app opens", async ({ page }) => {
+  const { userId, token } = await freshUser();
+  await page.goto(`/activate?token=${token}`);
+  await page.getByLabel("בחירת סיסמה", { exact: true }).fill("health-pass-12");
+  await page.getByLabel("אימות הסיסמה", { exact: true }).fill("health-pass-12");
+  await page.getByRole("button", { name: "שמירה וכניסה" }).click();
+  await page.waitForURL("**/health");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הצהרת בריאות");
+  await axe(page);
+  if (process.env.SHOTS_DIR) {
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/health-${width}.png`, fullPage: true });
+    }
+    await page.setViewportSize({ width: 390, height: 900 });
+  }
+
+  // every app screen sends you back here until you confirm
+  for (const path of ["/today", "/path", "/live", "/account"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/health$/);
+  }
+
+  const submit = page.getByRole("button", { name: "אישור וכניסה לאתגר" });
+  await submit.click();
+  await expect(page.locator("p.error[role=alert]")).toHaveText("יש לבחור את מה שנכון לגביכם.");
+  await expect(page.getByRole("radio").first()).toBeFocused();
+
+  await page.getByRole("radio", { name: /התייעצתי עם רופא/ }).check();
+  await page.getByRole("checkbox", { name: /אקשיב לגוף/ }).check();
+  await submit.click();
+  await expect(page.locator("p.error[role=alert]")).toHaveText("יש לסמן את שלושת האישורים.");
+  await axe(page);
+
+  await page.getByRole("checkbox", { name: /אינו ייעוץ או טיפול רפואי/ }).check();
+  await page.getByRole("checkbox", { name: /נכונים/ }).check();
+  await submit.click();
+  await page.waitForURL("**/today");
+
+  const row = await pool.query("select status, version from health_declarations where user_id = $1", [userId]);
+  expect(row.rows).toHaveLength(1);
+  expect(row.rows[0].status).toBe("doctor_cleared");
+
+  // already confirmed: /health forwards to the app
+  await page.goto("/health");
+  await expect(page).toHaveURL(/\/today$/);
+
+  // deleting the user removes the declaration (cascade)
+  await pool.query("delete from users where id = $1", [userId]);
+  const gone = await pool.query("select 1 from health_declarations where user_id = $1", [userId]);
+  expect(gone.rows).toHaveLength(0);
+});
+
+test("health declaration: signed-out visitors go to login", async ({ page }) => {
+  await page.goto("/health");
+  await expect(page).toHaveURL(/\/login/);
+});

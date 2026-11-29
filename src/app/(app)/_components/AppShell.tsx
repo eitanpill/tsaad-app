@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { copy } from "@/content/copy.he";
-import { requireUser } from "@/lib/auth/dal";
+import { requireParticipant } from "@/lib/health/gate";
 import { fill } from "@/lib/format";
 import { getAppClock } from "@/lib/preview/context";
 import { stopPreviewAction } from "@/app/admin/participants/actions";
@@ -12,7 +12,8 @@ import { PwaBoot } from "./PwaBoot";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   // הדפים בודקים את הסשן בעצמם; כאן זה בשביל הכותרת (ה־layout לא רץ מחדש בכל ניווט).
-  await requireUser();
+  // וגם שער הצהרת הבריאות: בלי הצהרה (גרסה נוכחית) לא נכנסים לשום מסך באפליקציה, אלא ל־/health.
+  await requireParticipant();
   const { now, schedule, previewDay } = await getAppClock();
   const model = todayModel(now, schedule);
   return (

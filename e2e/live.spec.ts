@@ -41,8 +41,7 @@ test.describe("live: before the window", () => {
 
     const dis = joinDisabled(page);
     await expect(dis).toHaveText("הקישור ייפתח כאן שעה לפני המפגש.");
-    await expect(dis).toHaveAttribute("aria-describedby", "live-reg");
-    await expect(page.locator("#live-reg")).toHaveText("הקישור מופיע רק למי שנרשמו לאתגר.");
+    await expect(page.getByText("הקישור מופיע רק למי שנרשמו לאתגר.")).toHaveCount(0);
     await dis.focus(); // aria-disabled stays focusable, so its text can be read
     await expect(dis).toBeFocused();
     await dis.click({ force: true });
