@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { axe, pool } from "./helpers";
+import { HEALTH_DECLARATION_VERSION } from "../src/lib/health/model";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -20,19 +21,26 @@ async function freshUser() {
   return { userId, token };
 }
 
-test("health declaration: required after activation, validated, stored minimally, then the app opens", async ({ page }) => {
+test("health declaration: required after activation, validated, stored minimally, then the app opens", async ({
+  page,
+}) => {
   const { userId, token } = await freshUser();
   await page.goto(`/activate?token=${token}`);
   await page.getByLabel("בחירת סיסמה", { exact: true }).fill("health-pass-12");
   await page.getByLabel("אימות הסיסמה", { exact: true }).fill("health-pass-12");
   await page.getByRole("button", { name: "שמירה וכניסה" }).click();
   await page.waitForURL("**/health");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הצהרת בריאות");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "הצהרת בריאות",
+  );
   await axe(page);
   if (process.env.SHOTS_DIR) {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/health-${width}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${process.env.SHOTS_DIR}/health-${width}.png`,
+        fullPage: true,
+      });
     }
     await page.setViewportSize({ width: 390, height: 900 });
   }
@@ -45,23 +53,37 @@ test("health declaration: required after activation, validated, stored minimally
 
   const submit = page.getByRole("button", { name: "אישור וכניסה לאתגר" });
   await submit.click();
-  await expect(page.locator("p.error[role=alert]")).toHaveText("יש לבחור את מה שנכון לגביכם.");
-  await expect(page.getByRole("radio").first()).toBeFocused();
-
-  await page.getByRole("radio", { name: /התייעצתי עם רופא/ }).check();
-  await page.getByRole("checkbox", { name: /אקשיב לגוף/ }).check();
-  await submit.click();
-  await expect(page.locator("p.error[role=alert]")).toHaveText("יש לסמן את שלושת האישורים.");
+  await expect(page.locator("p.error[role=alert]")).toHaveText(
+    "כדי להמשיך יש לסמן את ההצהרה.",
+  );
+  const box = page.getByRole("checkbox", { name: /האחריות|באחריותי/ });
+  await expect(box).toBeFocused();
+  await expect(box).toHaveAttribute("aria-invalid", "true");
   await axe(page);
 
-  await page.getByRole("checkbox", { name: /אינו ייעוץ או טיפול רפואי/ }).check();
-  await page.getByRole("checkbox", { name: /נכונים/ }).check();
+  await box.check();
   await submit.click();
   await page.waitForURL("**/today");
 
-  const row = await pool.query("select status, version from health_declarations where user_id = $1", [userId]);
+  const row = await pool.query(
+    "select status, version from health_declarations where user_id = $1",
+    [userId],
+  );
   expect(row.rows).toHaveLength(1);
-  expect(row.rows[0].status).toBe("doctor_cleared");
+  expect(row.rows[0].status).toBe("no_known_condition");
+  expect(row.rows[0].version).toBe(HEALTH_DECLARATION_VERSION);
+
+  // a confirmation of an older wording asks again
+  await pool.query(
+    "update health_declarations set version = '2026-11-29' where user_id = $1",
+    [userId],
+  );
+  await page.goto("/today");
+  await expect(page).toHaveURL(/\/health$/);
+  await pool.query(
+    "update health_declarations set version = $2 where user_id = $1",
+    [userId, HEALTH_DECLARATION_VERSION],
+  );
 
   // already confirmed: /health forwards to the app
   await page.goto("/health");
@@ -69,11 +91,16 @@ test("health declaration: required after activation, validated, stored minimally
 
   // deleting the user removes the declaration (cascade)
   await pool.query("delete from users where id = $1", [userId]);
-  const gone = await pool.query("select 1 from health_declarations where user_id = $1", [userId]);
+  const gone = await pool.query(
+    "select 1 from health_declarations where user_id = $1",
+    [userId],
+  );
   expect(gone.rows).toHaveLength(0);
 });
 
-test("health declaration: signed-out visitors go to login", async ({ page }) => {
+test("health declaration: signed-out visitors go to login", async ({
+  page,
+}) => {
   await page.goto("/health");
   await expect(page).toHaveURL(/\/login/);
 });
