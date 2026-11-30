@@ -4,6 +4,7 @@ import { getConfig } from "@/config";
 import { getDb } from "@/db";
 import { requireUser, type CurrentUser } from "@/lib/auth/dal";
 import { isAdminUsername } from "@/lib/stats/admin";
+import { logger } from "@/lib/logger";
 import { hasCurrentDeclaration } from "./declaration";
 
 export const HEALTH_PATH = "/health";
@@ -16,7 +17,24 @@ export async function requireParticipant(): Promise<CurrentUser> {
   const user = await requireUser();
   if (isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES))
     return user;
-  if (!(await hasCurrentDeclaration(getDb(), user.userId)))
-    redirect(HEALTH_PATH);
+  let declared: boolean;
+  try {
+    declared = await hasCurrentDeclaration(getDb(), user.userId);
+  } catch (e) {
+    // טבלת ההצהרות חסרה (מיגרציה שלא הוחלה): לא מפילים את האפליקציה למשתתפים. נרשם כשגיאה כדי שיתוקן.
+    if (!isMissingRelation(e)) throw e;
+    logger.error("health gate: health_declarations table missing, letting user through; run migrations", { userId: user.userId });
+    return user;
+  }
+  if (!declared) redirect(HEALTH_PATH);
   return user;
+}
+
+/** שגיאת Postgres 42P01 (relation does not exist), גם כשהיא עטופה ב־cause של drizzle. */
+export function isMissingRelation(e: unknown): boolean {
+  for (let cur: unknown = e, i = 0; cur && i < 5; i++) {
+    if (typeof cur === "object" && (cur as { code?: unknown }).code === "42P01") return true;
+    cur = typeof cur === "object" ? (cur as { cause?: unknown }).cause : undefined;
+  }
+  return false;
 }
