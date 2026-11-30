@@ -10,7 +10,9 @@ export type IssuedToken = { token: string; expiresAt: Date };
 
 /**
  * מנפיק אסימון חד־פעמי למשתמש. רק ה־hash נשמר.
- * אסימונים קודמים שלא נוצלו, מאותה מטרה, נמחקים (רק הקישור האחרון תקף).
+ * קישורים קודמים שלא נוצלו נשארים תקפים עד שפג תוקפם: מי שביקש קישור כמה פעמים (או קיבל גם מייל וגם קישור מהבעלים)
+ * יכול ללחוץ על כל אחד מהם. ברגע שאחד מהם מנוצל, completePasswordSetup מוחק את כל השאר.
+ * רק אסימונים שפג תוקפם נמחקים כאן (ניקיון).
  * התוקף מחושב בשעון המסד (now() + ttl), כדי שבדיקת התפוגה תשתמש באותו שעון.
  */
 export async function issueToken(
@@ -37,7 +39,7 @@ export async function issueTokenIn(
   await tx.execute(sql`select 1 from users where id = ${args.userId} for update`);
   await tx.execute(
     sql`delete from activation_tokens
-        where user_id = ${args.userId} and purpose = ${args.purpose} and used_at is null`,
+        where user_id = ${args.userId} and used_at is null and expires_at <= now()`,
   );
   const res = await tx.execute(
     sql`insert into activation_tokens (user_id, token_hash, purpose, expires_at)
@@ -86,6 +88,22 @@ export type PeekedToken = {
   displayName: string;
   purpose: TokenPurpose;
 };
+
+/**
+ * קישור שכבר נוצל (הסיסמה נבחרה דרכו): מחזיר את שם המשתמש, כדי שהדף יציע להתחבר במקום "הקישור לא תקף".
+ * אנשים שומרים את קישור ההפעלה ולוחצים עליו שוב כדי להיכנס לאפליקציה. האסימון אקראי (256 ביט), ולכן הצגת שם המשתמש
+ * למי שמחזיק בו לא חושפת יותר ממה שהמייל עצמו כבר חשף.
+ */
+export async function usedTokenUsername(db: Pick<Db, "execute">, token: string): Promise<string | null> {
+  if (!token || token.length > 200) return null;
+  const res = await db.execute(
+    sql`select u.username
+        from activation_tokens t join users u on u.id = t.user_id
+        where t.token_hash = ${sha256Hex(token)}
+          and t.used_at is not null and u.disabled_at is null and u.password_hash is not null`,
+  );
+  return rowsOf<{ username: string }>(res)[0]?.username ?? null;
+}
 
 /** בדיקה בלי ניצול (להצגת הטופס). כניסה לדף לא שורפת את הקישור. */
 export async function peekToken(db: Pick<Db, "execute">, token: string): Promise<PeekedToken | null> {
