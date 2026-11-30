@@ -164,6 +164,36 @@ describe("link delivery modes", () => {
   });
 });
 
+describe("link delivery: a GHL configuration error keeps the link", () => {
+  const link = "https://app.example.test/activate?token=SECRETTOKEN123";
+  it.each([[401], [403], [404], [422]])("the client marks http %i as fixable (not retryable)", async (status) => {
+    const c = createGhlClient({ token: TOKEN, fetchImpl: (async () => res(status)) as unknown as typeof fetch });
+    expect(await c.addTags("abc123XYZ", ["t"])).toMatchObject({ ok: false, retryable: false, fixable: true });
+  });
+  it("a bad contact id is not fixable", async () => {
+    const c = createGhlClient({ token: TOKEN, fetchImpl: vi.fn() as unknown as typeof fetch });
+    expect((await c.addTags("../x", ["t"]) as { fixable?: boolean }).fixable).toBeUndefined();
+  });
+  it("a fixable failure (bad token) is queued for a later retry instead of being dropped, and nothing secret is logged", async () => {
+    const lines: string[] = [];
+    const log = createLogger({ level: "debug", sink: (l) => lines.push(l) });
+    const cfg = cfgOf({ GHL_DELIVERY_MODE: "live", GHL_API_TOKEN: TOKEN, GHL_LOCATION_ID: "loc-123456" });
+    const client = {
+      updateCustomFields: vi.fn(async () => ({ ok: false as const, retryable: false, fixable: true, error: "ghl http 401 (token or scopes)" })),
+      addTags: vi.fn(),
+      removeTags: vi.fn(async () => ({ ok: true as const })),
+    };
+    const execute = vi.fn(async () => ({ rows: [] }));
+    const d = createLinkDelivery({ cfg, client, db: () => ({ execute }) as never, log });
+    expect(await d.deliver({ userId: "u1", ghlContactId: "abc123XYZ", kind: "activate", link })).toBe("queued");
+    expect(execute).toHaveBeenCalledTimes(1);
+    const out = lines.join("\n");
+    expect(out).toContain("queued for retry");
+    expect(out).not.toContain("SECRETTOKEN123");
+    expect(out).not.toContain(TOKEN);
+  });
+});
+
 describe("logger redaction of GHL secrets", () => {
   it("token and phone never appear in log lines", () => {
     const lines: string[] = [];

@@ -85,6 +85,7 @@ export type GhlWorkerDeps = {
   claimChunk?: number;
   runBudgetMs?: number;
   maxRows?: number;
+  minChunkMs?: number;
 };
 
 type UserRow = { ghl_contact_id: string | null; email: string | null; password_hash: string | null; activated_at: unknown; whatsapp_reminders: boolean; disabled_at: unknown; reminder_time: number };
@@ -107,21 +108,31 @@ export async function runGhlOutbox(deps: GhlWorkerDeps): Promise<GhlRunResult> {
   const chunk = deps.claimChunk ?? GHL.claimChunk;
   const budget = deps.runBudgetMs ?? GHL.runBudgetMs;
   const maxRows = deps.maxRows ?? GHL.batchSize;
+  const minChunkMs = deps.minChunkMs ?? GHL.minChunkMs;
   const started = Date.now();
 
   while (result.claimed < maxRows && Date.now() - started < budget) {
+    const chunkStarted = Date.now();
     const rows = await claimDue(deps.db, Math.min(chunk, maxRows - result.claimed), undefined, kinds);
     if (rows.length === 0) break;
     result.claimed += rows.length;
     await processRows(deps, rows, now, result, log);
     if (rows.length < chunk) break;
+    // האטה לפני הסבב הבא, כדי לא לעבור את מגבלת הקצב של GHL (ראו GHL.minChunkMs).
+    const wait = minChunkMs - (Date.now() - chunkStarted);
+    if (wait > 0 && result.claimed < maxRows) await new Promise((r) => setTimeout(r, wait));
   }
   log.info("ghl outbox run", { ...result });
   return result;
 }
 
 async function processRows(deps: GhlWorkerDeps, rows: ClaimedRow[], now: Date, result: GhlRunResult, log: Logger) {
-  for (const row of rows) {
+  // שורות הסבב נשלחות במקביל (כל שורה היא איש קשר אחר); הקצב הכולל מוגבל ב־runGhlOutbox.
+  await Promise.all(rows.map((row) => settleRow(deps, row, now, result, log)));
+}
+
+async function settleRow(deps: GhlWorkerDeps, row: ClaimedRow, now: Date, result: GhlRunResult, log: Logger) {
+  {
     let outcome: GhlResult;
     let userId = "";
     try {
@@ -136,7 +147,9 @@ async function processRows(deps: GhlWorkerDeps, rows: ClaimedRow[], now: Date, r
       await setReminderStatus(deps.db, row, "sent");
     } else {
       const state = await markFailed(deps.db, row, outcome.error, {
-        retryable: outcome.retryable,
+        // קישור (הפעלה או איפוס) שנכשל על שגיאת הגדרות ב־GHL ממשיך להתנסות עד SYNC.maxAttempts: אחרי תיקון הוא יישלח.
+        // תזכורות לא: הן תלויות שעה, ואין טעם לשלוח אותן באיחור.
+        retryable: outcome.retryable || (row.kind === GHL_LINK_KIND && outcome.fixable === true),
         random: deps.random,
         minDelaySeconds: outcome.retryAfterSeconds,
       });

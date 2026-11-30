@@ -5,7 +5,7 @@ import { getConfig } from "@/config";
 import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth/dal";
-import { actionsForDay, stepsFor, type Action } from "@/lib/days";
+import { actionsForDay, isLiveDay, stepsFor, type Action } from "@/lib/days";
 import { fill } from "@/lib/format";
 import { dayScreen, parseDayParam } from "@/lib/path/view";
 import { getAppClock } from "@/lib/preview/context";
@@ -24,6 +24,7 @@ import { TYPE_LABEL, actionDetail, actionTitle } from "../../today/action-labels
 import { HabitChecklistReadOnly } from "../../today/HabitChecklist";
 import { AudioTile } from "../../today/AudioTile";
 import { VideoTile } from "../../today/VideoTile";
+import { LiveDayTile } from "../../today/LiveDayTile";
 import { DayActions } from "./DayActions";
 import { LockedDay } from "./LockedDay";
 
@@ -93,7 +94,11 @@ export default async function DayPage({ params }: Props) {
         <HabitWhy why={dayNote(n).why} />
       </section>
 
-      <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />
+      {isLiveDay(n) && !availableLong && !availableShort ? (
+        <LiveDayTile />
+      ) : (
+        <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />
+      )}
       {audioAvailable || actionsForDay(n).includes("meditate") ? <AudioTile day={n} available={audioAvailable} /> : null}
 
       {screen.markable ? (

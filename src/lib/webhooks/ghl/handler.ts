@@ -17,6 +17,7 @@ import type { PurchaseEvent } from "@/lib/meta/capi";
 import { composeSignupMessages, type SignupDelivery } from "./delivery";
 import { EVENT_ID_RE, parseSignupPayload } from "./payload";
 import { processSignup, type IssuedLink } from "./signup";
+import { enqueueLink } from "@/lib/ghl/outbox";
 
 const HEADERS = { "Cache-Control": "no-store" };
 const json = (body: unknown, status: number, extra: Record<string, string> = {}) =>
@@ -249,5 +250,17 @@ async function deliver(deps: HandlerDeps, issued: IssuedLink, ghlContactId: stri
   } catch (e) {
     // כשל משלוח לא משנה את התשובה (כבר נשלחה). המשתתף/ת יכול/ה לבקש קישור חדש ב"שכחתי סיסמה".
     deps.log.error("ghl signup: delivery failed", { userId: issued.userId, error: e });
+    // משלוח אמיתי דרך GHL שנפל על חריגה (למשל תקלת מסד רגעית): לא מוותרים על הקישור, שומרים אותו בתור לניסיון חוזר.
+    if (deps.delivery.name === "ghl" && issued.hasEmail) {
+      try {
+        await enqueueLink(deps.db(), issued.userId, "activate");
+        deps.log.warn("ghl signup: activation link queued for retry", { userId: issued.userId });
+      } catch (e2) {
+        deps.log.error("ghl signup: could not queue the activation link; send it manually from /admin/participants", {
+          userId: issued.userId,
+          error: e2,
+        });
+      }
+    }
   }
 }

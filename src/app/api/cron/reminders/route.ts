@@ -6,6 +6,9 @@ import { drainGhlOutbox, getGhl } from "@/lib/ghl/link-delivery";
 import { getPushSender, runEveningReminders, runLiveReminders, runReminders } from "@/lib/push";
 import { serverNow } from "@/lib/today/clock";
 
+/** ריצה ארוכה מותרת: ריקון תור ה־GHL מוגבל ב־GHL.runBudgetMs (180 שניות). */
+export const maxDuration = 300;
+
 /** Vercel Cron: GET עם Authorization: Bearer CRON_SECRET. מחזיר ספירות בלבד. */
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) return unauthorized();

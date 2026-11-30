@@ -10,6 +10,11 @@ export type GhlResult =
       error: string;
       /** מ־Retry-After של תשובת 429/503 (שניות, עם תקרה): הניסיון הבא לא לפני כן. */
       retryAfterSeconds?: number;
+      /**
+       * שגיאת הגדרות ב־GHL שבעל האתר יכול לתקן (טוקן, הרשאה, שדה או איש קשר שלא נמצא). הבקשה עצמה לא תצליח בניסיון חוזר מיידי,
+       * אבל אחרי תיקון כן; לכן קישור הפעלה נשמר בתור במקום להיזרק (ראו link-delivery).
+       */
+      fixable?: boolean;
     };
 
 /** שדה מותאם: לפי id כשהוגדר (מומלץ, ראו docs/GHL_SETUP.md), אחרת לפי key. */
@@ -105,8 +110,8 @@ export function createGhlClient(opts: { token: string; fetchImpl?: typeof fetch;
         ? { ok: false, retryable: true, error: `ghl http ${status}`, retryAfterSeconds }
         : { ok: false, retryable: true, error: `ghl http ${status}` };
     }
-    if (status === 401 || status === 403) return { ok: false, retryable: false, error: `ghl http ${status} (token or scopes)` };
-    return { ok: false, retryable: false, error: `ghl http ${status}` };
+    if (status === 401 || status === 403) return { ok: false, retryable: false, fixable: true, error: `ghl http ${status} (token or scopes)` };
+    return { ok: false, retryable: false, fixable: true, error: `ghl http ${status}` };
   }
 
   const guard = (contactId: string): GhlResult | null =>
