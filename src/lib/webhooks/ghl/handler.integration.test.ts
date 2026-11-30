@@ -228,7 +228,7 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(captured).toHaveLength(1);
   });
 
-  it("a repeated signup of a not-yet-activated user reissues a fresh link and the old one stops working; rate limited after 3 per hour", async () => {
+  it("a repeated signup of a not-yet-activated user reissues a fresh link and the earlier emailed one keeps working; rate limited after 3 per hour", async () => {
     const c = contact({ email: "whtest.re@x.test" });
     expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "e1" })).json.status).toBe("created");
     expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "e2" })).json.status).toBe("reissued");
@@ -236,10 +236,10 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(captured).toHaveLength(2);
     const [t1, t2] = captured.map(tokenOf);
     expect(t1).not.toBe(t2);
-    expect(await peekToken(db, t1)).toBeNull();
+    expect(await peekToken(db, t1)).toMatchObject({ username: "whtest.re" });
     expect(await peekToken(db, t2)).toMatchObject({ username: "whtest.re" });
     expect(await count("users", sql`ghl_contact_id = ${c.contact_id}`)).toBe(1);
-    expect(await count("activation_tokens")).toBe(1);
+    expect(await count("activation_tokens")).toBe(2);
 
     expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "e3" })).json.status).toBe("reissued");
     expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "e4" })).json.status).toBe("reissued");
@@ -247,7 +247,7 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(limited.json.status).toBe("exists");
     await runAfter();
     expect(captured).toHaveLength(4); // no 5th link
-    expect(await count("activation_tokens")).toBe(1);
+    expect(await count("activation_tokens")).toBe(4);
   });
 
   it("an already activated user: 'exists', nothing changes, no link, password untouched", async () => {
@@ -281,7 +281,7 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     const rs = await Promise.all(["x1", "x2", "x3"].map((e) => call(c, { [WEBHOOK_EVENT_ID_HEADER]: e })));
     expect(rs.every((r) => r.status === 200)).toBe(true);
     expect(await count("users", sql`ghl_contact_id = ${c.contact_id}`)).toBe(1);
-    expect(await count("activation_tokens")).toBe(1);
+    expect(await count("activation_tokens")).toBe(3); // one per webhook, and every emailed link works
   });
 
   it("concurrent different contacts with the same email local part get distinct usernames", async () => {

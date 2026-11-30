@@ -10,8 +10,11 @@ import { PasswordField } from "./PasswordField";
 
 const FIELD_ERRORS = { usernameRequired: copy.login.errors.usernameRequired, passwordRequired: copy.login.errors.passwordRequired } as const;
 
-export function LoginForm() {
-  const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
+export function LoginForm({ initialUsername }: { initialUsername?: string } = {}) {
+  const [state, action, pending] = useActionState<LoginState, FormData>(
+    loginAction,
+    initialUsername ? { username: initialUsername } : {},
+  );
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 

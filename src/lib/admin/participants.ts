@@ -117,8 +117,7 @@ export async function issueParticipantLink(
     if (!u) return { ok: false as const, error: "not_found" as const };
     if (u.disabled_at) return { ok: false as const, error: "disabled" as const };
     const purpose: TokenPurpose = u.password_hash !== null || u.activated_at !== null ? "reset" : "activate";
-    // every earlier unused link of this account dies, of either purpose: only the link shown now works
-    await tx.execute(sql`delete from activation_tokens where user_id = ${u.id} and used_at is null`);
+    // earlier unused links stay valid until they expire (any of them works); using one deletes the rest
     const link = await issueTokenIn(tx, { userId: u.id, purpose, ttlMinutes: args.ttlMinutes });
     return { ok: true as const, purpose, userId: u.id, username: u.username, link };
   });

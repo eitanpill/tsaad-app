@@ -87,7 +87,7 @@ export async function purgeExpired(
   );
   const activationTokens = await db.execute(
     sql`delete from activation_tokens
-        where expires_at < now() - interval '7 days' or used_at < now() - interval '7 days'`,
+        where expires_at < now() - interval '7 days' or used_at < now() - interval '30 days'`,
   );
   const loginAttempts = await db.execute(
     sql`delete from login_attempts where attempted_at < now() - interval '1 day'`,

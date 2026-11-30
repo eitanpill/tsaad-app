@@ -94,12 +94,12 @@ describe.skipIf(!runIntegration)("admin participants (integration)", () => {
     expect(await count("users")).toBe(1);
   });
 
-  it("new link: activation for a not-yet-activated user, reset for an activated one; the previous unused link is invalidated", async () => {
+  it("new link: activation for a not-yet-activated user, reset for an activated one; earlier unused links stay valid until one is used", async () => {
     const c = await createParticipant(db, { displayName: "נועה", email: "noa@example.test", ttlMinutes: 60 });
     if (!c.ok) throw new Error("create");
     const l1 = await issueParticipantLink(db, { userId: c.userId, ttlMinutes: 60 });
     expect(l1.ok && l1.purpose).toBe("activate");
-    expect(await consumeToken(db, c.link.token)).toBeNull(); // the creation link was replaced
+    expect(await peekToken(db, c.link.token)).not.toBeNull(); // the creation link still works
     if (!l1.ok) return;
     await completePasswordSetup(db, { token: l1.link.token, passwordHash: await hashPassword("a long enough pass 1") });
     const l2 = await issueParticipantLink(db, { userId: c.userId, ttlMinutes: 60 });
@@ -108,21 +108,20 @@ describe.skipIf(!runIntegration)("admin participants (integration)", () => {
     const l3 = await issueParticipantLink(db, { userId: c.userId, ttlMinutes: 60 });
     expect(l3.ok).toBe(true);
     if (!l3.ok) return;
-    expect(await consumeToken(db, l2.link.token)).toBeNull();
+    expect(await peekToken(db, l2.link.token)).not.toBeNull();
     expect((await consumeToken(db, l3.link.token))?.purpose).toBe("reset");
     expect(await issueParticipantLink(db, { userId: "00000000-0000-0000-0000-000000000000", ttlMinutes: 60 })).toEqual({ ok: false, error: "not_found" });
   });
 
-  it("new link kills every earlier unused link of the account, of either purpose", async () => {
+  it("new link leaves earlier unused links of the account working", async () => {
     const c = await createParticipant(db, { displayName: "רות", email: "rut@example.test", ttlMinutes: 60 });
     if (!c.ok) throw new Error("create");
-    // a stray reset token (e.g. issued elsewhere) on a not-yet-activated account
     const stray = await issueToken(db, { userId: c.userId, purpose: "reset", ttlMinutes: 60 });
     const l = await issueParticipantLink(db, { userId: c.userId, ttlMinutes: 60 });
     expect(l.ok && l.purpose).toBe("activate");
-    expect(await peekToken(db, stray.token)).toBeNull();
-    expect(await peekToken(db, c.link.token)).toBeNull();
-    expect(await count("activation_tokens", sql`user_id = ${c.userId} and used_at is null`)).toBe(1);
+    expect(await peekToken(db, stray.token)).not.toBeNull();
+    expect(await peekToken(db, c.link.token)).not.toBeNull();
+    expect(await count("activation_tokens", sql`user_id = ${c.userId} and used_at is null`)).toBe(3);
   });
 
   it("disable: login refused like a wrong password, sessions gone, no links, no reminders, no tracker sync", async () => {
@@ -267,7 +266,7 @@ describe.skipIf(!runIntegration)("admin participants (integration)", () => {
 
       const again = await run(db, parseArgs(["--username", "pit", "--new-link", "--confirm-production"]), g);
       expect(again.kind).toBe("activate");
-      expect(await peekToken(db, token)).toBeNull();
+      expect(await peekToken(db, token)).not.toBeNull(); // the first link keeps working too
       await completePasswordSetup(db, { token: new URL(again.link).searchParams.get("token")!, passwordHash: await hashPassword("a long enough pass 1") });
       const reset = await run(db, parseArgs(["--username", "pit", "--new-link", "--confirm-production"]), g);
       expect(reset.kind).toBe("reset");

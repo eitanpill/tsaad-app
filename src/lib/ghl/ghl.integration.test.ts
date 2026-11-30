@@ -326,8 +326,8 @@ describe.skipIf(!runIntegration)("ghl (integration)", () => {
       const sentLink = (ok.bodies[0] as { value: string }[])[0].value;
       const token = new URL(sentLink).searchParams.get("token")!;
       expect(token).not.toBe(first.token);
-      // the old link no longer works, the new one is the only unused activation token
-      expect(await count("activation_tokens", sql`used_at is null`)).toBe(1);
+      // the fresh link is stored; the earlier (never delivered) one simply expires
+      expect(await count("activation_tokens", sql`used_at is null`)).toBe(2);
       expect(await count("activation_tokens", sql`token_hash = ${sha256Hex(token)}`)).toBe(1);
     });
 

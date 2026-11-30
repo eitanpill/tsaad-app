@@ -18,7 +18,7 @@ import {
   validateSession,
 } from "./session";
 import { rowsOf } from "./sql";
-import { consumeToken, issueToken, peekToken } from "./tokens";
+import { consumeToken, issueToken, peekToken, usedTokenUsername } from "./tokens";
 
 const url = process.env.DATABASE_URL;
 const runIntegration = !!url && process.env.TSAAD_TEST_DB === "1" && isLocalDatabaseUrl(url);
@@ -106,22 +106,26 @@ describe.skipIf(!runIntegration)("auth (integration)", () => {
       expect(results.filter(Boolean)).toHaveLength(1);
     });
 
-    it("a newer token of the same purpose invalidates older unused ones", async () => {
+    it("a newer token does not kill older unused ones; using any one kills the rest", async () => {
       const u = await mkUser("reissue", { password: "pass-1234" });
       const a = await issueToken(db, { userId: u.id, purpose: "reset", ttlMinutes: 30 });
       const other = await issueToken(db, { userId: u.id, purpose: "activate", ttlMinutes: 30 });
       const b = await issueToken(db, { userId: u.id, purpose: "reset", ttlMinutes: 30 });
-      expect(await consumeToken(db, a.token)).toBeNull();
-      expect(await peekToken(db, other.token)).not.toBeNull(); // other purpose untouched
-      expect(await consumeToken(db, b.token)).not.toBeNull();
+      expect(await peekToken(db, a.token)).not.toBeNull();
+      expect(await peekToken(db, other.token)).not.toBeNull();
+      expect(await completePasswordSetup(db, { token: a.token, passwordHash: "x" })).not.toBeNull();
+      expect(await peekToken(db, b.token)).toBeNull();
+      expect(await peekToken(db, other.token)).toBeNull();
+      expect(await usedTokenUsername(db, a.token)).toBe(u.username);
+      expect(await usedTokenUsername(db, b.token)).toBeNull();
     });
 
-    it("concurrent issues leave exactly one live token", async () => {
+    it("concurrent issues all stay live", async () => {
       const u = await mkUser("conc-issue");
       await Promise.all(
         Array.from({ length: 5 }, () => issueToken(db, { userId: u.id, purpose: "reset", ttlMinutes: 30 })),
       );
-      expect(await count("activation_tokens", sql`used_at is null`)).toBe(1);
+      expect(await count("activation_tokens", sql`used_at is null`)).toBe(5);
     });
   });
 
@@ -542,13 +546,13 @@ describe.skipIf(!runIntegration)("auth (integration)", () => {
       expect(delivered).not.toContain(u.id);
     });
 
-    it("issuing again invalidates the previous link", async () => {
+    it("asking again keeps the earlier emailed link working too", async () => {
       await mkUser("twice", { password: "pass-12345" });
       const r = recorder();
       await run("twice", r.sender);
       await run("twice", r.sender);
       const tokens = r.sent.map((m) => new URL(m.link).searchParams.get("token")!);
-      expect(await peekToken(db, tokens[0])).toBeNull();
+      expect(await peekToken(db, tokens[0])).not.toBeNull();
       expect(await peekToken(db, tokens[1])).not.toBeNull();
     });
 
