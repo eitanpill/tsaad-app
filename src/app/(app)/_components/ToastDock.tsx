@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { copy } from "@/content/copy.he";
 import { AlertCircle, CheckIcon } from "./icons";
 
 export type ToastView = {
@@ -13,7 +14,8 @@ export type ToastView = {
 /**
  * The confirmation toast of Today and the day screen. The polite live region (.toast-region) is always in the DOM and holds
  * only the message, so a screen reader announces the sentence alone and not the button text with it; the button sits next to
- * it, in the same pill. The toast stays at least 7 seconds and does not close while the pointer or the focus is inside it.
+ * it, in the same pill. A plain confirmation closes after 7 seconds (never while the pointer or the focus is inside it). An error,
+ * or a toast with a button, stays until the person acts on it or closes it (WCAG 2.2.1), so it also gets a close button.
  */
 export function ToastDock({
   toast,
@@ -30,13 +32,14 @@ export function ToastDock({
   useEffect(() => {
     expire.current = onExpire;
   });
+  const sticky = Boolean(toast?.error || toast?.action);
   useEffect(() => {
-    if (!source) return;
+    if (!source || sticky) return;
     const t = setInterval(() => {
       if (!hold.current) expire.current();
     }, 7000);
     return () => clearInterval(t);
-  }, [source]);
+  }, [source, sticky]);
 
   return (
     <div
@@ -60,6 +63,11 @@ export function ToastDock({
         {toast?.action ? (
           <button type="button" aria-label={toast.action.ariaLabel} onClick={toast.action.run}>
             {toast.action.label}
+          </button>
+        ) : null}
+        {toast && sticky ? (
+          <button type="button" className="toast-close" aria-label={copy.common.close} onClick={() => expire.current()}>
+            <span aria-hidden="true">×</span>
           </button>
         ) : null}
       </div>

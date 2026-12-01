@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { copy } from "@/content/copy.he";
 import { HEALTH_AGREE_FIELD } from "@/lib/health/model";
 import { saveHealthAction, type HealthState } from "./actions";
+import { blockWhile } from "@/lib/forms/block-while";
 
 const H = copy.health;
 
@@ -27,7 +28,7 @@ export function HealthForm() {
   const err = state.error === "confirmRequired";
 
   return (
-    <form action={action} noValidate className="form" aria-label={H.title}>
+    <form action={action} onSubmit={blockWhile(pending)} noValidate className="form" aria-label={H.title}>
       <label className="hd-choice">
         <input
           ref={boxRef}
@@ -53,7 +54,7 @@ export function HealthForm() {
         </p>
       ) : null}
 
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="btn" aria-disabled={pending || undefined}>
         {pending ? H.submitting : H.submit}
       </button>
     </form>

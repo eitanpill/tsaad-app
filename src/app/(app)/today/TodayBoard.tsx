@@ -250,7 +250,6 @@ export function TodayBoard(p: BoardProps) {
               type="button"
               className="btn-s"
               aria-expanded={false}
-              aria-controls={`${yestId}-g`}
               onClick={() => setYesterdayOpen(true)}
             >
               {copy.today.yesterday.action}

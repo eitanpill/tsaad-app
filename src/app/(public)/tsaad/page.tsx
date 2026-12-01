@@ -121,6 +121,15 @@ export default async function LandingPage() {
 
   return (
     <main id="main" className="pub-main pub-land">
+      {/* באנר ההסכמה ראשון בסדר הקריאה (ז6): קורא מסך ומקלדת פוגשים אותו לפני התוכן, והוא עדיין מוצג קבוע בתחתית המסך. */}
+      {pixelId || clarityId ? (
+        <MetaPixel
+          pixelId={pixelId}
+          clarityId={clarityId}
+          mode={metaConsentMode(cfg.env.META_PIXEL_CONSENT)}
+          value={Number(L.price.amount)}
+        />
+      ) : null}
       <section className="pt pt-hero" aria-labelledby="land-h1">
         <div className="pt-bar">
           <span className="logo">
@@ -232,14 +241,6 @@ export default async function LandingPage() {
       ) : null}
 
       {!closed && ctaHref ? <FloatingCta href={ctaHref} label={L.floating} /> : null}
-      {pixelId || clarityId ? (
-        <MetaPixel
-          pixelId={pixelId}
-          clarityId={clarityId}
-          mode={metaConsentMode(cfg.env.META_PIXEL_CONSENT)}
-          value={Number(L.price.amount)}
-        />
-      ) : null}
     </main>
   );
 }

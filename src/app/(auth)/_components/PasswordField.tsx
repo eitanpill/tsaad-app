@@ -50,6 +50,7 @@ export function PasswordField({
           spellCheck={false}
           dir="ltr"
           maxLength={maxLength}
+          required
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           {...(onChange ? { value: value ?? "", onChange: (e) => onChange(e.target.value) } : {})}
