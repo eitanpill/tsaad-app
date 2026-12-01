@@ -31,6 +31,7 @@ import { PathStrip } from "./PathStrip";
 import { Ring } from "./Ring";
 import { AudioTile } from "./AudioTile";
 import { VideoTile } from "./VideoTile";
+import { LiveDayTile } from "./LiveDayTile";
 import { HabitWhy } from "../_components/HabitWhy";
 
 export type BoardProps = {
@@ -265,7 +266,11 @@ export function TodayBoard(p: BoardProps) {
 
       {p.day ? (
         <div className="ar-video">
-          <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
+          {p.live && !p.videoAvailableLong && !p.videoAvailableShort ? (
+            <LiveDayTile />
+          ) : (
+            <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
+          )}
           {p.audioAvailable || actionsForDay(p.day).includes("meditate") ? <AudioTile day={p.day} available={p.audioAvailable} /> : null}
         </div>
       ) : null}

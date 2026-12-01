@@ -77,6 +77,9 @@
 | `today.afterCompletion` | אפשר להמשיך עד יום 14. |  |
 | `today.ended` | האתגר הסתיים |  |
 | `today.videoPending` | הסרטון יעלה לכאן בקרוב. |  |
+| `today.liveDay.title` | ביום הזה נפגשים בלייב |  |
+| `today.liveDay.body` | אין סרטון תרגול ליום הזה. המפגש החי עם אביטל מופיע במסך הלייב. |  |
+| `today.liveDay.action` | למסך הלייב |  |
 | `today.videoLoading` | רגע, הסרטון נטען… |  |
 | `today.yesterdayDayLabel` | הפעולות של יום {n} |  |
 | `today.cup.empty` | כוס ריקה |  |
@@ -1090,4 +1093,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 915 מחרוזות.
+סך הכול 918 מחרוזות.

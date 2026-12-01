@@ -243,8 +243,8 @@ describe.skipIf(!runIntegration)("ghl (integration)", () => {
       const { client, calls } = okClient();
       const base = { db, cfg: live, client, now: DAY3, log, timeZone: "Asia/Jerusalem", origin: ORIGIN, makeLink: async () => "x", random: () => 0 };
       expect(await runGhlOutbox({ ...base, runBudgetMs: 0 })).toMatchObject({ claimed: 0 });
-      expect(await runGhlOutbox({ ...base, claimChunk: 2, maxRows: 3 })).toMatchObject({ claimed: 3, sent: 3 });
-      expect(await runGhlOutbox({ ...base, claimChunk: 2 })).toMatchObject({ claimed: 2, sent: 2 });
+      expect(await runGhlOutbox({ ...base, claimChunk: 2, maxRows: 3, minChunkMs: 0 })).toMatchObject({ claimed: 3, sent: 3 });
+      expect(await runGhlOutbox({ ...base, claimChunk: 2, minChunkMs: 0 })).toMatchObject({ claimed: 2, sent: 2 });
       expect(calls.filter((c) => c.startsWith("add"))).toHaveLength(5);
     });
 
@@ -329,6 +329,21 @@ describe.skipIf(!runIntegration)("ghl (integration)", () => {
       // the fresh link is stored; the earlier (never delivered) one simply expires
       expect(await count("activation_tokens", sql`used_at is null`)).toBe(2);
       expect(await count("activation_tokens", sql`token_hash = ${sha256Hex(token)}`)).toBe(1);
+    });
+
+    it("a GHL configuration error (bad token) keeps the activation link queued; once fixed, the worker sends it", async () => {
+      const u = await mkUser({ activated: false });
+      const bad = okClient();
+      (bad.client.updateCustomFields as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: false, retryable: false, fixable: true, error: "ghl http 401 (token or scopes)" });
+      const d = createLinkDelivery({ cfg: live, client: bad.client, db: () => db, log });
+      expect(await d.deliver({ userId: u.id, ghlContactId: u.ghlContactId!, kind: "activate", link: `${ORIGIN}/activate?token=t` })).toBe("queued");
+      expect(await count("sync_outbox", sql`status='pending' and next_attempt_at > now() + interval '5 minutes'`)).toBe(1);
+      // still broken on the retry: the row stays alive (failed, not dead)
+      await db.execute(sql`update sync_outbox set next_attempt_at = now()`);
+      expect(await worker(bad.client, DAY3, makeLink([]))).toMatchObject({ claimed: 1, sent: 0, failed: 1, dead: 0 });
+      // fixed in GHL: the next retry delivers
+      await db.execute(sql`update sync_outbox set next_attempt_at = now()`);
+      expect(await worker(okClient().client, DAY3, makeLink([]))).toMatchObject({ claimed: 1, sent: 1 });
     });
 
     it("a queued link for an account with no email is dropped (links go by email only; nothing is written to GHL)", async () => {
