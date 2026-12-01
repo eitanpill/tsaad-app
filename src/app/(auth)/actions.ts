@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { getConfig } from "@/config";
+import { isAdminUsername } from "@/lib/stats/admin";
 import { getDb } from "@/db";
 import { logger } from "@/lib/logger";
 import { getLinkDelivery } from "@/lib/ghl/link-delivery";
@@ -11,14 +13,14 @@ import { completePasswordSetup } from "@/lib/auth/accounts";
 import {
   FORGOT_MIN_RESPONSE_MS,
   POST_LOGIN_PATH,
-  getActivationTtlMinutes,
+  getResetTtlMinutes,
   getAppOrigin,
   getSessionSecret,
 } from "@/lib/auth/config";
 import { clearSessionCookie, readSessionToken, setSessionCookie } from "@/lib/auth/cookies";
 import { IDENTIFIER_MAX_LENGTH, requestPasswordReset } from "@/lib/auth/forgot";
 import { authenticate, clearLoginLimitsForUser } from "@/lib/auth/login";
-import { assertSameOrigin } from "@/lib/auth/origin";
+import { isSameOrigin } from "@/lib/auth/origin";
 import { hashPassword, validatePassword } from "@/lib/auth/password";
 import { clientIp } from "@/lib/auth/request";
 import { deleteSession, rotateSession } from "@/lib/auth/session";
@@ -32,7 +34,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** כניסה עם שם משתמש, טלפון או מייל. כל כשל זהה כלפי חוץ. */
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const h = await headers();
-  assertSameOrigin(h);
+  // כתובת אחרת (למשל vercel.app): הודעה מסודרת בטופס במקום מסך שגיאה. ההפניה לכתובת הראשית ב־proxy מונעת את רוב המקרים.
+  if (!isSameOrigin(h)) return { error: "generic" };
   const username = str(formData.get("username")).trim();
   const password = str(formData.get("password"));
   if (!username) return { error: "usernameRequired" };
@@ -68,7 +71,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
 /** בחירת סיסמה מקישור חד־פעמי (הפעלה או איפוס). */
 export async function activateAction(_prev: ActivateState, formData: FormData): Promise<ActivateState> {
-  assertSameOrigin(await headers());
+  if (!isSameOrigin(await headers())) return { error: { field: "form", code: "generic" } };
   const token = str(formData.get("token"));
   const password = str(formData.get("password"));
   const confirm = str(formData.get("confirm"));
@@ -80,7 +83,10 @@ export async function activateAction(_prev: ActivateState, formData: FormData): 
     const peeked = await peekToken(db, token);
     if (!peeked) return { status: "expired" };
 
-    const issue = validatePassword(password, { username: peeked.username });
+    const issue = validatePassword(password, {
+      username: peeked.username,
+      admin: isAdminUsername(peeked.username, getConfig().env.ADMIN_USERNAMES),
+    });
     if (issue) {
       return { error: { field: "password", code: issue === "required" ? "passwordRequired" : issue } };
     }
@@ -117,7 +123,7 @@ export async function activateAction(_prev: ActivateState, formData: FormData): 
 /** "שכחתי סיסמה": אותה תשובה בין אם יש חשבון ובין אם אין, ובזמן מינימלי קבוע. */
 export async function forgotAction(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
   const h = await headers();
-  assertSameOrigin(h);
+  if (!isSameOrigin(h)) return { error: "generic" };
   const identifier = str(formData.get("identifier")).trim();
   if (!identifier) return { error: "required" };
   if (identifier.length > IDENTIFIER_MAX_LENGTH) return { status: "sent", identifier: "" };
@@ -132,7 +138,7 @@ export async function forgotAction(_prev: ForgotState, formData: FormData): Prom
       identifier,
       secret: getSessionSecret(),
       ip: clientIp(h),
-      ttlMinutes: getActivationTtlMinutes(),
+      ttlMinutes: getResetTtlMinutes(),
       sender: getMessageSender(),
       ghl: getLinkDelivery(),
       origin,
@@ -158,7 +164,7 @@ export async function forgotAction(_prev: ForgotState, formData: FormData): Prom
  * התזכורות של מי שיצא. כשל במחיקה הזאת לא עוצר את היציאה.
  */
 export async function logoutAction(formData?: FormData): Promise<void> {
-  assertSameOrigin(await headers());
+  if (!isSameOrigin(await headers())) redirect("/");
   const token = await readSessionToken();
   if (token) {
     const endpoint = formData?.get("push_endpoint");

@@ -15,8 +15,11 @@ export const SESSION_POLICY = Object.freeze({
 });
 
 export const RATE_LIMITS = Object.freeze({
-  /** ניסיונות התחברות כושלים. */
-  login: Object.freeze({ windowSeconds: 15 * 60, perIdentifier: 5, perIp: 30 }),
+  /**
+   * ניסיונות התחברות כושלים. 5 לכל מזהה מאותו IP, ו־30 לכל מזהה מכל ה־IP יחד (כשה־IP ידוע),
+   * כדי שזר לא יוכל לנעול משתתפת בחמישה ניסיונות על המייל או הטלפון שלה.
+   */
+  login: Object.freeze({ windowSeconds: 15 * 60, perIdentifier: 5, perIp: 30, perIdentifierAllIps: 30 }),
   /** בקשות "שכחתי סיסמה" (כל בקשה נספרת). */
   forgot: Object.freeze({ windowSeconds: 60 * 60, perIdentifier: 3, perIp: 10 }),
   /** קישורים שנשלחים לאותו חשבון, מכל המזהים יחד (נגד הצפת הודעות). */
@@ -80,6 +83,21 @@ export function getActivationTtlMinutes(env: Env = readEnv()): number {
     throw new AuthConfigError("ACTIVATION_LINK_TTL_MINUTES must be a positive integer.");
   }
   return n;
+}
+
+/** ברירת המחדל לתוקף קישור איפוס סיסמה: שעתיים. */
+export const DEFAULT_RESET_TTL_MINUTES = 120;
+
+/**
+ * תוקף קישור איפוס סיסמה בדקות (א11): קצר מקישור ההפעלה, כי הוא נשלח לפי בקשה ומי שביקש משתמש בו מיד.
+ * RESET_LINK_TTL_MINUTES, או 120 דקות; בכל מקרה לא יותר מתוקף קישור ההפעלה.
+ */
+export function getResetTtlMinutes(env: Env = readEnv()): number {
+  const activation = getActivationTtlMinutes(env);
+  const raw = env.RESET_LINK_TTL_MINUTES?.trim();
+  const n = raw ? Number(raw) : DEFAULT_RESET_TTL_MINUTES;
+  const reset = Number.isInteger(n) && n > 0 ? n : DEFAULT_RESET_TTL_MINUTES;
+  return Math.min(reset, activation);
 }
 
 /** ה־origin של האפליקציה. בפרודקשן חובה. בפיתוח, אם חסר, אין אכיפה מול מארח. */

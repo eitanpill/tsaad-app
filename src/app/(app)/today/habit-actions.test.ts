@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const core = vi.hoisted(() => vi.fn());
 const rate = vi.hoisted(() => vi.fn());
 const hdrs = vi.hoisted(() => ({ h: new Map<string, string>() }));
+const healthAccess = vi.hoisted(() => ({ ok: true }));
+vi.mock("@/lib/health/gate", () => ({ hasParticipantAccess: async () => healthAccess.ok }));
 vi.mock("next/headers", () => ({ headers: async () => ({ get: (k: string) => hdrs.h.get(k) ?? null }) }));
 vi.mock("@/db", () => ({ getDb: () => ({}) }));
 vi.mock("@/lib/auth/dal", () => ({

@@ -4,6 +4,7 @@ import type { Db } from "@/db";
 import { rowsOf } from "@/lib/auth/sql";
 import { issueTokenIn, type TokenPurpose } from "@/lib/auth/tokens";
 import { cleanName, normalizeEmail, normalizePhoneIL } from "@/lib/webhooks/ghl/normalize";
+import { isAdminUsername } from "@/lib/stats/admin";
 import { USERNAME_MAX, usernameBase, usernameCandidate, usernameRandomCandidate } from "@/lib/webhooks/ghl/username";
 
 /**
@@ -28,10 +29,12 @@ export type CreateParticipantInput = {
   username?: string;
   ttlMinutes: number;
   random?: () => number;
+  /** ADMIN_USERNAMES (raw). שם שנגזר אוטומטית לעולם לא יהיה אחד מהם, כמו בהרשמה מ־GHL. */
+  adminUsernames?: string;
 };
 
 export type CreateParticipantResult =
-  | { ok: true; userId: string; username: string; link: IssuedLink }
+  | { ok: true; userId: string; username: string; link: IssuedLink; sharedContact: boolean }
   | { ok: false; error: "invalid_name" | "invalid_contact" | "username_taken" | "invalid_username" };
 
 /** ניקוי קלט: שם (cleanName), אימייל וטלפון (נרמול כמו ב־webhook). null בקלט ריק; "invalid" בקלט לא תקין. */
@@ -72,6 +75,7 @@ export async function createParticipant(db: Db, args: CreateParticipantInput): P
       const base = usernameBase({ email: contact.email, phoneE164: contact.phone }, args.random);
       for (let n = 1; n <= SEQUENTIAL_USERNAME_TRIES + RANDOM_USERNAME_TRIES && userId === null; n++) {
         username = n <= SEQUENTIAL_USERNAME_TRIES ? usernameCandidate(base, n) : usernameRandomCandidate(base, args.random);
+        if (isAdminUsername(username, args.adminUsernames)) continue;
         const res = await tx.execute(
           sql`insert into users (username, display_name, email, phone)
               values (${username}, ${displayName}, ${contact.email}, ${contact.phone})
@@ -82,7 +86,13 @@ export async function createParticipant(db: Db, args: CreateParticipantInput): P
       if (userId === null) throw new Error(`no free username (max length ${USERNAME_MAX})`);
     }
     const link = await issueTokenIn(tx, { userId, purpose: "activate", ttlMinutes: args.ttlMinutes });
-    return { ok: true as const, userId, username, link };
+    // מייל או טלפון שכבר שייכים לחשבון אחר: מותר, אבל מזהירים (כניסה עם המייל/הטלפון תלויה אז בסיסמה)
+    const shared = await tx.execute(
+      sql`select 1 from users where id <> ${userId}
+            and ((${contact.email}::text is not null and lower(email) = ${contact.email})
+              or (${contact.phone}::text is not null and phone = ${contact.phone})) limit 1`,
+    );
+    return { ok: true as const, userId, username, link, sharedContact: rowsOf(shared).length > 0 };
   });
 }
 
@@ -96,7 +106,7 @@ export type ParticipantLinkResult =
  */
 export async function issueParticipantLink(
   db: Db,
-  args: { userId?: string; username?: string; ttlMinutes: number },
+  args: { userId?: string; username?: string; ttlMinutes: number; /** תוקף קישור איפוס (ברירת מחדל: ttlMinutes). */ resetTtlMinutes?: number },
 ): Promise<ParticipantLinkResult> {
   if (!args.userId && !args.username) return { ok: false, error: "not_found" };
   return db.transaction(async (tx) => {
@@ -118,7 +128,8 @@ export async function issueParticipantLink(
     if (u.disabled_at) return { ok: false as const, error: "disabled" as const };
     const purpose: TokenPurpose = u.password_hash !== null || u.activated_at !== null ? "reset" : "activate";
     // earlier unused links stay valid until they expire (any of them works); using one deletes the rest
-    const link = await issueTokenIn(tx, { userId: u.id, purpose, ttlMinutes: args.ttlMinutes });
+    const ttlMinutes = purpose === "reset" ? (args.resetTtlMinutes ?? args.ttlMinutes) : args.ttlMinutes;
+    const link = await issueTokenIn(tx, { userId: u.id, purpose, ttlMinutes });
     return { ok: true as const, purpose, userId: u.id, username: u.username, link };
   });
 }

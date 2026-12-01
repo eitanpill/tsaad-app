@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const core = vi.hoisted(() => vi.fn());
 const rate = vi.hoisted(() => vi.fn());
 const hdrs = vi.hoisted(() => ({ h: new Map<string, string>() }));
+const healthAccess = vi.hoisted(() => ({ ok: true }));
+vi.mock("@/lib/health/gate", () => ({ hasParticipantAccess: async () => healthAccess.ok }));
 vi.mock("next/headers", () => ({ headers: async () => ({ get: (k: string) => hdrs.h.get(k) ?? null }) }));
 vi.mock("@/db", () => ({ getDb: () => ({}) }));
 vi.mock("@/lib/auth/dal", () => ({
@@ -52,6 +54,18 @@ describe("toggleAction (server action wrapper)", () => {
     hdrs.h.set("origin", "http://localhost:3100");
     await expect(toggleAction(4, "habit")).rejects.toThrow("REDIRECT:/login");
     expect(core).not.toHaveBeenCalled();
+  });
+
+  it("refuses without a current health declaration, without writing", async () => {
+    hdrs.h.set("origin", "http://localhost:3100");
+    hdrs.h.set("cookie", "x");
+    healthAccess.ok = false;
+    try {
+      expect(await toggleAction(4, "habit", true)).toEqual({ ok: false, error: "forbidden" });
+      expect(core).not.toHaveBeenCalled();
+    } finally {
+      healthAccess.ok = true;
+    }
   });
 
   it("uses the session user, never one from the client, and passes the server clock", async () => {

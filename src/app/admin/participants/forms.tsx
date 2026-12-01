@@ -75,6 +75,7 @@ function LinkPanel({ state }: { state: Extract<AdminState, { status: "link" }> }
   return (
     <div className="adm-link" data-testid="one-time-link">
       <p id={`${id}-intro`}>{intro}</p>
+      {state.sharedContact ? <p role="note" className="adm-warn">{P.link.sharedContact}</p> : null}
       <label>
         {P.link.label}
         <input

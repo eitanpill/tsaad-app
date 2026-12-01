@@ -23,7 +23,11 @@ export function rateLimitKeys(
 
 export type LimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
-type Limits = { windowSeconds: number; perIdentifier: number; perIp: number };
+/**
+ * perIdentifierAllIps (אופציונלי): כשהוגדר וידוע IP, perIdentifier נספר רק מאותו IP, ו־perIdentifierAllIps
+ * הוא תקרה גבוהה יותר לכל ה־IP יחד. כך זר שמנחש סיסמה על מייל של משתתפת חוסם את עצמו, לא אותה (א6).
+ */
+type Limits = { windowSeconds: number; perIdentifier: number; perIp: number; perIdentifierAllIps?: number };
 
 /**
  * רושם ניסיון ובודק אם עבר את המגבלה (לפי מזהה ולפי IP), בלי "בדוק ואז רשום":
@@ -44,21 +48,28 @@ export async function registerAttempt(
   );
   const id = rowsOf<{ id: string }>(inserted)[0].id;
 
+  // pair = לספור את המזהה רק מאותו IP (כשהוגדרה תקרה לכל ה־IP וה־IP ידוע)
+  const pair = limits.perIdentifierAllIps !== undefined && keys.ipHash !== null;
+  const sameIp = pair ? sql` and ip_hash = ${keys.ipHash}` : sql``;
   const counts = await db.execute(
     sql`select
           (select count(*)::int from login_attempts
-            where kind = ${kind} and identifier_hash = ${keys.identifierHash}
+            where kind = ${kind} and identifier_hash = ${keys.identifierHash}${sameIp}
               and attempted_at > now() - make_interval(secs => ${limits.windowSeconds})) as by_id,
+          (select count(*)::int from login_attempts
+            where kind = ${kind} and identifier_hash = ${keys.identifierHash}
+              and attempted_at > now() - make_interval(secs => ${limits.windowSeconds})) as by_id_all,
           (select count(*)::int from login_attempts
             where kind = ${kind} and ${keys.ipHash}::text is not null and ip_hash = ${keys.ipHash}
               and attempted_at > now() - make_interval(secs => ${limits.windowSeconds})) as by_ip,
           (select coalesce(extract(epoch from (min(attempted_at) + make_interval(secs => ${limits.windowSeconds}) - now())), 0)::int
              from login_attempts
-            where kind = ${kind} and identifier_hash = ${keys.identifierHash}
+            where kind = ${kind} and identifier_hash = ${keys.identifierHash}${sameIp}
               and attempted_at > now() - make_interval(secs => ${limits.windowSeconds})) as retry_id`,
   );
-  const row = rowsOf<{ by_id: number; by_ip: number; retry_id: number }>(counts)[0];
-  if (row.by_id > limits.perIdentifier || row.by_ip > limits.perIp) {
+  const row = rowsOf<{ by_id: number; by_id_all: number; by_ip: number; retry_id: number }>(counts)[0];
+  const overAll = pair && row.by_id_all > (limits.perIdentifierAllIps as number);
+  if (row.by_id > limits.perIdentifier || row.by_ip > limits.perIp || overAll) {
     await db.execute(sql`delete from login_attempts where id = ${id}`);
     return { allowed: false, retryAfterSeconds: Math.max(1, row.retry_id || limits.windowSeconds) };
   }

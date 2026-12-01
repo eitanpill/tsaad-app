@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { makeSchedule } from "@/lib/days";
-import { formatDeadline, liveEndsAt, offerState, offerWindow, yesodotValidity } from "./model";
+import { formatDeadline, liveEndsAt, offerGate, offerState, offerWindow, yesodotValidity } from "./model";
 import { offerLink, safeHttpsUrl } from "./links";
 
 // START_DATE 2026-12-01 (winter, +02:00): day 14 is 2026-12-14, live at 20:00 = 18:00Z; ends 60 min later (19:00Z).
@@ -98,5 +98,25 @@ describe("offer links", () => {
     const keep = new URL(offerLink("https://pay.example.test/p?utm_source=wa", undefined)!);
     expect(keep.searchParams.get("utm_source")).toBe("wa");
     expect(keep.searchParams.has("utm_campaign")).toBe(false);
+  });
+});
+
+describe("offerGate (/go/[offer])", () => {
+  const base = { schedule, inputs, loggedIn: true, registrationClosed: false };
+  const open = at("2026-12-14T21:00:00+02:00");
+  it("challenge goes to the sales page once registration closed", () => {
+    expect(offerGate("challenge", { ...base, now: open, loggedIn: false })).toBeNull();
+    expect(offerGate("challenge", { ...base, now: open, registrationClosed: true })).toBe("/tsaad");
+  });
+  it("session and bundle need a login and the open day-14 window", () => {
+    expect(offerGate("session", { ...base, now: open, loggedIn: false })).toBe("/login");
+    expect(offerGate("session", { ...base, now: open })).toBeNull();
+    expect(offerGate("bundle", { ...base, now: at("2026-12-10T10:00:00+02:00") })).toBe("/offer");
+    expect(offerGate("bundle", { ...base, now: at("2026-12-17T10:00:00+02:00") })).toBe("/offer");
+  });
+  it("yesodot needs a login and is closed after the window", () => {
+    expect(offerGate("yesodot", { ...base, now: at("2026-12-05T10:00:00+02:00"), loggedIn: false })).toBe("/login");
+    expect(offerGate("yesodot", { ...base, now: at("2026-12-05T10:00:00+02:00") })).toBeNull();
+    expect(offerGate("yesodot", { ...base, now: at("2026-12-17T10:00:00+02:00") })).toBe("/yesodot");
   });
 });

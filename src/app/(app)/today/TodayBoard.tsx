@@ -55,6 +55,8 @@ export type BoardProps = {
   videoAvailableShort: boolean;
   /** הקלטת מדיטציה הוגדרה ליום (נגן שמע מתחת לסרטון). */
   audioAvailable: boolean;
+  /** תמליל הקלטת המדיטציה של היום (מהשרת), חלופה טקסטואלית להקלטה. */
+  audioTranscript?: readonly string[];
   /** תצוגה מקדימה של מנהל: בחירת אורך התרגול מוצגת תמיד. */
   previewing: boolean;
   /** תמונה ממוזערת של סרטון היום (רק כשהוגדרו מארח ומזהה), או null. */
@@ -271,7 +273,7 @@ export function TodayBoard(p: BoardProps) {
           ) : (
             <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
           )}
-          {p.audioAvailable || actionsForDay(p.day).includes("meditate") ? <AudioTile day={p.day} available={p.audioAvailable} /> : null}
+          {p.audioAvailable || actionsForDay(p.day).includes("meditate") ? <AudioTile day={p.day} available={p.audioAvailable} transcript={p.audioTranscript} /> : null}
         </div>
       ) : null}
 

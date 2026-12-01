@@ -1,6 +1,6 @@
 import "server-only";
 import { CHALLENGE } from "./constants";
-import { parseEnv, type Env } from "./env";
+import { parseEnvLenient, type Env } from "./env";
 
 export { CHALLENGE } from "./constants";
 
@@ -17,7 +17,12 @@ export type AppConfig = Readonly<{
 export function buildConfig(
   source: Record<string, string | undefined>,
 ): AppConfig {
-  const env = Object.freeze(parseEnv(source));
+  const { env: parsed, dropped } = parseEnvLenient(source);
+  if (dropped.length) {
+    // console ולא logger: ה־logger קורא את התצורה. שמות בלבד, בלי ערכים.
+    console.error(JSON.stringify({ level: "error", msg: `env: invalid value ignored (treated as unset): ${dropped.join(", ")}` }));
+  }
+  const env = Object.freeze(parsed);
   return Object.freeze({
     challenge: CHALLENGE,
     env,

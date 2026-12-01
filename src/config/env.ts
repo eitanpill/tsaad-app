@@ -185,6 +185,8 @@ export const envSchema = z.object({
   LIVE_TIME_DAY14: optional(hhmm),
 
   ACTIVATION_LINK_TTL_MINUTES: optional(posInt),
+  /** תוקף קישור "שכחתי סיסמה" בדקות (א11). בלי ערך: 120, ולא יותר מתוקף קישור ההפעלה. */
+  RESET_LINK_TTL_MINUTES: optional(posInt),
   /** מגבלת מקומות אמיתית בלבד. אם לא הוגדרה, אין מגבלה. */
   SESSION_SPOTS: optional(posInt),
   /** כמה שעות ההצעה פתוחה מסוף הלייב של יום 14. בלעדיו (או בלי LIVE_TIME_DAY14) ההצעה לא נפתחת. */
@@ -241,4 +243,21 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     throw new Error(`Invalid environment: ${problems}`);
   }
   return result.data;
+}
+
+/** בלעדיהם אין כניסה, הפעלה או מסד: ערך לא תקין בהם עוצר, ולא מוחלף ב"לא מוגדר". */
+export const STRICT_ENV_KEYS: readonly string[] = ["DATABASE_URL", "APP_ORIGIN", "SESSION_SECRET", "ACTIVATION_LINK_TTL_MINUTES"];
+
+/**
+ * כמו parseEnv, אבל משתנה אופציונלי עם ערך לא תקין נחשב "לא מוגדר" (התכונה שלו נשארת כבויה או מציגה "לא זמין"),
+ * במקום להפיל את כל האתר. מחזיר את שמות המשתנים שהושמטו (בלי ערכים), כדי שיירשמו ביומן. משתנה ב־STRICT_ENV_KEYS עדיין זורק.
+ */
+export function parseEnvLenient(source: Record<string, string | undefined>): { env: Env; dropped: string[] } {
+  const first = envSchema.safeParse(source);
+  if (first.success) return { env: first.data, dropped: [] };
+  const bad = [...new Set(first.error.issues.map((i) => String(i.path[0] ?? "")))].filter(Boolean);
+  if (bad.length === 0 || bad.some((k) => STRICT_ENV_KEYS.includes(k))) return { env: parseEnv(source), dropped: [] };
+  const cleaned = { ...source };
+  for (const k of bad) delete cleaned[k];
+  return { env: parseEnv(cleaned), dropped: bad };
 }

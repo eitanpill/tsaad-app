@@ -31,3 +31,13 @@ describe("AudioTile (meditation recording)", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("AudioTile transcript", () => {
+  it("shows the transcript in a closed details element when a recording is available", () => {
+    const { container } = render(<AudioTile day={3} available transcript={["שורה אחת", "שורה שתיים"]} />);
+    const d = container.querySelector("details");
+    expect(d?.open).toBe(false);
+    expect(d?.textContent).toContain("תמליל ההקלטה");
+    expect(d?.textContent).toContain("שורה שתיים");
+  });
+});

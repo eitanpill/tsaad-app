@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminPath, SESSION_COOKIE_NAMES } from "@/lib/path/admin-path";
 import { isInvalidDayPath } from "@/lib/path/day-param";
+import { canonicalRedirect } from "@/lib/path/canonical-host";
 import { clarityProjectId, isMetaPixelPath, metaPixelId } from "@/lib/meta/pixel";
 import { CSP_REPORT_GROUP, CSP_REPORT_PATH, buildCsp, newNonce } from "@/lib/security/csp";
 
@@ -16,6 +17,14 @@ const NOT_FOUND_PATH = "/__not-found";
  * כבר נשלחה (Suspense), ולכן שם הסטטוס נשאר 200. הבדיקה לא תלויה במשתמש או בשעה, רק בצורת הכתובת.
  */
 export async function proxy(request: NextRequest) {
+  // tsaad-app.vercel.app בפרודקשן: מעבר לכתובת הראשית, אחרת כל טופס שם נדחה בבדיקת ה־Origin (א7)
+  const canonical = canonicalRedirect({
+    host: request.headers.get("host"),
+    pathAndQuery: request.nextUrl.pathname + request.nextUrl.search,
+    appOrigin: process.env.APP_ORIGIN,
+    vercelEnv: process.env.VERCEL_ENV,
+  });
+  if (canonical) return NextResponse.redirect(canonical, 308);
   const nonce = newNonce();
   // מקורות מטא נפתחים רק בדף המכירה ורק כשהוגדר מזהה פיקסל תקין (שאר הדפים נשארים בלי צד שלישי).
   const salesPage = isMetaPixelPath(request.nextUrl.pathname);

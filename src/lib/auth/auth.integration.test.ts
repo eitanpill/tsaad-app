@@ -367,6 +367,36 @@ describe.skipIf(!runIntegration)("auth (integration)", () => {
       expect(await a("+972547778888")).toEqual(INVALID);
     });
 
+    it("a second, never-activated or disabled account with the same email or phone does not block the real one", async () => {
+      const real = await mkUser("dupreal", { password: "right-pass-1", email: "dup@example.test", phone: "+972506667777" });
+      await mkUser("duppending", { email: "dup@example.test", phone: "+972506667777" });
+      expect(await a("dup@example.test")).toEqual({ ok: true, userId: real.id });
+      expect(await a("050-666-7777")).toEqual({ ok: true, userId: real.id });
+    });
+
+    it("two active accounts sharing an email: the password decides; the same password on both is refused", async () => {
+      const x = await mkUser("pairx", { password: "pass-x-1111", email: "pair@example.test" });
+      const y = await mkUser("pairy", { password: "pass-y-2222", email: "pair@example.test" });
+      expect(await a("pair@example.test", "pass-x-1111")).toEqual({ ok: true, userId: x.id });
+      expect(await a("pair@example.test", "pass-y-2222")).toEqual({ ok: true, userId: y.id });
+    });
+
+    it("a username equal to someone else's phone does not take over that phone's sign-in", async () => {
+      const victim = await mkUser("victim1", { password: "victim-pass-1", phone: "+972508889999" });
+      await mkUser("0508889999", { password: "other-pass-1" });
+      expect(await a("0508889999", "victim-pass-1")).toEqual({ ok: true, userId: victim.id });
+    });
+
+    it("failures from one IP do not lock the account for another IP, until the all-IP cap", async () => {
+      const u = await mkUser("nolock", { password: "right-pass-1", email: "nolock@example.test" });
+      for (let i = 0; i < 6; i++) await a("nolock@example.test", "bad", "8.8.8.1");
+      expect(await a("nolock@example.test", "right-pass-1", "8.8.8.1")).toMatchObject({ reason: "rate_limited" });
+      expect(await a("nolock@example.test", "right-pass-1", "9.9.9.9")).toEqual({ ok: true, userId: u.id });
+      // a distributed guess still hits the cap across IPs
+      for (let i = 0; i < 31; i++) await a("nolock@example.test", "bad", `10.0.${i}.1`);
+      expect(await a("nolock@example.test", "right-pass-1", "9.9.9.8")).toMatchObject({ reason: "rate_limited" });
+    });
+
     it("an unactivated account cannot sign in by email or phone", async () => {
       await mkUser("fresh", { email: "fresh@example.test", phone: "+972502223333" });
       expect(await a("fresh@example.test")).toEqual(INVALID);
@@ -448,7 +478,7 @@ describe.skipIf(!runIntegration)("auth (integration)", () => {
       await mkUser("lb", { password: "right-pass-1", email: "log@example.test" });
       const lines: unknown[] = [];
       const log = { debug() {}, info() {}, error() {}, child() { return log; }, warn: (m: string, f: unknown) => lines.push([m, f]) };
-      await authenticate(db, { identifier: "log@example.test", password: "x", secret: SECRET, log });
+      await authenticate(db, { identifier: "log@example.test", password: "right-pass-1", secret: SECRET, log });
       expect(JSON.stringify(lines)).toContain("more than one account");
       expect(JSON.stringify(lines)).not.toContain("log@example.test");
     });

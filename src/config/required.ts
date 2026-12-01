@@ -1,8 +1,8 @@
-import { parseEnv } from "./env";
+import { parseEnvLenient } from "./env";
 
 /**
  * בדיקת סביבה בעליית השרת (src/instrumentation.ts), בפרודקשן בלבד ולא בזמן build.
- * - ערכים לא תקינים: parseEnv זורק עם שמות המשתנים בלבד (לא ערכים).
+ * - ערכים לא תקינים: במשתני החובה זורק (שמות בלבד); במשתנה אופציונלי הוא נחשב "לא מוגדר" ונרשמת אזהרה.
  * - חובה: בלעדיהם אין כניסה, הפעלה או חיבור למסד, ולכן השרת מסרב לעלות עם הודעה ברורה.
  * - מומלץ: כל תכונה בודקת אותם בעצמה ונכשלת סגור (cron 401, webhook 503, סרטון "לא זמין"), ולכן רק אזהרה.
  */
@@ -35,12 +35,15 @@ export class EnvConfigError extends Error {
 export function checkProductionEnv(src: Source): string[] {
   const absent = missing(src, REQUIRED_IN_PRODUCTION);
   if (absent.length) throw new EnvConfigError(`Missing required environment variables: ${absent.join(", ")}`);
+  let dropped: string[];
   try {
-    parseEnv(src);
+    dropped = parseEnvLenient(src).dropped;
   } catch (e) {
     throw new EnvConfigError((e as Error).message);
   }
   const warnings: string[] = [];
+  // ערך לא תקין במשתנה אופציונלי לא מפיל את השרת: התכונה נשארת כבויה, ונרשמת אזהרה עם השם בלבד.
+  if (dropped.length) warnings.push(`invalid value, treated as unset: ${dropped.join(", ")}`);
   const rec = missing(src, RECOMMENDED_IN_PRODUCTION);
   if (rec.length) warnings.push(`not set (the feature stays off or shows a placeholder): ${rec.join(", ")}`);
   if (src.REMINDERS_ENABLED === "true" && (!src.VAPID_PRIVATE_KEY || !src.VAPID_PUBLIC_KEY)) {

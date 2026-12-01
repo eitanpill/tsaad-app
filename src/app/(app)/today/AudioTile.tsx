@@ -9,7 +9,7 @@ import { fill } from "@/lib/format";
  * בלי autoplay ובלי טעינה מראש (preload="none"): שום דבר לא יורד עד שלוחצים ניגון. ה־src הוא /api/audio/[day],
  * שבודק סשן ויום פתוח ומפנה לקובץ ב־Bunny. כשאין הקלטה ליום: הודעת "תעלה בקרוב" בלי נגן.
  */
-export function AudioTile({ day, available }: { day: number; available: boolean }) {
+export function AudioTile({ day, available, transcript }: { day: number; available: boolean; transcript?: readonly string[] }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLAudioElement>(null);
   const label = fill(copy.a11y.audio.player, { n: day });
@@ -52,6 +52,17 @@ export function AudioTile({ day, available }: { day: number; available: boolean 
             {a.retry}
           </button>
         </div>
+      ) : null}
+      {available && transcript?.length ? (
+        // חלופה טקסטואלית להקלטה (WCAG 1.2.1): נפתחת בלחיצה, כמו התמליל של סרטון ההסבר
+        <details className="intro-transcript audio-transcript">
+          <summary>{a.transcript}</summary>
+          <div className="intro-transcript__body" lang="he">
+            {transcript.map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+          </div>
+        </details>
       ) : null}
     </section>
   );

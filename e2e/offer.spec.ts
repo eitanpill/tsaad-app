@@ -145,9 +145,12 @@ test("legal pages show the configured contacts as links", async ({ page }) => {
   await axe(page);
 });
 
-test("/go/[offer] counts a click and redirects only to the configured https URL (never to user input)", async ({ request }) => {
+test("/go/[offer] counts a click and redirects only to the configured https URL (never to user input)", async ({ browser, playwright }) => {
   const count = async (offer: string) =>
     Number((await pool.query("select coalesce(sum(clicks), 0)::int as n from offer_clicks where offer = $1", [offer])).rows[0].n);
+  // a signed-in participant inside the day-14 window
+  const ctx = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(TT.open) });
+  const request = ctx.request;
   const before = await count("session");
   const r = await request.get("/go/session?to=https://evil.example.test&next=//evil.example.test", { maxRedirects: 0 });
   expect(r.status()).toBe(302);
@@ -169,9 +172,21 @@ test("/go/[offer] counts a click and redirects only to the configured https URL 
   expect(bot.status()).toBe(302);
   expect(await count("session")).toBe(before + 1);
 
-  const c = await request.get("/go/challenge", { maxRedirects: 0 });
+  // the participant price is not a public link: outside the window or signed out, back to the app (not counted)
+  const early = await request.get("/go/session", { maxRedirects: 0, headers: clock(TT.liveRunning) });
+  expect(early.headers()["location"]).toBe("/offer");
+  const late = await request.get("/go/yesodot", { maxRedirects: 0, headers: clock(TT.yesodotExpired) });
+  expect(late.headers()["location"]).toBe("/yesodot");
+  const anon = await playwright.request.newContext({ baseURL: "http://localhost:3101", extraHTTPHeaders: clock(TT.open) });
+  expect((await anon.get("/go/session", { maxRedirects: 0 })).headers()["location"]).toBe("/login");
+  expect(await count("session")).toBe(before + 1);
+
+  // registration for the challenge closes at the start of day 3: the sign-up link then goes to the sales page
+  const c = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-02T10:00:00+02:00") });
   expect(c.status()).toBe(302);
   expect(c.headers()["location"]).toBe("https://pay.example.test/challenge79");
+  const closed = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-03T06:00:00+02:00") });
+  expect(closed.headers()["location"]).toBe("/tsaad");
 
   // the bundle link is unset on this server; unknown keys and anything that looks like a URL are plain 404s and count nothing
   const total = async () => Number((await pool.query("select coalesce(sum(clicks), 0)::int as n from offer_clicks")).rows[0].n);
@@ -182,4 +197,6 @@ test("/go/[offer] counts a click and redirects only to the configured https URL 
     expect(x.headers()["location"], path).toBeUndefined();
   }
   expect(await total()).toBe(t0);
+  await anon.dispose();
+  await ctx.close();
 });

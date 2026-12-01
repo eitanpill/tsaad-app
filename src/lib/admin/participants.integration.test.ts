@@ -81,9 +81,17 @@ describe.skipIf(!runIntegration)("admin participants (integration)", () => {
     // the same name again gets a numeric suffix, like the webhook
     const r2 = await createParticipant(db, { displayName: "דנה", phone: "052-123-4567", ttlMinutes: 60 });
     expect(r2.ok && r2.username).toBe("0521234567" + "2");
+    expect(r.sharedContact).toBe(false);
+    expect(r2.ok && r2.sharedContact).toBe(true);
     // activation works with the real path
     const pw = await hashPassword("a long enough pass 1");
     expect((await completePasswordSetup(db, { token: r.link.token, passwordHash: pw }))?.username).toBe("0521234567");
+  });
+
+  it("a derived username never becomes an admin name (ADMIN_USERNAMES), even with no such account", async () => {
+    const r = await createParticipant(db, { displayName: "דנה", email: "pit@example.test", ttlMinutes: 60, adminUsernames: "pit, avital" });
+    expect(r.ok && r.username).not.toBe("pit");
+    expect(r.ok && r.username).toMatch(/^pit./);
   });
 
   it("rejects invalid input and a taken explicit username", async () => {
