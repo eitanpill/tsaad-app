@@ -112,7 +112,7 @@ export const UTM = Object.freeze({
 
 /** תאריכים בדפים המשפטיים (טיוטה, ממתינה לבדיקה משפטית). תאריך הבדיקה האחרונה של הנגישות: בדיקת המוכנות להשקה, אחרי עיצוב Soft flow (axe ב־e2e של PR #7 ובדיקה ידנית בפרודקשן). */
 export const LEGAL = Object.freeze({
-  accessibilityLastChecked: "2026-11-20",
+  accessibilityLastChecked: "2026-12-01",
   draftDate: "2026-11-29",
 });
 
