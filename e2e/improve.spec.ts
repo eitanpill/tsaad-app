@@ -90,7 +90,7 @@ test.describe("cup and celebration", () => {
     await page.locator('[data-action-key="12:habit"]').click();
     await expect(page.getByRole("heading", { level: 2, name: "תודה שאתם כאן" })).toBeVisible();
     await expect(page.locator(".t-map")).toBeVisible();
-    await expect(page.locator(".toast-region")).toContainText("תודה שהייתם איתנו.");
+    await expect(page.locator(".toast-region")).toContainText("תודה שאתם כאן.");
     expect(await page.evaluate(() => document.activeElement?.getAttribute("data-action-key"))).toBe("12:habit");
     await expect(page.getByRole("link", { name: "לצפייה בהצעות" })).toHaveCount(0); // the offer is not open on day 12
     await axe(page);

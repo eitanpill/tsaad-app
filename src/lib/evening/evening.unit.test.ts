@@ -146,11 +146,11 @@ describe("buildEveningReminderMessage", () => {
     const habit = DAYS[3].habit.title;
     expect(buildEveningReminderMessage({ variant: "open", habit, practice: "x" }, 3)).toEqual({
       title: "ערב טוב \u{1F319}",
-      body: `אם עוד לא יצא לכם לתרגל היום, יש עוד זמן. מחר בבוקר: ${habit}.`,
+      body: `אם עוד לא יצא לכם לתרגל היום, יש עוד זמן. ההרגל של מחר: ${habit}.`,
       url: "/today",
       tag: "evening-3",
     });
-    expect(buildEveningReminderMessage({ variant: "done", habit, practice: "x" }, 3).body).toBe(`מחר בבוקר מחכה לכם: ${habit}. לילה טוב.`);
+    expect(buildEveningReminderMessage({ variant: "done", habit, practice: "x" }, 3).body).toBe(`ההרגל של מחר: ${habit}. לילה טוב.`);
     expect(buildEveningReminderMessage({ variant: "last" }, 14)).toMatchObject({
       body: "היום האחרון של האתגר עוד כאן, ויש עוד זמן לצעד קטן. לילה טוב.",
       tag: "evening-14",

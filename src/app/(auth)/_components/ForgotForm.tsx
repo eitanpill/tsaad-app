@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, secondsText } from "@/lib/format";
 import { forgotAction } from "../actions";
 import type { ForgotState } from "../state";
 import { FocusHeading } from "./FocusHeading";
@@ -122,7 +122,7 @@ function ResendControls({
       </form>
       {left > 0 ? (
         <p className="hint" style={{ color: "inherit" }}>
-          {fill(copy.forgot.confirmation.resendWait, { seconds: left })}
+          {fill(copy.forgot.confirmation.resendWait, { seconds: secondsText(left) })}
         </p>
       ) : null}
     </>

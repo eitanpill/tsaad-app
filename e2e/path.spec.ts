@@ -193,7 +193,7 @@ test.describe("path: states", () => {
   test("completed: 12 counted shows the completion line", async ({ browser }) => {
     await seed(habits([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]));
     const { ctx, page } = await open(browser, T.day13, "/path");
-    await expect(page.locator(".t-path-hero p")).toHaveText("12 ימים של תרגול. תודה שהייתם איתנו.");
+    await expect(page.locator(".t-path-hero p")).toHaveText("12 ימים של תרגול. תודה שאתם כאן.");
     const names = await stoneNames(page);
     expect(names[11]).toBe("יום 12, בוצע");
     expect(names[12]).toBe("יום 13, היום");

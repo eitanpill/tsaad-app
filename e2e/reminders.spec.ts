@@ -102,7 +102,7 @@ const rows = async () => (await pool.query("select endpoint, p256dh, auth from p
 test("static content: hero, the notification preview, the time form (default 07:30), and the iPhone note with a link to the guide", async ({ browser }) => {
   const { ctx, page } = await openReminders(browser, { permission: "default" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("תזכורת יומית");
-  await expect(page.locator(".t-rem-hero p")).toHaveText("הודעה אחת בכל יום בשעה שבחרתם, אחרי שהיום החדש נפתח. ברירת המחדל היא 07:30. אפשר לכבות בכל רגע.");
+  await expect(page.locator(".t-rem-hero p")).toHaveText("תזכורת בוקר אחת בכל יום, בשעה שבחרתם, אחרי שהיום החדש נפתח. ברירת המחדל היא 07:30. אפשר לכבות בכל רגע.");
   await expect(page.getByRole("region", { name: "דוגמה להתראה: יום 5 לאתגר מתחיל. עוד צעד קטן ביום \u{1F9D8}\u200D\u2640\uFE0F" })).toBeVisible();
   await expect(timeSelect(page)).toHaveValue("450");
   await expect(page.getByText("ההתראה והתזכורת בוואטסאפ מגיעות בשעה שבחרתם. ברירת המחדל היא 07:30, והיום נפתח ב־05:00.")).toBeVisible();

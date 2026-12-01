@@ -16,3 +16,13 @@ export function withStartDate(text: string, startDate: string | undefined): stri
   if (!startDate) return text;
   return text.replaceAll("[START_DATE]", HE_DATE.format(new Date(`${startDate}T00:00:00Z`)));
 }
+
+/** "יום אחד של תרגול" / "N ימים של תרגול" (ה13: בלי "1 ימים"). */
+export function practiceDays(n: number): string {
+  return n === 1 ? "יום אחד של תרגול" : `${n} ימים של תרגול`;
+}
+
+/** "שנייה" / "N שניות" (ה13: בלי "1 שניות"). */
+export function secondsText(n: number): string {
+  return n === 1 ? "שנייה" : `${n} שניות`;
+}

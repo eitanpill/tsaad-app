@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, practiceDays } from "@/lib/format";
 import type { Stone } from "@/lib/path/view";
 
 /**
@@ -13,7 +13,7 @@ export function PathStrip({ stones, counted, day }: { stones: Stone[]; counted: 
   // השם הנגיש מתחיל במילה הנראית ("לשביל"), כדי ששליטה קולית ("ללחוץ על לשביל") תמצא את הקישור (WCAG 2.5.3), ואחריה הסיכום.
   const summary =
     day === null
-      ? fill(copy.a11y.strip.noDay, { counted })
+      ? fill(copy.a11y.strip.noDay, { days: practiceDays(counted) })
       : counted === 1
         ? fill(copy.a11y.strip.oneCounted, { day })
         : fill(copy.a11y.strip.counted, { day, counted });

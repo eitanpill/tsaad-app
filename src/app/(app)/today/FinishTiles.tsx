@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SunDoodle } from "@/components/Doodles";
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, practiceDays } from "@/lib/format";
 import type { FinishSummary } from "@/lib/path/finish";
 import type { Stone } from "@/lib/path/view";
 import { PathMap } from "../path/PathMap";
@@ -39,7 +39,7 @@ export function FinishTiles({
             <h2 id="fin-h">{copy.today.remaining.done}</h2>
             <SunDoodle className="finish-sun" size={72} />
           </div>
-          <p>{fill(F.warm, { n })}</p>
+          <p>{fill(F.warm, { days: practiceDays(n) })}</p>
           <ShareButton mask={summary.mask} />
           {offerOpen ? (
             <Link href="/offer" className="btn-s">
@@ -55,7 +55,7 @@ export function FinishTiles({
             <Ring counted={n} size={64} />
             <div>
               <h2 id="sum-days-h">{F.countedDays}</h2>
-              <p>{n > 0 ? summary.countedDays.join(", ") : fill(F.endedLine, { n })}</p>
+              <p>{n > 0 ? summary.countedDays.join(", ") : F.endedLine}</p>
             </div>
           </section>
           <section className="t t-sum-cups" aria-labelledby="sum-cups-h">

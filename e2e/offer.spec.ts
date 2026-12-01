@@ -38,7 +38,7 @@ test("open: window text with the server deadline, session and bundle cards, Yeso
   // no countdown: the page has no live-updating time element
   expect(await page.locator("main [aria-live], main time").count()).toBe(0);
 
-  const session = page.getByRole("link", { name: "לקביעת הפגישה האישית בזום" });
+  const session = page.getByRole("link", { name: "לקביעת פגישת הזום האישית" });
   // the button points at the counting redirect, which sends on to the configured URL (checked in the /go test below)
   await expect(session).toHaveAttribute("href", "/go/session");
   await expect(session).toHaveAttribute("rel", "noopener noreferrer");
@@ -80,7 +80,7 @@ test("open offer at 200% browser zoom on a 390px phone (CSS viewport 195px): no 
 
 test("open until the last minute, then expired (server clock), Yesodot card hidden too", async ({ browser }) => {
   let o = await open(browser, s, TT.lastMinute, "/offer");
-  await expect(o.page.getByRole("link", { name: "לקביעת הפגישה האישית בזום" })).toBeVisible();
+  await expect(o.page.getByRole("link", { name: "לקביעת פגישת הזום האישית" })).toBeVisible();
   await o.ctx.close();
   o = await open(browser, s, TT.expired, "/offer");
   await expect(o.page.getByText("ההצעה הסתיימה.")).toBeVisible();
