@@ -296,3 +296,13 @@ export const syncOutbox = pgTable(
     index("sync_outbox_user_idx").on(t.userId),
   ],
 );
+
+/**
+ * הגדרות זמן ריצה שהבעלים משנה ממסך הניהול, בלי פריסה מחדש (ג16). כרגע: messaging_paused = "true" עוצר את כל התזכורות
+ * (בוקר, לייב, ערב; התראות ו־GHL). קישורי הפעלה ממשיכים לצאת.
+ */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});

@@ -21,7 +21,11 @@ export function eveningDueMinutes(args: { eveningTime: string; day: number; live
   const start = parseHHMM(args.liveTime);
   const from = start - LIVE_REMINDER.leadMinutes;
   const end = start + LIVE.calendarDurationMinutes;
-  return evening >= from && evening < end ? end : evening;
+  if (!(evening >= from && evening < end)) return evening;
+  // מפגש שמסתיים אחרי שעת הסיום של תזכורות הערב (לייב ב־22:00 ומעלה, ג8): התזכורת יוצאת לפני המפגש במקום שתיפול לגמרי,
+  // חצי שעה לפני שקישור המפגש נפתח (ותזכורת הלייב יוצאת).
+  if (end >= EVENING.cutoffMinutes) return Math.max(0, from - 30);
+  return end;
 }
 
 /** האם התזכורת מגיעה עכשיו: מהרגע שהגיע ועד (לא כולל) ה־cutoff. */

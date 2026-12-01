@@ -2,7 +2,7 @@ import "server-only";
 import { getConfig, readEnv } from "@/config";
 import { GHL } from "@/config/constants";
 import { getDb, type Db } from "@/db";
-import { getActivationTtlMinutes, getAppOrigin } from "@/lib/auth/config";
+import { getActivationTtlMinutes, getResetTtlMinutes, getAppOrigin } from "@/lib/auth/config";
 import { issueToken } from "@/lib/auth/tokens";
 import { logger, type Logger } from "@/lib/logger";
 import { createGhlClient, setFieldAndTag, type GhlClient } from "./client";
@@ -93,7 +93,7 @@ export function getLinkDelivery(): LinkDelivery | null {
 }
 
 /** מריץ את ה־outbox של GHL עם הלקוח והתצורה האמיתיים. */
-export async function drainGhlOutbox(db: Db, now?: Date): Promise<GhlRunResult> {
+export async function drainGhlOutbox(db: Db, now?: Date, opts: { linksOnly?: boolean } = {}): Promise<GhlRunResult> {
   const { cfg, client } = getGhl();
   const config = getConfig();
   const env = readEnv();
@@ -104,8 +104,10 @@ export async function drainGhlOutbox(db: Db, now?: Date): Promise<GhlRunResult> 
     now,
     timeZone: config.timeZone,
     origin: getAppOrigin(env),
+    linksOnly: opts.linksOnly,
     makeLink: async (userId, purpose) => {
-      const { token } = await issueToken(db, { userId, purpose, ttlMinutes: getActivationTtlMinutes(env) });
+      const ttlMinutes = purpose === "reset" ? getResetTtlMinutes(env) : getActivationTtlMinutes(env);
+      const { token } = await issueToken(db, { userId, purpose, ttlMinutes });
       return `${getAppOrigin(env)}/activate?token=${token}`;
     },
   });

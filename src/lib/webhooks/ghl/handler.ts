@@ -192,7 +192,10 @@ export async function handleGhlSignup(req: Request, deps: HandlerDeps): Promise<
 
   // רכישה למטא: רק כשנוצר חשבון חדש (הרשמה = תשלום). ניסיון חוזר של GHL מקבל "duplicate" ולא שולח שוב.
   const conversions = deps.conversions;
-  if (outcome.status === "created" && conversions && !parsed.data.metaOptOut && deps.purchaseValue && deps.purchaseValue > 0) {
+  // הרשמת בדיקה (ג12): מייל עם +tsaad או +test לא נשלח למטא כרכישה אמיתית.
+  const testSignup = isTestSignupEmail(parsed.data.email);
+  if (testSignup && outcome.status === "created") log.info("ghl signup: test signup, purchase not sent to Meta");
+  if (outcome.status === "created" && conversions && !testSignup && !parsed.data.metaOptOut && deps.purchaseValue && deps.purchaseValue > 0) {
     const ev: PurchaseEvent = {
       eventId,
       email: parsed.data.email,
@@ -263,4 +266,11 @@ async function deliver(deps: HandlerDeps, issued: IssuedLink, ghlContactId: stri
       }
     }
   }
+}
+
+/** מייל של הרשמת בדיקה: כתובת עם ‎+tsaad או ‎+test לפני ה־@ (כמו eitan+tsaad3@…). */
+export function isTestSignupEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const local = email.toLowerCase().split("@")[0] ?? "";
+  return /\+(tsaad|test)/.test(local);
 }

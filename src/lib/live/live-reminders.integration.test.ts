@@ -250,16 +250,17 @@ describe.skipIf(!runIntegration)("live reminders (integration)", () => {
       expect(calls.filter((c) => c.startsWith("add"))).toEqual([expect.stringContaining("tsaad_live_reminder")]);
     });
 
-    it("respects the whatsapp opt-out, disabled and non-activated users, and users without a contact", async () => {
+    it("respects the whatsapp opt-out, disabled users and users without a contact; reaches not-yet-activated payers (ג5)", async () => {
       await mkUser({ wa: false });
       await mkUser({ disabled: true });
-      await mkUser({ activated: false });
+      const pending = await mkUser({ activated: false });
       await mkUser({ contact: null });
       const ok = await mkUser();
       const config = buildConfig({ ...LIVE_ENV, GHL_REMINDER_MODE: "dry" });
       const r = await runLiveReminders({ db, config, sender: dryRunSender, now: IN_WINDOW, log });
-      expect(r.ghl?.claimed).toBe(1);
+      expect(r.ghl?.claimed).toBe(2);
       expect(await count("reminder_log", sql`channel = 'live_ghl' and user_id = ${ok.id}`)).toBe(1);
+      expect(await count("reminder_log", sql`channel = 'live_ghl' and user_id = ${pending.id}`)).toBe(1);
     });
 
     it("opting out or being disabled after it was queued: the worker does not send", async () => {

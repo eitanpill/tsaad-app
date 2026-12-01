@@ -323,3 +323,13 @@ describe("composeSignupMessages and the dry-run delivery", () => {
     expect(typeof JSON.parse(lines[0]).bodyLength).toBe("number");
   });
 });
+
+describe("isTestSignupEmail (ג12)", () => {
+  it("flags plus-addressed test emails only", async () => {
+    const { isTestSignupEmail } = await import("./handler");
+    expect(isTestSignupEmail("someone+tsaad3@gmail.com")).toBe(true);
+    expect(isTestSignupEmail("Someone+Test@gmail.com")).toBe(true);
+    expect(isTestSignupEmail("dana@example.com")).toBe(false);
+    expect(isTestSignupEmail(null)).toBe(false);
+  });
+});

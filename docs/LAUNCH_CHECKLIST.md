@@ -1,6 +1,12 @@
 # Launch checklist: צעד קטן ביום
 
-Written at stage 11 (QA). Nothing here has been done yet: no Vercel project is connected, nothing is deployed, and no message has been sent to anyone. Each step below is for the owner, or for whoever deploys with the owner's approval.
+Written at stage 11 (QA), before launch. Parts of it are history; read this box first.
+
+> **Current state (1.12.2026).** The app is live at `https://14days.yogit-yoga.co.il` (Vercel, connected to GitHub). Merging into `feat/tsaad-challenge` deploys production automatically.
+> - **Migrations run by themselves** on every Vercel production build (`scripts/vercel-migrate.mjs`, part of `npm run build`); a failed migration fails the build and the previous version stays live. The manual "run migration 00NN before the deploy" steps below are history. Migrations now go up to `0019` (`app_settings`, the reminders pause switch on `/admin/participants`).
+> - **Links:** `ACTIVATION_LINK_TTL_MINUTES=4320` (72 hours, owner decision). Password-reset links have their own lifetime, `RESET_LINK_TTL_MINUTES` (default 120, never longer than the activation link). A new link no longer cancels earlier unused ones: any unused link works until it expires, and using one deletes the rest.
+> - **Dates:** challenge day 1 is Monday 7.12.2026 (`START_DATE=2026-12-07`); lives on day 0 (Sun 6.12), day 7 (Sun 13.12) and day 14 (Sun 20.12). Registration closes when day 3 opens (Wed 9.12, 05:00). Dates in the examples below are from the old plan.
+> - **Pausing reminders:** `/admin/participants` → "עצירת תזכורות" stops morning, live and evening reminders (push and GHL) from the next cron run, without a redeploy. Activation and reset links still go out.
 
 ## 0. Before connecting Vercel
 - [ ] Merge `feat/tsaad-challenge` only when the owner approves the deploy gate. Connecting Vercel to the repo turns every branch push into a preview deployment (see `docs/FILE_PLAN.md`).
@@ -22,7 +28,8 @@ The server refuses to start in production when a **required** variable is missin
 | `DATABASE_URL` | yes | Neon **pooled** connection string (host has `-pooler`). |
 | `APP_ORIGIN` | no | `https://<production domain>`, no path, no trailing slash. |
 | `SESSION_SECRET` | yes | At least 32 random characters: `openssl rand -hex 32`. Changing it signs everyone out. |
-| `ACTIVATION_LINK_TTL_MINUTES` | no | Owner decision, whole minutes (for example `1440` = 24 hours). |
+| `ACTIVATION_LINK_TTL_MINUTES` | no | Owner decision, whole minutes. Production: `4320` (72 hours). |
+| `RESET_LINK_TTL_MINUTES` | yes | Password-reset link lifetime, whole minutes. Empty = 120; never longer than the activation link. |
 
 ### Secrets for features (recommended)
 | Variable | Secret | Value |

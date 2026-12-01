@@ -261,3 +261,21 @@ export async function findParticipant(db: Db, userId: string): Promise<{ id: str
   const res = await db.execute(sql`select id, username from users where id = ${userId}`);
   return rowsOf<{ id: string; username: string }>(res)[0] ?? null;
 }
+
+/**
+ * נרשמו (דרך GHL) בלי מייל תקין (ג11): לא קיבלו קישור הפעלה במייל. מוצג במסך הניהול כדי לשלוח להם קישור ידנית.
+ * רק חשבונות פעילים שעוד לא בחרו סיסמה.
+ */
+export async function listWithoutEmail(db: Db): Promise<{ id: string; username: string; displayName: string; phone: string | null }[]> {
+  const res = await db.execute(
+    sql`select id, username, display_name, phone from users
+        where email is null and password_hash is null and disabled_at is null
+        order by created_at desc limit 50`,
+  );
+  return rowsOf<{ id: string; username: string; display_name: string; phone: string | null }>(res).map((r) => ({
+    id: r.id,
+    username: r.username,
+    displayName: r.display_name,
+    phone: r.phone,
+  }));
+}

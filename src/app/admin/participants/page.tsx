@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getConfig } from "@/config";
 import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
-import { findParticipant, listParticipants } from "@/lib/admin/participants";
+import { findParticipant, listParticipants, listWithoutEmail } from "@/lib/admin/participants";
+import { isMessagingPaused } from "@/lib/settings/runtime";
 import { verifySession } from "@/lib/auth/dal";
 import { fill } from "@/lib/format";
 import { activePreviewDay } from "@/lib/preview/context";
@@ -11,7 +12,7 @@ import { isAdminUsername } from "@/lib/stats/admin";
 import "../stats/stats.css";
 import { DeleteForm, DisableForm, AddForm, FocusOnMount, MetaPurchaseForm, NewLinkForm, PreviewForm } from "./forms";
 import { purchaseBackfillEligible } from "@/lib/meta/backfill";
-import { stopPreviewAction } from "./actions";
+import { setMessagingPausedAction, stopPreviewAction } from "./actions";
 
 const P = copy.admin.participants;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,7 +32,12 @@ export default async function ParticipantsPage({ searchParams }: Props) {
   const q = one(sp.q).slice(0, 100);
   const pageNo = Number(one(sp.page)) || 1;
   const db = getDb();
-  const [list, previewDay] = await Promise.all([listParticipants(db, { q, page: pageNo }), activePreviewDay()]);
+  const [list, previewDay, paused, noEmail] = await Promise.all([
+    listParticipants(db, { q, page: pageNo }),
+    activePreviewDay(),
+    isMessagingPaused(db),
+    listWithoutEmail(db),
+  ]);
   const deleteId = one(sp.delete);
   const toDelete = UUID.test(deleteId) && deleteId !== user.userId ? await findParticipant(db, deleteId) : null;
   const toDeleteRow = toDelete ? list.rows.find((r) => r.id === toDelete.id) : undefined;
@@ -71,6 +77,31 @@ export default async function ParticipantsPage({ searchParams }: Props) {
           </form>
         ) : null}
       </section>
+
+      <section aria-labelledby="adm-pause-h">
+        <h2 id="adm-pause-h">{P.pause.heading}</h2>
+        <p className="adm-lead">{P.pause.lead}</p>
+        <p role="status">{paused ? P.pause.statePaused : P.pause.stateOn}</p>
+        <form action={setMessagingPausedAction}>
+          <input type="hidden" name="paused" value={paused ? "false" : "true"} />
+          <button className={paused ? "adm-btn adm-btn--primary" : "adm-btn"}>{paused ? P.pause.resume : P.pause.pause}</button>
+        </form>
+      </section>
+
+      {noEmail.length > 0 ? (
+        <section aria-labelledby="adm-noemail-h">
+          <h2 id="adm-noemail-h">{P.noEmail.heading}</h2>
+          <p className="adm-lead">{P.noEmail.lead}</p>
+          <ul>
+            {noEmail.map((u) => (
+              <li key={u.id}>
+                <Link href={`/admin/participants?q=${encodeURIComponent(u.username)}`}>{u.displayName || u.username}</Link>
+                {u.phone ? <span dir="ltr">{` ${u.phone}`}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="adm-add-h">
         <h2 id="adm-add-h">{P.add.heading}</h2>

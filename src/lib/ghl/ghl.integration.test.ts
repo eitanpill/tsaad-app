@@ -237,6 +237,26 @@ describe.skipIf(!runIntegration)("ghl (integration)", () => {
       expect(wait).toBeGreaterThanOrEqual(1790);
     });
 
+    it("a 429 stops the run at once, keeps the rest queued and does not burn an attempt (ג9)", async () => {
+      for (let i = 0; i < 4; i++) await mkUser();
+      await queueGhlReminders({ db, cfg: live, day: 3, date: "2026-12-03", nowMinutes: 450, log });
+      const { client } = okClient();
+      (client.updateCustomFields as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: false, retryable: true, error: "ghl http 429" });
+      const base = { db, cfg: live, client, now: DAY3, log, timeZone: "Asia/Jerusalem", origin: ORIGIN, makeLink: async () => "x", random: () => 0 };
+      const r = await runGhlOutbox({ ...base, claimChunk: 1, minChunkMs: 0 });
+      expect(r).toMatchObject({ claimed: 1, rateLimited: true });
+      const attempts = rowsOf<{ a: number }>(await db.execute(sql`select max(attempts)::int as a from sync_outbox`))[0].a;
+      expect(attempts).toBe(0);
+    });
+
+    it("links only (reminders paused): reminder rows are left in the queue", async () => {
+      await mkUser();
+      await queueGhlReminders({ db, cfg: live, day: 3, date: "2026-12-03", nowMinutes: 450, log });
+      const { client } = okClient();
+      const base = { db, cfg: live, client, now: DAY3, log, timeZone: "Asia/Jerusalem", origin: ORIGIN, makeLink: async () => "x", random: () => 0 };
+      expect(await runGhlOutbox({ ...base, linksOnly: true })).toMatchObject({ claimed: 0 });
+    });
+
     it("claims in small chunks up to the row cap, and stops claiming once the run budget is spent", async () => {
       for (let i = 0; i < 5; i++) await mkUser();
       await queueGhlReminders({ db, cfg: live, day: 3, date: "2026-12-03", nowMinutes: 450, log });
