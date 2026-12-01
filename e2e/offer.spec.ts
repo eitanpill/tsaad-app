@@ -36,7 +36,8 @@ test("open: window text with the server deadline, session and bundle cards, Yeso
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ההמשך אחרי 14 הימים");
   await expect(page.getByText(/ההצעה פתוחה 48 שעות מסוף הלייב, עד .*21:00\./)).toBeVisible();
   // no countdown: the page has no live-updating time element
-  expect(await page.locator("main [aria-live], main time").count()).toBe(0);
+  // (the hidden announcer of an automatic refresh is the only live region, and it holds no time)
+  expect(await page.locator("main [aria-live]:not([data-refresh-announcer]), main time").count()).toBe(0);
 
   const session = page.getByRole("link", { name: "לקביעת פגישת הזום האישית" });
   // the button points at the counting redirect, which sends on to the configured URL (checked in the /go test below)

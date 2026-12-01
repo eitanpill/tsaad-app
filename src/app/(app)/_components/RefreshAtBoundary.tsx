@@ -37,7 +37,7 @@ export function RefreshAtBoundary({ atIso }: { atIso: string | null }) {
     };
   }, [atIso, router]);
   return (
-    <span className="visually-hidden" role="status" aria-live="polite">
+    <span className="visually-hidden" role="status" aria-live="polite" data-refresh-announcer="">
       {announce ? copy.a11y.refreshed : ""}
     </span>
   );
