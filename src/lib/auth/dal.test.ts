@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const cookieValue = vi.hoisted(() => ({ v: undefined as string | undefined }));
 const validate = vi.hoisted(() => vi.fn());
 
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookieValue.v ? { value: cookieValue.v } : undefined) }),
 }));

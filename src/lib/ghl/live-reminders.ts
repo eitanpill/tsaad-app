@@ -11,7 +11,8 @@ import { GHL_LIVE_REMINDER_KIND, liveReminderDedupeKey } from "./outbox";
 export type GhlLiveReminderResult = { mode: "dry" | "live"; claimed: number };
 
 /**
- * תזכורת הלייב דרך GHL (תג נפרד מתגי התזכורת היומית, ללא קשר לשעת הבחירה של המשתתף): לכל משתתף מופעל עם
+ * תזכורת הלייב דרך GHL (תג נפרד מתגי התזכורת היומית, ללא קשר לשעת הבחירה של המשתתף): לכל משתתף, גם מי שעוד לא בחר/ה סיסמה (ג5:
+ * בדיוק מי שהכי צפוי לפספס את מפגש הפתיחה), עם
  * ghl_contact_id שלא כיבה את תזכורת הוואטסאפ ולא הושבת, שורה אחת ב־reminder_log (channel live_ghl) לתאריך יום הלייב,
  * ובמצב live גם שורת outbox (באותה טרנזקציה). דגל GHL_REMINDER_MODE זהה לתזכורת היומית. null כשהוא off.
  */
@@ -41,7 +42,7 @@ export async function queueGhlLiveReminders(args: {
           sql`insert into reminder_log (user_id, date, channel, status)
               select u.id, ${due.date}::date, 'live_ghl', ${initial}
                 from users u
-               where u.password_hash is not null and u.activated_at is not null and u.ghl_contact_id is not null and u.disabled_at is null
+               where u.ghl_contact_id is not null and u.disabled_at is null
                  and u.whatsapp_reminders
                  and not exists (select 1 from reminder_log r where r.user_id = u.id and r.date = ${due.date}::date and r.channel = 'live_ghl')
                order by u.id

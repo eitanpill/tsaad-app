@@ -8,6 +8,7 @@ import type { ActivateState } from "../state";
 import { ExpiredLink } from "./ExpiredLink";
 import { CheckDiscIcon, LockIcon, RingIcon } from "./icons";
 import { PasswordField } from "./PasswordField";
+import { blockWhile } from "@/lib/forms/block-while";
 
 export function ActivateForm({ token, username }: { token: string; username: string }) {
   const [state, action, pending] = useActionState<ActivateState, FormData>(activateAction, {});
@@ -35,7 +36,7 @@ export function ActivateForm({ token, username }: { token: string; username: str
   ];
 
   return (
-    <form action={action} noValidate className="form" aria-label={copy.activate.title}>
+    <form action={action} onSubmit={blockWhile(pending)} noValidate className="form" aria-label={copy.activate.title}>
       <input type="hidden" name="token" value={token} />
 
       <div className="field">
@@ -108,7 +109,7 @@ export function ActivateForm({ token, username }: { token: string; username: str
         </p>
       ) : null}
 
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="btn" aria-disabled={pending || undefined}>
         {pending ? copy.activate.submitting : copy.activate.submit}
       </button>
     </form>

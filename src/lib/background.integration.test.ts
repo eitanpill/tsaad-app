@@ -390,7 +390,7 @@ describe.skipIf(!runIntegration)("background layer (integration)", () => {
         expect((await db.select().from(schema.reminderLog))[0].status).toBe("failed");
       });
 
-      it("transient errors (5xx or a throw) keep the subscription and are not retried the same day", async () => {
+      it("transient errors (5xx or a throw) keep the subscription, get one immediate retry, and are not retried again the same day", async () => {
         await mkUser();
         let calls = 0;
         const sender: PushSender = {
@@ -404,8 +404,10 @@ describe.skipIf(!runIntegration)("background layer (integration)", () => {
         const r = await runReminders({ db, config: live(), sender, now: DAY1_0730 });
         expect(r).toMatchObject({ failed: 1, removedSubscriptions: 0 });
         expect(await count("push_subscriptions")).toBe(1);
+        // one immediate retry in the same run (ג7), then nothing more that day
+        expect(calls).toBe(2);
         await runReminders({ db, config: live(), sender, now: d("2026-12-01T06:00:00Z") });
-        expect(calls).toBe(1);
+        expect(calls).toBe(2);
       });
     });
   });

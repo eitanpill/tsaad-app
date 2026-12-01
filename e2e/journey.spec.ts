@@ -110,7 +110,7 @@ test("14 days with the test clock: boundaries, yesterday until midnight, night h
     await expect(page.locator(".eyebrow-s")).toHaveText("האתגר הסתיים");
     await expect(page.locator("[data-action-key]")).toHaveCount(0);
     await page.goto("/path");
-    await expect(page.locator(".t-path-hero p")).toHaveText("12 ימים של תרגול. תודה שהייתם איתנו.");
+    await expect(page.locator(".t-path-hero p")).toHaveText("12 ימים של תרגול. תודה שאתם כאן.");
     await close();
   }
 });

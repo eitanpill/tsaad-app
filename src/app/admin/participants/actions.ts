@@ -19,7 +19,8 @@ import {
 import { backfillEventId, purchaseBackfillEligible } from "@/lib/meta/backfill";
 import { sendPurchase } from "@/lib/meta/capi";
 import { adminGate } from "@/lib/admin/guard";
-import { getActivationTtlMinutes, getAppOrigin, getSessionSecret } from "@/lib/auth/config";
+import { setMessagingPaused } from "@/lib/settings/runtime";
+import { getActivationTtlMinutes, getResetTtlMinutes, getAppOrigin, getSessionSecret } from "@/lib/auth/config";
 import { fill } from "@/lib/format";
 import { logger } from "@/lib/logger";
 import { previewCookieName, previewCookieOptions } from "@/lib/preview/context";
@@ -56,6 +57,7 @@ export async function addParticipantAction(_prev: AdminState, formData: FormData
       email: str(formData, "email"),
       phone: str(formData, "phone"),
       ttlMinutes: getActivationTtlMinutes(),
+      adminUsernames: getConfig().env.ADMIN_USERNAMES,
     });
     if (!r.ok) return err(r.error === "invalid_name" ? "invalidName" : r.error === "invalid_contact" ? "invalidContact" : "generic");
     logger.info("admin: participant created", { actorId: gate.actor.userId, targetId: r.userId });
@@ -67,6 +69,7 @@ export async function addParticipantAction(_prev: AdminState, formData: FormData
       name: str(formData, "name").trim(),
       username: r.username,
       until: untilText(r.link.expiresAt),
+      sharedContact: r.sharedContact,
     };
   } catch (e) {
     logger.error("admin: create participant failed", { error: e });
@@ -80,7 +83,7 @@ export async function newLinkAction(_prev: AdminState, formData: FormData): Prom
   const id = str(formData, "id");
   if (!UUID.test(id)) return err("notFound");
   try {
-    const r = await issueParticipantLink(getDb(), { userId: id, ttlMinutes: getActivationTtlMinutes() });
+    const r = await issueParticipantLink(getDb(), { userId: id, ttlMinutes: getActivationTtlMinutes(), resetTtlMinutes: getResetTtlMinutes() });
     if (!r.ok) return err(r.error === "disabled" ? "disabledUser" : "notFound");
     logger.info("admin: link issued", { actorId: gate.actor.userId, targetId: r.userId, purpose: r.purpose });
     return {
@@ -205,5 +208,18 @@ export async function stopPreviewAction(): Promise<void> {
   if (!gate.ok) return;
   (await cookies()).set(previewCookieName(), "", previewCookieOptions(0));
   logger.info("admin: preview stopped", { actorId: gate.actor.userId });
+  redirect("/admin/participants");
+}
+
+/**
+ * מתג העצירה (ג16): עוצר או מחזיר את כל התזכורות (בוקר, לייב, ערב). נכנס לתוקף בריצת ה־cron הבאה (עד 15 דקות), בלי פריסה.
+ * קישורי הפעלה ואיפוס ממשיכים לצאת.
+ */
+export async function setMessagingPausedAction(formData: FormData): Promise<void> {
+  const gate = await adminGate();
+  if (!gate.ok) return;
+  const paused = str(formData, "paused") === "true";
+  await setMessagingPaused(getDb(), paused);
+  logger.info("admin: messaging pause changed", { actorId: gate.actor.userId, paused });
   redirect("/admin/participants");
 }

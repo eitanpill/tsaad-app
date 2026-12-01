@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getDb } from "@/db";
 import { logger } from "@/lib/logger";
 import { AuthConfigError, getSessionSecret } from "./config";
@@ -15,6 +16,8 @@ export type CurrentUser = { userId: string; username: string; displayName: strin
  * בפרודקשן, בלי SESSION_SECRET תקין, אף אחד לא מזוהה (fail closed).
  */
 export const verifySession = cache(async (): Promise<CurrentUser | null> => {
+  // זמן בקשה בלבד: חיבור המסד משתמש ב־randomBytes, ש־Next אוסר ברינדור מוקדם (א8). מקום אחד לכל המסכים.
+  await connection();
   // קודם העוגייה (קריאת בקשה, שמוציאה את הרכיב מהרינדור הסטטי), ורק אחר כך בדיקת התצורה.
   const token = await readSessionToken();
   try {

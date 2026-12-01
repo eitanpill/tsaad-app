@@ -3,11 +3,12 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, secondsText } from "@/lib/format";
 import { forgotAction } from "../actions";
 import type { ForgotState } from "../state";
 import { FocusHeading } from "./FocusHeading";
 import { AlertIcon, MailIcon } from "./icons";
+import { blockWhile } from "@/lib/forms/block-while";
 
 export function ForgotForm({ cooldownSeconds }: { cooldownSeconds: number }) {
   const [state, action, pending] = useActionState<ForgotState, FormData>(forgotAction, {});
@@ -22,7 +23,7 @@ export function ForgotForm({ cooldownSeconds }: { cooldownSeconds: number }) {
   return (
     <>
       <section className="tile tile--white" aria-label={copy.forgot.title}>
-        <form action={action} noValidate className="form">
+        <form action={action} onSubmit={blockWhile(pending)} noValidate className="form">
           <div className="field">
             <label htmlFor="identifier">{copy.forgot.field.label}</label>
             <input
@@ -36,6 +37,7 @@ export function ForgotForm({ cooldownSeconds }: { cooldownSeconds: number }) {
               autoCorrect="off"
               spellCheck={false}
               maxLength={254}
+              required
               // אחרי שגיאה הטופס מתאפס; מחזירים את מה שהוקלד, כדי שלא יצטרכו להקליד שוב.
               defaultValue={state.error ? (state.identifier ?? "") : ""}
               aria-invalid={error ? true : undefined}
@@ -51,7 +53,7 @@ export function ForgotForm({ cooldownSeconds }: { cooldownSeconds: number }) {
               </p>
             ) : null}
           </div>
-          <button type="submit" className="btn" disabled={pending}>
+          <button type="submit" className="btn" aria-disabled={pending || undefined}>
             {pending ? copy.forgot.submitting : copy.forgot.submit}
           </button>
           <Link href="/login" className="link center">
@@ -114,15 +116,15 @@ function ResendControls({
   }, []);
   return (
     <>
-      <form action={action} noValidate>
+      <form action={action} onSubmit={blockWhile(left > 0 || pending)} noValidate>
         <input type="hidden" name="identifier" value={identifier} />
-        <button type="submit" className="link" disabled={left > 0 || pending}>
+        <button type="submit" className="link" aria-disabled={left > 0 || pending || undefined}>
           {copy.forgot.confirmation.resend}
         </button>
       </form>
       {left > 0 ? (
         <p className="hint" style={{ color: "inherit" }}>
-          {fill(copy.forgot.confirmation.resendWait, { seconds: left })}
+          {fill(copy.forgot.confirmation.resendWait, { seconds: secondsText(left) })}
         </p>
       ) : null}
     </>

@@ -18,6 +18,6 @@ export type AdminState =
   | { status: "idle" }
   | { status: "error"; error: ErrorKey }
   | { status: "done"; message: string }
-  | { status: "link"; link: string; purpose: "activate" | "reset"; name: string; username: string; until: string };
+  | { status: "link"; link: string; purpose: "activate" | "reset"; name: string; username: string; until: string; sharedContact?: boolean };
 
 export const IDLE: AdminState = { status: "idle" };

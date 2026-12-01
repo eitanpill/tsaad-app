@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSchedule } from "@/lib/days";
 
 const verifySession = vi.fn();
+const healthAccess = vi.hoisted(() => ({ ok: true }));
+vi.mock("@/lib/health/gate", () => ({ hasParticipantAccess: async () => healthAccess.ok }));
 vi.mock("@/lib/auth/dal", () => ({ verifySession: () => verifySession() }));
 vi.mock("@/lib/preview/context", () => ({
   getAppClock: async () => ({ now: new Date("2026-12-04T14:00:00+02:00"), schedule: makeSchedule("2026-12-01") }),
@@ -53,5 +55,19 @@ describe("GET /api/video/[day]", () => {
   it("requires a session", async () => {
     verifySession.mockResolvedValue(null);
     expect((await call("4", "?v=short")).status).toBe(401);
+  });
+});
+
+describe("health declaration gate", () => {
+  it("403 without a current health declaration, even for an open day", async () => {
+    verifySession.mockResolvedValue({ userId: "u", username: "dana" });
+    healthAccess.ok = false;
+    try {
+      const r = await GET(new Request("http://x.test/api/x/1"), { params: Promise.resolve({ day: "1" }) });
+      expect(r.status).toBe(403);
+      expect(await r.json()).toEqual({ error: "health" });
+    } finally {
+      healthAccess.ok = true;
+    }
   });
 });

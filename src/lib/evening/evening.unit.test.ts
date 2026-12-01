@@ -51,6 +51,14 @@ describe("eveningDay", () => {
   });
 });
 
+describe("eveningDueMinutes with a late live (ג8)", () => {
+  it("a live ending after the evening cutoff moves the evening reminder before the live instead of dropping it", () => {
+    const due = eveningDueMinutes({ eveningTime: "21:30", day: 7, liveTime: "22:00" });
+    expect(due).toBe(hm(22, 0) - 60 - 30);
+    expect(eveningDueNow(due, due)).toBe(true);
+  });
+});
+
 describe("eveningDueMinutes / eveningDueNow", () => {
   it("is the evening time on a regular day, and when no live time is set", () => {
     expect(eveningDueMinutes({ eveningTime: "20:30", day: 3 })).toBe(hm(20, 30));
@@ -69,10 +77,10 @@ describe("eveningDueMinutes / eveningDueNow", () => {
     expect(eveningDueMinutes({ eveningTime: "21:00", day: 7, liveTime: "20:00" })).toBe(hm(21));
     expect(eveningDueMinutes({ eveningTime: "21:01", day: 7, liveTime: "20:00" })).toBe(hm(21, 1));
   });
-  it("a live that ends after the cutoff means nothing is sent that evening", () => {
+  it("a live that ends after the cutoff moves the reminder before the live (it is still sent)", () => {
     const due = eveningDueMinutes({ eveningTime: "22:00", day: 7, liveTime: "22:30" });
-    expect(due).toBe(hm(23, 30));
-    expect(eveningDueNow(hm(23, 45), due)).toBe(false);
+    expect(due).toBe(hm(21, 0));
+    expect(eveningDueNow(hm(21, 0), due)).toBe(true);
   });
   it("due from the time until (not including) 23:00", () => {
     const due = hm(20, 30);
@@ -138,11 +146,11 @@ describe("buildEveningReminderMessage", () => {
     const habit = DAYS[3].habit.title;
     expect(buildEveningReminderMessage({ variant: "open", habit, practice: "x" }, 3)).toEqual({
       title: "ערב טוב \u{1F319}",
-      body: `אם עוד לא יצא לכם לתרגל היום, יש עוד זמן. מחר בבוקר: ${habit}.`,
+      body: `אם עוד לא יצא לכם לתרגל היום, יש עוד זמן. ההרגל של מחר: ${habit}.`,
       url: "/today",
       tag: "evening-3",
     });
-    expect(buildEveningReminderMessage({ variant: "done", habit, practice: "x" }, 3).body).toBe(`מחר בבוקר מחכה לכם: ${habit}. לילה טוב.`);
+    expect(buildEveningReminderMessage({ variant: "done", habit, practice: "x" }, 3).body).toBe(`ההרגל של מחר: ${habit}. לילה טוב.`);
     expect(buildEveningReminderMessage({ variant: "last" }, 14)).toMatchObject({
       body: "היום האחרון של האתגר עוד כאן, ויש עוד זמן לצעד קטן. לילה טוב.",
       tag: "evening-14",

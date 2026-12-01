@@ -402,6 +402,7 @@ html:has(.bnav) { scroll-padding-bottom: 100px; }
   cursor: pointer;
 }
 .toast--err button { color: var(--maroon); }
+.toast button.toast-close { min-width: 44px; padding: 0; font-size: 22px; line-height: 1; text-decoration: none; }
 
 /* Footer row (logout) */
 .app-foot { grid-column: span 2; display: flex; justify-content: center; padding: 4px 0 8px; }
@@ -721,7 +722,7 @@ html:has(.bnav) { scroll-padding-bottom: 100px; }
 .rm-time-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .rm-select { box-sizing: border-box; min-height: 44px; min-width: 120px; padding: 0 12px; border: 2px solid var(--muted); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rm-save { box-sizing: border-box; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--forest); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.rm-save[disabled] { opacity: 0.6; cursor: default; }
+.rm-save[disabled], .rm-save[aria-disabled='true'] { opacity: 0.6; cursor: default; }
 .t-rem-ios { background: var(--sage); color: var(--forest); padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.4; }
 .rm-i { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--terracotta-text); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
 .rm-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -817,7 +818,7 @@ html:has(.bnav) { scroll-padding-bottom: 100px; }
   min-height: 52px; padding: 0 20px; border: 2px solid var(--terracotta-text); border-radius: 26px; background: #fff; color: var(--terracotta-text);
   font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
 }
-.acc-danger:disabled { opacity: 0.7; cursor: not-allowed; }
+.acc-danger:disabled, .acc-danger[aria-disabled='true'] { opacity: 0.7; cursor: not-allowed; }
 
 /* Offer (day 14) and Yesodot: tiles; disabled buttons follow the dashed /live pattern. */
 .t-ofr-hero { background: var(--sky); padding: 16px 18px; }
@@ -1077,3 +1078,4 @@ html:has(.bnav) { scroll-padding-bottom: 100px; }
 .intro-next { display: flex; }
 .intro-next .btn-p { flex: 1; }
 .acc-intro-lead { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
+.audio-transcript { margin-top: 10px; }

@@ -1,5 +1,5 @@
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, practiceDays } from "@/lib/format";
 import { paint } from "@/components/paint";
 
 /**
@@ -14,7 +14,7 @@ export function Ring({ counted, size = 50 }: { counted: number; total?: number; 
       viewBox="0 0 100 112"
       className="ring-svg"
       role="img"
-      aria-label={fill(copy.a11y.ring, { n: counted })}
+      aria-label={fill(copy.a11y.ring, { days: practiceDays(counted) })}
     >
       <path
         className="ring-arc"

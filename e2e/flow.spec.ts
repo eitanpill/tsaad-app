@@ -48,6 +48,10 @@ test("today: long/short choice, the water cup, soft marks", async ({ browser }) 
       await expect(choice.getByRole("radio", { name: /התרגול הקצר/ })).toBeChecked();
       await page.locator('[data-action-key="4:move"]').click();
       await expect(page.locator('[data-action-key="4:move"]')).toHaveAttribute("aria-pressed", "true");
+      // the button turns pressed at once (optimistic); wait for the save itself, or it can land after the next round's seed
+      await expect
+        .poll(async () => (await pool.query("select 1 from action_completions where user_id = $1 and day = 4 and action = 'move'", [s.userId])).rowCount)
+        .toBe(1);
       await full(page, "today-short-move-390");
     }
     await ctx.close();

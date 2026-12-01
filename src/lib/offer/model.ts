@@ -72,3 +72,18 @@ export function formatDeadline(at: Date, tz: string): string {
   }
   return f.format(at);
 }
+
+/**
+ * מי רשאי לעבור עכשיו מ־/go/[offer] לדף התשלום. null = מותר; אחרת נתיב פנימי להפניה במקומו.
+ * challenge: רק כשההרשמה פתוחה (אחרת לדף המכירה). session/bundle: משתתף מחובר בחלון ההצעה של יום 14.
+ * yesodot: משתתף מחובר, עד סוף אותו חלון. כך המחיר המוזל לא זמין למי שאינו משתתף, ולא אחרי שההצעה פגה.
+ */
+export function offerGate(
+  offer: "challenge" | "session" | "bundle" | "yesodot",
+  ctx: { now: Date; schedule: Schedule | null; inputs: OfferInputs; loggedIn: boolean; registrationClosed: boolean },
+): string | null {
+  if (offer === "challenge") return ctx.registrationClosed ? "/tsaad" : null;
+  if (!ctx.loggedIn) return "/login";
+  if (offer === "yesodot") return yesodotValidity(ctx.now, ctx.schedule, ctx.inputs).kind === "expired" ? "/yesodot" : null;
+  return offerState(ctx.now, ctx.schedule, ctx.inputs).state === "open" ? null : "/offer";
+}

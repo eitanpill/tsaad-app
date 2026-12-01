@@ -33,7 +33,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ day: string }>
     uid: `live-day${day}@${host}`,
     startsAt: live.startsAt,
     summary: `${copy.brand.name}: ${g.title}`,
-    description: copy.live.linkOpensLater,
+    description: copy.live.calendarNote,
     url: origin ? `${origin}/live` : undefined,
     stamp: now,
   });

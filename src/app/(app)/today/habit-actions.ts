@@ -5,13 +5,14 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { getSessionSecret } from "@/lib/auth/config";
 import { requireUser } from "@/lib/auth/dal";
+import { hasParticipantAccess } from "@/lib/health/gate";
 import { OriginError, assertSameOrigin } from "@/lib/auth/origin";
 import { toggleHabitCheckCore, type HabitToggleResult } from "@/lib/habits/checks";
 import { logger } from "@/lib/logger";
 import { getAppClock } from "@/lib/preview/context";
 import { toggleRateAllowed } from "@/lib/today/toggle";
 
-export type ToggleHabitResult = HabitToggleResult | { ok: false; error: "rate_limited" | "failed" };
+export type ToggleHabitResult = HabitToggleResult | { ok: false; error: "rate_limited" | "failed" | "forbidden" };
 
 const input = z
   .object({
@@ -37,6 +38,7 @@ export async function toggleHabit(day: number, habitDay: number, desired?: boole
   const parsed = input.safeParse({ day, habitDay, desired: typeof desired === "boolean" ? desired : undefined });
   if (!parsed.success) return { ok: false, error: "invalid" };
   try {
+    if (!(await hasParticipantAccess(user))) return { ok: false, error: "forbidden" };
     const db = getDb();
     if (!(await toggleRateAllowed(db, getSessionSecret(), user.userId))) {
       logger.warn("toggleHabit rate limited");

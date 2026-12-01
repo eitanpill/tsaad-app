@@ -12,6 +12,7 @@
 .adm-msg--err { color: #8a1c1c; font-weight: 700; }
 .adm-link { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: var(--radius-btn); background: var(--sky); }
 .adm-link p { margin: 0; }
+.adm-link .adm-warn { font-weight: 600; color: var(--terracotta-text); }
 .adm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); }
 .adm-item { background: #fff; border-radius: var(--radius-btn); padding: 12px 14px; display: grid; gap: 8px; }
 .adm-item h3 { margin: 0; font-size: 18px; }

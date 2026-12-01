@@ -11,7 +11,12 @@ import { clearAttempts, rateLimitKeys, registerAttempt, type RateLimitKeys } fro
 import { rowsOf } from "./sql";
 
 /** מגבלת החשבון: אותה מכסה כמו למזהה, בלי מגבלת IP (ה־IP כבר נספר במפתח המזהה). */
-const USER_LIMIT = { windowSeconds: RATE_LIMITS.login.windowSeconds, perIdentifier: RATE_LIMITS.login.perIdentifier, perIp: Number.POSITIVE_INFINITY };
+const USER_LIMIT = {
+  windowSeconds: RATE_LIMITS.login.windowSeconds,
+  perIdentifier: RATE_LIMITS.login.perIdentifier,
+  perIdentifierAllIps: RATE_LIMITS.login.perIdentifierAllIps,
+  perIp: Number.POSITIVE_INFINITY,
+};
 
 export type LoginResult =
   | { ok: true; userId: string }
@@ -23,12 +28,12 @@ type Candidate = { id: string; username: string; password_hash: string | null; d
 
 /**
  * אימות שם משתמש, טלפון או מייל, וסיסמה. כל הכשלים (לא קיים, לא מופעל, סיסמה שגויה, קלט לא תקין,
- * וגם מייל או טלפון ששייכים ליותר מחשבון אחד) מחזירים את אותה תשובה "invalid", ועולים אותו זמן:
- * אותן שאילתות ובדיקת hash אחת (דמה כשאין חשבון יחיד). חשבון מושבת (disabled_at) נבדק מול הדמה, כמו סיסמה שגויה.
+ * וגם התאמה דו־משמעית) מחזירים את אותה תשובה "invalid". בלי חשבון שמיש נבדקת סיסמת דמה.
+ * רק חשבונות עם סיסמה ולא מושבתים נחשבים; הסיסמה נבדקת מול כל אחד מהם. כמה חשבונות שהסיסמה מתאימה לכולם:
+ * שם משתמש מדויק קובע, ואחרת נדחה (נרשם ביומן, בלי הערך).
  * הגבלת הקצב נרשמת לפני האימות, פעמיים: לפי המזהה המנורמל (כל כתיב של אותו טלפון נספר יחד), ולפי החשבון
- * שנמצא (כדי שמייל, טלפון ושם משתמש של אותו חשבון לא יכפילו את המכסה). כשאין חשבון, המפתח השני
- * נגזר מהמזהה, כך שהעבודה זהה. הכל מתנקה בהצלחה.
- * כתובת או טלפון משותפים לכמה חשבונות: לא מתחברים בעזרתם (נרשם ביומן, בלי הערך); נכנסים עם שם המשתמש.
+ * שנמצא (כדי שמייל, טלפון ושם משתמש של אותו חשבון לא יכפילו את המכסה). כשה־IP ידוע, המכסה הקטנה נספרת לכל IP
+ * בנפרד ויש תקרה גבוהה לכל ה־IP יחד (RATE_LIMITS.login), כדי שזר לא ינעל משתתפת. הכל מתנקה בהצלחה.
  */
 export async function authenticate(
   db: Db,
@@ -53,35 +58,43 @@ export async function authenticate(
     // שם משתמש מורכב מספרות (למשל 0521234567) נתפס גם כטלפון: מחפשים לפי שניהם.
     const res = await db.execute(
       sql`select id, username, password_hash, disabled_at from users where username = ${nameKey}${byEmail}${byPhone}
-          order by (username = ${nameKey}) desc limit 3`,
+          order by (username = ${nameKey}) desc limit 5`,
     );
     candidates = rowsOf<Candidate>(res);
   }
-  // שם משתמש ייחודי, ולכן התאמה מדויקת אליו קובעת גם כשהטלפון שהוקלד משותף: שם המשתמש שנגזר מספרות הטלפון
-  // (0521234567) נשאר שמיש גם כשבן/בת משפחה רשום/ה עם אותו טלפון.
-  const exact = candidates.filter((c) => c.username === nameKey);
-  const user = exact.length === 1 ? exact[0] : candidates.length === 1 ? candidates[0] : undefined;
-  if (!user && candidates.length > 1) {
-    log.warn("login: identifier matches more than one account; refused", { kind: id.kind, matches: candidates.length });
-  }
+  // רק חשבונות שאפשר להיכנס אליהם (יש סיסמה ולא מושבתים) נחשבים: חשבון כפול שלא הופעל לא חוסם את הכניסה במייל או בטלפון.
+  const usable = candidates.filter((c) => c.password_hash && !c.disabled_at);
 
   const userKeys: RateLimitKeys = {
-    identifierHash: hmacHex(args.secret, "rl-user", user ? user.id : `none:${id.normalized}`),
-    ipHash: null,
+    identifierHash: hmacHex(args.secret, "rl-user", usable.length === 1 ? usable[0].id : `none:${id.normalized}`),
+    ipHash: keys.ipHash,
   };
   const userLimit = await registerAttempt(db, "login", userKeys, USER_LIMIT);
   if (!userLimit.allowed) {
     return { ok: false, reason: "rate_limited", retryAfterSeconds: userLimit.retryAfterSeconds };
   }
 
-  const ok =
-    !tooLong && user?.password_hash && !user.disabled_at
-      ? await verifyPassword(user.password_hash, args.password)
-      : await verifyAgainstDummy(args.password);
+  // הסיסמה נבדקת מול כל חשבון שמתאים למזהה. כמה התאמות: שם משתמש מדויק קובע (הוא ייחודי);
+  // אחרת המקרה דו־משמעי ונדחה. כך שם משתמש שזהה לטלפון של מישהו אחר לא חוסם את הכניסה שלו בטלפון.
+  let matched: Candidate[] = [];
+  if (tooLong || usable.length === 0) {
+    await verifyAgainstDummy(args.password);
+  } else {
+    for (const c of usable) if (await verifyPassword(c.password_hash as string, args.password)) matched.push(c);
+  }
+  if (matched.length > 1) {
+    const exact = matched.filter((c) => c.username === nameKey);
+    if (exact.length !== 1) {
+      log.warn("login: password matches more than one account for this identifier; refused", { kind: id.kind, matches: matched.length });
+    }
+    matched = exact.length === 1 ? exact : [];
+  }
+  const user = matched[0];
+  const ok = Boolean(user);
 
   if (!ok || !user) return { ok: false, reason: "invalid" };
   await clearAttempts(db, "login", keys);
-  await clearAttempts(db, "login", userKeys);
+  await clearAttempts(db, "login", { identifierHash: hmacHex(args.secret, "rl-user", user.id), ipHash: null });
   return { ok: true, userId: user.id };
 }
 

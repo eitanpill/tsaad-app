@@ -59,6 +59,9 @@ strong {
   box-shadow: 0 0 0 2px var(--cream);
 }
 
+/* ז8: on dark sections the forest ring disappears; use a cream ring with a dark inner edge there. */
+.pt--forest :focus-visible, .t-live-hero :focus-visible, [data-surface='dark'] :focus-visible { outline-color: var(--cream); box-shadow: 0 0 0 2px var(--maroon); }
+
 .visually-hidden,
 .sr-only {
   position: absolute;

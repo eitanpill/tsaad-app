@@ -1,4 +1,5 @@
 import { verifySession } from "@/lib/auth/dal";
+import { hasParticipantAccess } from "@/lib/health/gate";
 import { getAppClock } from "@/lib/preview/context";
 import { getVideoConfig, videoFor } from "@/lib/today/video";
 
@@ -7,7 +8,10 @@ const json = (body: unknown, status: number) => Response.json(body, { status, he
 
 /** GET /api/video/[day]: משתמש מחובר בלבד, ורק יום שהשרת פתח. הכתובת החתומה תקפה שעה. */
 export async function GET(req: Request, ctx: { params: Promise<{ day: string }> }) {
-  if (!(await verifySession())) return json({ error: "unauthenticated" }, 401);
+  const user = await verifySession();
+  if (!user) return json({ error: "unauthenticated" }, 401);
+  // הצהרת הבריאות היא שער חובה גם כאן, לא רק במעטפת המסכים
+  if (!(await hasParticipantAccess(user))) return json({ error: "health" }, 403);
   const { day } = await ctx.params;
   const n = /^\d{1,2}$/.test(day) ? Number(day) : NaN;
   const clock = await getAppClock();

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth/dal";
-import { fill } from "@/lib/format";
+import { fill, practiceDays } from "@/lib/format";
 import { stepsFor } from "@/lib/days";
 import { listHabitChecks } from "@/lib/habits/checks";
 import { habitCount } from "@/lib/habits/model";
@@ -46,7 +46,7 @@ export default async function PathPage() {
         <div className="path-hero-row">
           <h1 id="path-h">{copy.path.title}</h1>
         </div>
-        <p>{model.completed ? fill(copy.path.completed, { n: model.counted }) : copy.path.intro}</p>
+        <p>{model.completed ? fill(copy.path.completed, { days: practiceDays(model.counted) }) : copy.path.intro}</p>
       </section>
       <PathMap stones={model.stones} counted={model.counted} />
       <PathLegend states={model.legend} />

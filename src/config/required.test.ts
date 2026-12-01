@@ -27,6 +27,13 @@ describe("checkProductionEnv", () => {
     expect(msg).toContain("APP_ORIGIN");
     expect(msg).not.toContain("secretpath");
   });
+  it("an invalid optional value is treated as unset with a warning (by name), not a crash", () => {
+    const w = checkProductionEnv({ ...base, START_DATE: "2026-02-30", EVENING_REMINDERS_MODE: "loud" });
+    expect(w.join("\n")).toContain("invalid value, treated as unset: ");
+    expect(w.join("\n")).toContain("START_DATE");
+    expect(w.join("\n")).toContain("EVENING_REMINDERS_MODE");
+    expect(w.join("\n")).not.toContain("loud");
+  });
   it("warns about recommended and risky settings", () => {
     const w = checkProductionEnv({ ...base, REMINDERS_ENABLED: "true", VERCEL: "1", TSAAD_E2E: "1" });
     expect(w.join("\n")).toContain("CRON_SECRET");

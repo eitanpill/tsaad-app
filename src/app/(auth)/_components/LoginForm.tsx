@@ -7,6 +7,7 @@ import { loginAction } from "../actions";
 import type { LoginState } from "../state";
 import { AlertIcon } from "./icons";
 import { PasswordField } from "./PasswordField";
+import { blockWhile } from "@/lib/forms/block-while";
 
 const FIELD_ERRORS = { usernameRequired: copy.login.errors.usernameRequired, passwordRequired: copy.login.errors.passwordRequired } as const;
 
@@ -32,7 +33,7 @@ export function LoginForm({ initialUsername }: { initialUsername?: string } = {}
       : undefined;
 
   return (
-    <form action={action} noValidate aria-labelledby="login-form-title" className="form">
+    <form action={action} onSubmit={blockWhile(pending)} noValidate aria-labelledby="login-form-title" className="form">
       <h2 id="login-form-title" className="visually-hidden">
         {copy.a11y.forms.loginTitle}
       </h2>
@@ -50,6 +51,7 @@ export function LoginForm({ initialUsername }: { initialUsername?: string } = {}
           autoCorrect="off"
           spellCheck={false}
           dir="ltr"
+          required
           defaultValue={state.username ?? ""}
           aria-invalid={usernameError || formError ? true : undefined}
           aria-describedby={
@@ -92,7 +94,7 @@ export function LoginForm({ initialUsername }: { initialUsername?: string } = {}
         </p>
       ) : null}
 
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="btn" aria-disabled={pending || undefined}>
         {pending ? copy.login.submitting : copy.login.submit}
       </button>
       <Link href="/forgot" className="link center">

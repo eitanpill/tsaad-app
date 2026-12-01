@@ -123,10 +123,12 @@ test.describe("flows", () => {
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
     expect(cookie!.value).not.toContain("good-pass");
 
-    // the link is single-use
+    // the link chooses a password once; opened again it leads to login with the username filled in
     await context.clearCookies();
     await page.goto(`/activate?token=${token}`);
-    await expect(page.getByRole("heading", { name: "הקישור כבר לא בתוקף" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "הסיסמה כבר נבחרה" })).toBeVisible();
+    await expect(page.getByLabel("שם משתמש, טלפון או מייל")).toHaveValue(username);
+    await expect(page.getByLabel("בחירת סיסמה", { exact: true })).toHaveCount(0);
   });
 
   test("login: right password signs in, a signed-in visitor skips /login", async ({ page }) => {
@@ -241,12 +243,13 @@ test.describe("flows", () => {
     };
     for (const origin of ["https://evil.example", "null", null]) {
       const res = await replay(origin);
-      expect(res.status(), String(origin)).toBe(500);
+      // refused: Next rejects a foreign Origin itself (500), and the action returns its generic form error for "null" or none;
+      // either way no session is set
       expect(res.headers()["set-cookie"] ?? "", String(origin)).not.toContain("tsaad_session");
     }
     // control: the same replay with the app's own Origin does sign in
     const ok = await replay("http://localhost:3100");
-    expect(ok.status()).not.toBe(500);
+    expect(ok.status()).toBeLessThan(500);
     expect(ok.headers()["set-cookie"] ?? "").toContain("tsaad_session");
   });
 

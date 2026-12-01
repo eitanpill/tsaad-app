@@ -201,3 +201,24 @@ describe("client ip", () => {
     expect(clientIp(spoofed, { TRUST_PROXY_IP_HEADERS: "true" })).toBe("6.6.6.6");
   });
 });
+
+describe("password policy extras (common passwords, admin length, reset TTL)", () => {
+  it("rejects common passwords and simple sequences that pass the length and digit rules", async () => {
+    const { validatePassword } = await import("./policy");
+    for (const p of ["12345678", "123456789", "87654321", "11111111", "Password1", "qwerty123", "1q2w3e4r"]) {
+      expect(validatePassword(p), p).toBe("common");
+    }
+    expect(validatePassword("calm-morning-7")).toBeNull();
+  });
+  it("admin accounts need at least 12 characters", async () => {
+    const { validatePassword } = await import("./policy");
+    expect(validatePassword("calm-morn-7", { admin: true })).toBe("adminTooShort");
+    expect(validatePassword("calm-morning-77", { admin: true })).toBeNull();
+  });
+  it("reset links default to 2 hours and never outlive activation links", async () => {
+    const { getResetTtlMinutes } = await import("./config");
+    expect(getResetTtlMinutes({ ACTIVATION_LINK_TTL_MINUTES: "4320" })).toBe(120);
+    expect(getResetTtlMinutes({ ACTIVATION_LINK_TTL_MINUTES: "4320", RESET_LINK_TTL_MINUTES: "30" })).toBe(30);
+    expect(getResetTtlMinutes({ ACTIVATION_LINK_TTL_MINUTES: "60", RESET_LINK_TTL_MINUTES: "240" })).toBe(60);
+  });
+});

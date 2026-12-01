@@ -6,6 +6,7 @@ import { fill } from "@/lib/format";
 import { formatMinutes, reminderChoices } from "@/lib/days/reminder";
 import { AlertCircle, CheckIcon } from "../_components/icons";
 import { setReminderTimeAction, type ReminderTimeState } from "./actions";
+import { blockWhile } from "@/lib/forms/block-while";
 
 const CHOICES = reminderChoices();
 
@@ -21,7 +22,7 @@ export function ReminderTimeForm({ initialMinutes, unlockTime, reminderTime }: {
   const current = state.status === "saved" ? state.minutes : initialMinutes;
 
   return (
-    <form action={formAction} className="rm-row rm-row--time rm-row--form">
+    <form action={formAction} onSubmit={blockWhile(pending)} className="rm-row rm-row--time rm-row--form">
       <label htmlFor={selectId} className="rm-row-text">
         <b>{copy.reminders.timeLabel}</b>
       </label>
@@ -45,7 +46,7 @@ export function ReminderTimeForm({ initialMinutes, unlockTime, reminderTime }: {
             </option>
           ))}
         </select>
-        <button type="submit" className="rm-save" disabled={pending} aria-busy={pending}>
+        <button type="submit" className="rm-save" aria-disabled={pending || undefined} aria-busy={pending}>
           {copy.reminders.timeSave}
         </button>
       </div>

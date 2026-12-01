@@ -7,7 +7,11 @@ import { clientIp } from "@/lib/auth/request";
 import { logger } from "@/lib/logger";
 import { ClickLimiter, isPrefetchOrBot } from "@/lib/offer/click-limit";
 import { isOfferKey, recordOfferClick, type OfferKey } from "@/lib/offer/clicks";
-import { getOfferLinks } from "@/lib/offer/config";
+import { getOfferInputs, getOfferLinks } from "@/lib/offer/config";
+import { offerGate } from "@/lib/offer/model";
+import { verifySession } from "@/lib/auth/dal";
+import { registrationClosed } from "@/lib/days/registration";
+import { getAppClock } from "@/lib/preview/context";
 import { capiConfig, sendCheckoutEvent, validEventId } from "@/lib/meta/capi";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -21,6 +25,17 @@ async function target(ctx: { params: Promise<{ offer: string }> }): Promise<{ of
   return url ? { offer, url } : null;
 }
 
+async function gate(offer: OfferKey): Promise<string | null> {
+  const clock = await getAppClock();
+  return offerGate(offer, {
+    now: clock.now,
+    schedule: clock.schedule,
+    inputs: getOfferInputs(),
+    loggedIn: offer === "challenge" ? false : Boolean(await verifySession()),
+    registrationClosed: registrationClosed(clock.now, clock.schedule),
+  });
+}
+
 const notFound = () => new Response("Not found", { status: 404, headers: NO_STORE });
 const redirectTo = (url: string) => new Response(null, { status: 302, headers: { Location: url, ...NO_STORE, "Referrer-Policy": "no-referrer" } });
 
@@ -32,6 +47,8 @@ const redirectTo = (url: string) => new Response(null, { status: 302, headers: {
 export async function GET(req: Request, ctx: { params: Promise<{ offer: string }> }) {
   const t = await target(ctx);
   if (!t) return notFound();
+  const blocked = await gate(t.offer);
+  if (blocked) return redirectTo(blocked);
   if (!isPrefetchOrBot(req.headers) && limiter.allow(t.offer, clientIp(req.headers))) {
     try {
       await recordOfferClick(getDb(), t.offer, getConfig().timeZone);
@@ -73,7 +90,9 @@ function sendMetaCheckout(req: Request, offer: OfferKey) {
 }
 
 /** HEAD: אותה תשובה, בלי ספירה (בודקי קישורים ותצוגות מקדימות). */
-export async function HEAD(_req: Request, ctx: { params: Promise<{ offer: string }> }) {
+export async function HEAD(req: Request, ctx: { params: Promise<{ offer: string }> }) {
   const t = await target(ctx);
-  return t ? redirectTo(t.url) : notFound();
+  if (!t) return notFound();
+  const blocked = await gate(t.offer);
+  return redirectTo(blocked ?? t.url);
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { copy } from "@/content/copy.he";
-import { fill } from "@/lib/format";
+import { fill, practiceDays } from "@/lib/format";
 import type { Stone, StoneState } from "@/lib/path/view";
 import { StoneCup } from "./StoneCup";
 import { paint } from "@/components/paint";
@@ -118,7 +118,7 @@ export function PathMap({ stones, counted }: { stones: Stone[]; counted: number 
         />
       </svg>
       <OpeningMarker />
-      <ol className="stones" role="list" aria-label={fill(copy.a11y.path.summary, { counted })}>
+      <ol className="stones" role="list" aria-label={fill(copy.a11y.path.summary, { days: practiceDays(counted) })}>
         {stones.map((stone) => {
           const [x, y] = POINTS[stone.day - 1];
           return (

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getDb } from "@/db";
 import { getSessionSecret } from "@/lib/auth/config";
 import { requireUser } from "@/lib/auth/dal";
+import { hasParticipantAccess } from "@/lib/health/gate";
 import { OriginError, assertSameOrigin } from "@/lib/auth/origin";
 import { logger } from "@/lib/logger";
 import { getAppClock } from "@/lib/preview/context";
@@ -28,6 +29,7 @@ export async function toggleAction(
   }
   const user = await requireUser();
   try {
+    if (!(await hasParticipantAccess(user))) return { ok: false, error: "forbidden" };
     const db = getDb();
     if (!(await toggleRateAllowed(db, getSessionSecret(), user.userId))) {
       logger.warn("toggleAction rate limited");

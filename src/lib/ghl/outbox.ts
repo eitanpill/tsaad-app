@@ -68,7 +68,10 @@ export async function cancelQueuedLink(db: Exec, userId: string, purpose: LinkKi
   );
 }
 
-export type GhlRunResult = { claimed: number; sent: number; failed: number; dead: number };
+export type GhlRunResult = { claimed: number; sent: number; failed: number; dead: number; rateLimited?: true };
+
+/** תשובת 429 מ־GHL ("יותר מדי בקשות"). */
+const isRateLimited = (error: string) => error.startsWith("ghl http 429");
 
 export type GhlWorkerDeps = {
   db: Db;
@@ -86,6 +89,8 @@ export type GhlWorkerDeps = {
   runBudgetMs?: number;
   maxRows?: number;
   minChunkMs?: number;
+  /** מתג העצירה (ג16): רק קישורי הפעלה ואיפוס, בלי תזכורות. */
+  linksOnly?: boolean;
 };
 
 type UserRow = { ghl_contact_id: string | null; email: string | null; password_hash: string | null; activated_at: unknown; whatsapp_reminders: boolean; disabled_at: unknown; reminder_time: number };
@@ -100,8 +105,8 @@ export async function runGhlOutbox(deps: GhlWorkerDeps): Promise<GhlRunResult> {
   const log = deps.log ?? logger;
   const result: GhlRunResult = { claimed: 0, sent: 0, failed: 0, dead: 0 };
   const kinds: string[] = [];
-  if (deps.cfg.reminderMode === "live") kinds.push(GHL_REMINDER_KIND, GHL_LIVE_REMINDER_KIND);
-  if (deps.cfg.eveningMode === "live") kinds.push(GHL_EVENING_REMINDER_KIND);
+  if (deps.cfg.reminderMode === "live" && !deps.linksOnly) kinds.push(GHL_REMINDER_KIND, GHL_LIVE_REMINDER_KIND);
+  if (deps.cfg.eveningMode === "live" && !deps.linksOnly) kinds.push(GHL_EVENING_REMINDER_KIND);
   if (deps.cfg.deliveryMode === "live") kinds.push(GHL_LINK_KIND);
   if (!deps.client || kinds.length === 0) return result;
   const now = deps.now ?? new Date();
@@ -117,6 +122,11 @@ export async function runGhlOutbox(deps: GhlWorkerDeps): Promise<GhlRunResult> {
     if (rows.length === 0) break;
     result.claimed += rows.length;
     await processRows(deps, rows, now, result, log);
+    // 429 (ג9): עוצרים את הריצה מיד. שאר השורות נשארות בתור לריצה הבאה, בלי לשרוף ניסיונות.
+    if (result.rateLimited) {
+      log.warn("ghl outbox: rate limited (429), stopping this run");
+      break;
+    }
     if (rows.length < chunk) break;
     // האטה לפני הסבב הבא, כדי לא לעבור את מגבלת הקצב של GHL (ראו GHL.minChunkMs).
     const wait = minChunkMs - (Date.now() - chunkStarted);
@@ -153,6 +163,11 @@ async function settleRow(deps: GhlWorkerDeps, row: ClaimedRow, now: Date, result
         random: deps.random,
         minDelaySeconds: outcome.retryAfterSeconds,
       });
+      if (isRateLimited(outcome.error)) {
+        result.rateLimited = true;
+        // הניסיון הזה לא נספר: ההגבלה היא של GHL, לא של השורה
+        if (state !== "dead") await deps.db.execute(sql`update sync_outbox set attempts = greatest(attempts - 1, 0) where id = ${row.id}`);
+      }
       if (state === "dead") {
         result.dead++;
         await setReminderStatus(deps.db, row, "failed");

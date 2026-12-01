@@ -5,6 +5,7 @@ import { copy } from "@/content/copy.he";
 import { AlertCircle } from "../_components/icons";
 import { deleteAccountAction } from "./actions";
 import type { DeleteState } from "./state";
+import { blockWhile } from "@/lib/forms/block-while";
 
 const D = copy.account.delete;
 
@@ -19,7 +20,7 @@ export function DeleteAccountForm() {
   }, [state]);
 
   return (
-    <form action={action} noValidate className="acc-form" aria-labelledby="acc-del-h">
+    <form action={action} onSubmit={blockWhile(pending)} noValidate className="acc-form" aria-labelledby="acc-del-h">
       <div className="acc-field">
         <label htmlFor={id}>{D.passwordLabel}</label>
         <input
@@ -46,7 +47,7 @@ export function DeleteAccountForm() {
           </p>
         ) : null}
       </div>
-      <button type="submit" className="acc-danger" aria-busy={pending} disabled={pending}>
+      <button type="submit" className="acc-danger" aria-busy={pending} aria-disabled={pending || undefined}>
         {pending ? D.busy : D.submit}
       </button>
     </form>

@@ -13,6 +13,7 @@ import { listCompletions } from "@/lib/today/completions";
 import { listDayHabitChecks } from "@/lib/habits/checks";
 import { getHabitList } from "@/lib/habits/list";
 import { getAudioConfig, hasAudio } from "@/lib/today/audio";
+import { MEDITATION_TRANSCRIPTS } from "@/content/meditations";
 import { getVideoConfig, hasVideo, posterUrl } from "@/lib/today/video";
 import { firstNameOf } from "@/lib/today/first-name";
 import { actionKey, greetingKey, nextBoundary, todayModel } from "@/lib/today/view";
@@ -127,6 +128,7 @@ export default async function TodayPage() {
         videoAvailableLong={day !== null && hasVideo(day, getVideoConfig(cfg.env))}
         videoAvailableShort={day !== null && hasVideo(day, getVideoConfig(cfg.env), "short")}
         audioAvailable={day !== null && hasAudio(day, getAudioConfig(cfg.env))}
+        audioTranscript={day !== null ? MEDITATION_TRANSCRIPTS[day]?.lines : undefined}
         previewing={previewDay !== null}
         poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST) : null}
         offerOpen={offerOpen}

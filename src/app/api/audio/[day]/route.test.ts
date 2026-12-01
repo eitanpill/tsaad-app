@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSchedule } from "@/lib/days";
 
 const verifySession = vi.fn();
+const healthAccess = vi.hoisted(() => ({ ok: true }));
+vi.mock("@/lib/health/gate", () => ({ hasParticipantAccess: async () => healthAccess.ok }));
 vi.mock("@/lib/auth/dal", () => ({ verifySession: () => verifySession() }));
 vi.mock("@/lib/preview/context", () => ({
   getAppClock: async () => ({ now: new Date("2026-12-04T14:00:00+02:00"), schedule: makeSchedule("2026-12-01") }),
@@ -33,5 +35,19 @@ describe("GET /api/audio/[day]", () => {
     expect((await call("5")).status).toBe(403);
     expect((await call("2")).status).toBe(404);
     for (const d of ["0", "15", "abc", "1.5"]) expect((await call(d)).status).toBe(400);
+  });
+});
+
+describe("health declaration gate", () => {
+  it("403 without a current health declaration, even for an open day", async () => {
+    verifySession.mockResolvedValue({ userId: "u", username: "dana" });
+    healthAccess.ok = false;
+    try {
+      const r = await GET(new Request("http://x.test/api/x/1"), { params: Promise.resolve({ day: "1" }) });
+      expect(r.status).toBe(403);
+      expect(await r.json()).toEqual({ error: "health" });
+    } finally {
+      healthAccess.ok = true;
+    }
   });
 });

@@ -15,19 +15,24 @@ export const HEALTH_PATH = "/health";
  */
 export async function requireParticipant(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES))
-    return user;
-  let declared: boolean;
+  if (!(await hasParticipantAccess(user))) redirect(HEALTH_PATH);
+  return user;
+}
+
+/**
+ * בלי הפניה: האם המשתמש המחובר רשאי לקבל תוכן ולסמן (מנהל, או הצהרה נוכחית).
+ * לנתיבי API ולפעולות שרת, שמחזירים 403 במקום להפנות. טבלה חסרה: מאפשר ורושם שגיאה, כמו requireParticipant.
+ */
+export async function hasParticipantAccess(user: CurrentUser): Promise<boolean> {
+  if (isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES)) return true;
   try {
-    declared = await hasCurrentDeclaration(getDb(), user.userId);
+    return await hasCurrentDeclaration(getDb(), user.userId);
   } catch (e) {
     // טבלת ההצהרות חסרה (מיגרציה שלא הוחלה): לא מפילים את האפליקציה למשתתפים. נרשם כשגיאה כדי שיתוקן.
     if (!isMissingRelation(e)) throw e;
     logger.error("health gate: health_declarations table missing, letting user through; run migrations", { userId: user.userId });
-    return user;
+    return true;
   }
-  if (!declared) redirect(HEALTH_PATH);
-  return user;
 }
 
 /** שגיאת Postgres 42P01 (relation does not exist), גם כשהיא עטופה ב־cause של drizzle. */

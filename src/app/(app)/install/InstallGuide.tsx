@@ -115,7 +115,7 @@ function CopyLink() {
         {t.iphoneOther.copy}
       </button>
       <p className="in-copy-status" role="status">
-        {state === "copied" ? t.iphoneOther.copied : state === "failed" ? `${t.iphoneOther.copyFailed} ${url}` : ""}
+        {state === "copied" ? t.iphoneOther.copied : state === "failed" ? <>{t.iphoneOther.copyFailed} <bdi dir="ltr">{url}</bdi></> : ""}
       </p>
     </div>
   );

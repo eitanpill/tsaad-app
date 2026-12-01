@@ -16,6 +16,7 @@ import { buildChecklist } from "@/lib/habits/model";
 import { listDayHabitChecks } from "@/lib/habits/checks";
 import { getHabitList } from "@/lib/habits/list";
 import { getAudioConfig, hasAudio } from "@/lib/today/audio";
+import { MEDITATION_TRANSCRIPTS } from "@/content/meditations";
 import { getVideoConfig, hasVideo } from "@/lib/today/video";
 import { nextBoundary, todayModel } from "@/lib/today/view";
 import { CheckIcon } from "../../_components/icons";
@@ -99,7 +100,7 @@ export default async function DayPage({ params }: Props) {
       ) : (
         <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />
       )}
-      {audioAvailable || actionsForDay(n).includes("meditate") ? <AudioTile day={n} available={audioAvailable} /> : null}
+      {audioAvailable || actionsForDay(n).includes("meditate") ? <AudioTile day={n} available={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} /> : null}
 
       {screen.markable ? (
         <DayActions

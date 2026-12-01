@@ -146,6 +146,9 @@
 .pt-social a { display: flex; align-items: center; min-height: 52px; padding: 0 18px; border-radius: var(--radius-btn); background: #fff; color: var(--maroon); font-weight: 700; font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
 /* Floating signup: only while no other signup button is on screen (FloatingCta). Room at the bottom so it never hides the footer. */
 .pub-shell:has(.pt-float) { padding-bottom: 96px; }
+/* ז9: keyboard focus never ends up hidden under the floating button or the consent banner. */
+html:has(.pt-float:not([hidden])) { scroll-padding-bottom: 96px; }
+html:has(.pt-consent) { scroll-padding-bottom: 180px; }
 .pt-float { position: fixed; z-index: 20; bottom: max(12px, env(safe-area-inset-bottom)); inset-inline: 16px; display: flex; justify-content: center; pointer-events: none; }
 .pt-float[hidden] { display: none; }
 .pt-float .cta { pointer-events: auto; width: min(100%, 408px); min-height: 56px; font-size: 19px; box-shadow: 0 12px 28px -12px rgba(46, 8, 8, 0.6); }

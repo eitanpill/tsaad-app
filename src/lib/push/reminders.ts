@@ -65,12 +65,16 @@ export async function sendPushBatch(args: {
   const sendForUser = async (userId: string) => {
     let anyOk = false;
     for (const sub of byUser.get(userId) ?? []) {
-      let r;
-      try {
-        r = await sender.send({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload);
-      } catch {
-        r = { ok: false as const, gone: false };
-      }
+      const attempt = async () => {
+        try {
+          return await sender.send({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload);
+        } catch {
+          return { ok: false as const, gone: false };
+        }
+      };
+      let r = await attempt();
+      // כשל זמני (לא "המנוי בוטל"): ניסיון חוזר אחד מיד, באותה ריצה (ג7)
+      if (!r.ok && !r.gone) r = await attempt();
       if (r.ok) anyOk = true;
       else if (r.gone) {
         await db.execute(sql`delete from push_subscriptions where endpoint = ${sub.endpoint} and user_id = ${userId}`);
