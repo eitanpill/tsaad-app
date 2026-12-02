@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/db";
-import { REMINDERS } from "@/config/constants";
+import { LIVE, REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { dayDate, dayStatusAt, isDayUnlocked, makeSchedule } from "@/lib/days";
@@ -17,7 +17,8 @@ export type ReminderSkip =
   | "no_active_day"
   | "day_not_opened_today"
   | "too_early"
-  | "no_vapid";
+  | "no_vapid"
+  | "live_day";
 
 export type ReminderRunResult = {
   /** dry: REMINDERS_ENABLED כבוי; live: שליחה אמיתית. */
@@ -112,6 +113,21 @@ export async function sendPushBatch(args: {
  * dry (REMINDERS_ENABLED כבוי): נכתבות שורות dry_run ולא נקרא ה־sender בכלל.
  * שימו לב: שורת dry_run תופסת את היום, ולכן הדלקת הדגל באמצע יום לא תשלח עד מחר.
  */
+/** לייב שמתחיל לפני השעה הזו נחשב "לייב של בוקר". */
+const MORNING_LIVE_BEFORE = "12:00";
+
+/** יום לייב (LIVE.sessionDays) שהוגדרה לו ב־LIVE_TIME_DAYn שעה לפני 12:00. */
+export function hasMorningLive(day: number, config: Pick<AppConfig, "env">): boolean {
+  if (!(LIVE.sessionDays as readonly number[]).includes(day)) return false;
+  const times: Record<number, string | undefined> = {
+    0: config.env.LIVE_TIME_DAY0,
+    7: config.env.LIVE_TIME_DAY7,
+    14: config.env.LIVE_TIME_DAY14,
+  };
+  const time = times[day];
+  return !!time && time < MORNING_LIVE_BEFORE;
+}
+
 export async function runReminders(args: {
   db: Db;
   config: AppConfig;
@@ -147,6 +163,9 @@ export async function runReminders(args: {
   if (!isDayUnlocked(day, now, schedule)) return skip("no_active_day", day);
   // ההודעה אומרת "יום N נפתח": רק אם היום הזה נפתח בתאריך המקומי של היום.
   if (dayDate(day, schedule) !== localDate(now, config.timeZone)) return skip("day_not_opened_today", day);
+  // ביום שיש בו לייב בבוקר (7, 14) תזכורת הלייב יוצאת כשעה לפני המפגש ומחליפה את תזכורת הבוקר.
+  // לייב בערב, או בלי שעה מוגדרת (אז אין תזכורת לייב): תזכורת הבוקר נשארת.
+  if (hasMorningLive(day, config)) return skip("live_day", day);
 
   // לפני הבחירה המוקדמת ביותר (05:30) אף משתמש לא יכול להיות "בזמן": לא נוגעים ב־DB.
   const nowMinutes = localMinutes(now, config.timeZone);
