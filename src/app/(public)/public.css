@@ -203,3 +203,11 @@ html:has(.pt-consent) { scroll-padding-bottom: 180px; }
   .cta { padding-inline: 14px; }
   .pt-pain .quotes li { max-width: 100%; }
 }
+
+/* דף המכירה: שורה מתחת לכפתור (מה קורה אחרי התשלום, החזר) והמלצות מהקהילה. */
+.pub-land .pt-after { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+.pub-land .pt-quote { margin: 18px 0 0; padding-inline-start: 14px; border-inline-start: 3px solid var(--terracotta-text); }
+.pub-land .pt-quote blockquote { margin: 0; font-size: 16px; line-height: 1.55; font-weight: 600; }
+.pub-land .pt-quote figcaption { margin-top: 4px; font-size: 14px; }
+.pt--forest .pt-after, .pt--forest .pt-quote { color: var(--cream); }
+.pt--forest .pt-quote { border-inline-start-color: var(--cream); }

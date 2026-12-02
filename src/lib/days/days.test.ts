@@ -234,19 +234,20 @@ describe("marking invariants (security review sweep, every 10 minutes incl. DST)
   }
 });
 
-describe("registration closes at the end of day 2 (day 3 05:00 Israel)", () => {
-  it("open without a schedule, through day 2, closed from the day-3 unlock", () => {
+describe("registration closes at the end of day 3 (day 4 05:00 Israel)", () => {
+  it("open without a schedule, through day 3, closed from the day-4 unlock", () => {
     expect(registrationClosed(at("2027-01-01T00:00:00Z"), null)).toBe(false);
     expect(registrationClosed(at("2026-11-01T00:00:00Z"), winter)).toBe(false);
-    expect(registrationClosed(at("2026-12-03T02:59:59Z"), winter)).toBe(false);
-    expect(registrationClosed(at("2026-12-03T03:00:00Z"), winter)).toBe(true);
+    expect(registrationClosed(at("2026-12-03T03:00:00Z"), winter)).toBe(false);
+    expect(registrationClosed(at("2026-12-04T02:59:59Z"), winter)).toBe(false);
+    expect(registrationClosed(at("2026-12-04T03:00:00Z"), winter)).toBe(true);
     expect(registrationClosed(at("2026-12-20T03:00:00Z"), winter)).toBe(true);
   });
   it("is DST-safe (the boundary is the local 05:00)", () => {
-    // spring: day 3 = 2026-03-22, still +02:00; autumn start 2026-10-18 day 3 = 10-20 (+03:00)
-    expect(registrationClosed(at("2026-03-22T02:59:59Z"), spring)).toBe(false);
-    expect(registrationClosed(at("2026-03-22T03:00:00Z"), spring)).toBe(true);
-    expect(registrationClosed(at("2026-10-20T01:59:59Z"), autumn)).toBe(false);
-    expect(registrationClosed(at("2026-10-20T02:00:00Z"), autumn)).toBe(true);
+    // spring: day 4 = 2026-03-23, still +02:00; autumn start 2026-10-18 day 4 = 10-21 (+03:00)
+    expect(registrationClosed(at("2026-03-23T02:59:59Z"), spring)).toBe(false);
+    expect(registrationClosed(at("2026-03-23T03:00:00Z"), spring)).toBe(true);
+    expect(registrationClosed(at("2026-10-21T01:59:59Z"), autumn)).toBe(false);
+    expect(registrationClosed(at("2026-10-21T02:00:00Z"), autumn)).toBe(true);
   });
 });
