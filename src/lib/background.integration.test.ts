@@ -151,6 +151,30 @@ describe.skipIf(!runIntegration)("background layer (integration)", () => {
       expect(row).toMatchObject({ status: "pending", attempts: 0 });
     });
 
+    it("morning live day: no morning reminder, nothing claimed (the live reminder replaces it)", async () => {
+      await mkUser();
+      // 2026-12-07 = יום 7. 07:30 מקומי = 05:30Z.
+      const r = await runReminders({
+        db,
+        config: cfg({ LIVE_TIME_DAY7: "07:30" }),
+        sender: createDryRunPushSender(),
+        now: d("2026-12-07T05:30:00Z"),
+      });
+      expect(r).toMatchObject({ mode: "skipped", skipped: "live_day", day: 7, claimed: 0 });
+      expect(await count("reminder_log")).toBe(0);
+    });
+
+    it("live day without a live time: the morning reminder still goes out (no live reminder either)", async () => {
+      await mkUser();
+      const r = await runReminders({
+        db,
+        config: cfg(),
+        sender: createDryRunPushSender(),
+        now: d("2026-12-07T05:30:00Z"),
+      });
+      expect(r).toMatchObject({ mode: "dry", day: 7, claimed: 1 });
+    });
+
     it("enabled flag with VAPID missing: nothing claimed, day not consumed", async () => {
       await mkUser();
       const r = await runReminders({
