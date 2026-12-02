@@ -5,13 +5,19 @@ import { buildBunnyEmbedUrl } from "@/lib/bunny/token";
 import type { Schedule } from "@/lib/days";
 import { isDayUnlocked } from "@/lib/days";
 
-export type VideoLength = "long" | "short";
+/** "long" ו־"short": שתי גרסאות התרגול. "meditation": סרטון המדיטציה של היום (נגן נפרד). */
+export type VideoLength = "long" | "short" | "meditation";
 export type VideoConfig = {
   libraryId: string;
   tokenKey: string;
   ids: readonly (string | undefined)[];
   shortIds: readonly (string | undefined)[];
+  meditationIds: readonly (string | undefined)[];
 };
+
+function idsFor(cfg: VideoConfig | null | undefined, length: VideoLength) {
+  return length === "short" ? cfg?.shortIds : length === "meditation" ? cfg?.meditationIds : cfg?.ids;
+}
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -26,23 +32,31 @@ export function getVideoConfig(
   // אותו כלל דריסה לגרסה הקצרה: BUNNY_SHORT_VIDEO_IDS גובר על shortVideoId מ־days.ts.
   const shortFromEnv = (env.BUNNY_SHORT_VIDEO_IDS ?? "").split(",").map((s) => s.trim() || undefined);
   const shortIds = days.map((d, i) => shortFromEnv[i] ?? d.shortVideoId);
-  return { libraryId: env.BUNNY_LIBRARY_ID, tokenKey: env.BUNNY_TOKEN_KEY, ids, shortIds };
+  // סרטוני המדיטציה: רק מהמשתנה (אין להם מקום ב־days.ts)
+  const medFromEnv = (env.BUNNY_MEDITATION_VIDEO_IDS ?? "").split(",").map((s) => s.trim() || undefined);
+  const meditationIds = days.map((_, i) => medFromEnv[i]);
+  return { libraryId: env.BUNNY_LIBRARY_ID, tokenKey: env.BUNNY_TOKEN_KEY, ids, shortIds, meditationIds };
 }
 
 /**
  * כתובת התמונה הממוזערת של הסרטון (https://{BUNNY_CDN_HOST}/{videoId}/thumbnail.jpg), רק כשהוגדרו מארח ומזהה ליום.
  * נקראת רק ליום שנפתח (הדף שולח אותה ללקוח רק ליום הנוכחי או ליום שכבר נפתח).
  */
-export function posterUrl(day: number, cfg: VideoConfig | null = getVideoConfig(), host = getConfig().env.BUNNY_CDN_HOST): string | null {
-  // התמונה מהסרטון הארוך; בלעדיו, מהקצר.
-  const id = cfg?.ids[day - 1] || cfg?.shortIds[day - 1];
+export function posterUrl(
+  day: number,
+  cfg: VideoConfig | null = getVideoConfig(),
+  host = getConfig().env.BUNNY_CDN_HOST,
+  kind: "practice" | "meditation" = "practice",
+): string | null {
+  // תרגול: התמונה מהסרטון הארוך; בלעדיו, מהקצר. מדיטציה: מסרטון המדיטציה.
+  const id = kind === "meditation" ? cfg?.meditationIds[day - 1] : cfg?.ids[day - 1] || cfg?.shortIds[day - 1];
   if (!id || !host || !ID_RE.test(id)) return null;
   return `https://${host}/${id}/thumbnail.jpg`;
 }
 
 /** האם יש סרטון מוגדר ליום (בלי לחשוף את המזהה). */
 export function hasVideo(day: number, cfg: VideoConfig | null = getVideoConfig(), length: VideoLength = "long"): boolean {
-  const id = (length === "short" ? cfg?.shortIds : cfg?.ids)?.[day - 1];
+  const id = idsFor(cfg, length)?.[day - 1];
   return !!id && ID_RE.test(id);
 }
 
@@ -64,7 +78,7 @@ export function videoFor(
     return { status: "invalid" };
   }
   if (!schedule || !isDayUnlocked(dayParam, now, schedule)) return { status: "locked" };
-  const id = (length === "short" ? cfg?.shortIds : cfg?.ids)?.[dayParam - 1];
+  const id = idsFor(cfg, length)?.[dayParam - 1];
   if (!cfg || !id || !ID_RE.test(id)) return { status: "unavailable" };
   const { url } = buildBunnyEmbedUrl({ libraryId: cfg.libraryId, videoId: id, tokenKey: cfg.tokenKey, now });
   return { status: "ok", url };

@@ -87,6 +87,18 @@ describe("short practice video", () => {
     const c = getVideoConfig({ BUNNY_LIBRARY_ID: "lib1", BUNNY_TOKEN_KEY: "key", BUNNY_SHORT_VIDEO_IDS: "s1,,env3" } as never, days);
     expect(c?.shortIds.slice(0, 4)).toEqual(["s1", "f2", "env3", undefined]);
   });
+  it("meditation videos come only from BUNNY_MEDITATION_VIDEO_IDS, with their own poster", () => {
+    const days = Array.from({ length: 14 }, () => ({ videoId: "x" }));
+    const c = getVideoConfig({ BUNNY_LIBRARY_ID: "lib1", BUNNY_TOKEN_KEY: "key", BUNNY_MEDITATION_VIDEO_IDS: "m1,,m3" } as never, days);
+    expect(c?.meditationIds.slice(0, 4)).toEqual(["m1", undefined, "m3", undefined]);
+    expect(hasVideo(1, c, "meditation")).toBe(true);
+    expect(hasVideo(2, c, "meditation")).toBe(false);
+    expect(videoFor(1, now, s, c, "meditation").status).toBe("ok");
+    expect(videoFor(2, now, s, c, "meditation")).toEqual({ status: "unavailable" });
+    expect(videoFor(5, now, s, c, "meditation")).toEqual({ status: "locked" });
+    expect(posterUrl(3, c, "vz-abc.b-cdn.net", "meditation")).toBe("https://vz-abc.b-cdn.net/m3/thumbnail.jpg");
+    expect(posterUrl(2, c, "vz-abc.b-cdn.net", "meditation")).toBeNull();
+  });
   it("the poster comes from the long id, falling back to the short id", () => {
     expect(posterUrl(4, cfg, "vz-abc.b-cdn.net")).toBe("https://vz-abc.b-cdn.net/d4/thumbnail.jpg");
     expect(posterUrl(2, cfg, "vz-abc.b-cdn.net")).toBe("https://vz-abc.b-cdn.net/s2/thumbnail.jpg");

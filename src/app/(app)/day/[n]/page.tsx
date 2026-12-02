@@ -23,7 +23,7 @@ import { CheckIcon } from "../../_components/icons";
 import { RefreshAtBoundary } from "../../_components/RefreshAtBoundary";
 import { TYPE_LABEL, actionDetail, actionTitle } from "../../today/action-labels";
 import { HabitChecklistReadOnly } from "../../today/HabitChecklist";
-import { AudioTile } from "../../today/AudioTile";
+import { MeditationTile } from "../../today/MeditationTile";
 import { VideoTile } from "../../today/VideoTile";
 import { LiveDayTile } from "../../today/LiveDayTile";
 import { DayActions } from "./DayActions";
@@ -82,6 +82,7 @@ export default async function DayPage({ params }: Props) {
   const availableLong = hasVideo(n, getVideoConfig(cfg.env));
   const availableShort = hasVideo(n, getVideoConfig(cfg.env), "short");
   const audioAvailable = hasAudio(n, getAudioConfig(cfg.env));
+  const meditationVideo = hasVideo(n, getVideoConfig(cfg.env), "meditation");
   // "ההרגלים שלי" של היום הזה (1..n; כולם כבר נפתחו). אתמול ניתן לעריכה עד חצות; ישן יותר לקריאה בלבד.
   const habitRows = getHabitList(n).map(({ habitDay, title }) => ({ habitDay, title }));
   const olderChecked = await listDayHabitChecks(getDb(), user.userId, n);
@@ -100,7 +101,9 @@ export default async function DayPage({ params }: Props) {
       ) : (
         <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />
       )}
-      {audioAvailable || actionsForDay(n).includes("meditate") ? <AudioTile day={n} available={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} /> : null}
+      {audioAvailable || meditationVideo || actionsForDay(n).includes("meditate") ? (
+        <MeditationTile day={n} videoAvailable={meditationVideo} audioAvailable={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} />
+      ) : null}
 
       {screen.markable ? (
         <DayActions

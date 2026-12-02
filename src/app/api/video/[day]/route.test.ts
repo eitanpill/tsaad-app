@@ -18,6 +18,7 @@ vi.mock("@/lib/today/video", async (orig) => {
       tokenKey: "key",
       ids: ["l1", "l2", "l3", "l4"],
       shortIds: ["s1", undefined, "s3", "s4"],
+      meditationIds: ["m1", undefined, undefined, "m4"],
     }),
   };
 });
@@ -45,6 +46,11 @@ describe("GET /api/video/[day]", () => {
       const r = await call("4", qs);
       expect(((await r.json()) as { url: string }).url).toContain("/l4?");
     }
+  });
+  it("?v=meditation returns the meditation video, 404 when the day has none, 403 when locked", async () => {
+    expect(((await (await call("4", "?v=meditation")).json()) as { url: string }).url).toContain("/m4?");
+    expect((await call("2", "?v=meditation")).status).toBe(404);
+    expect((await call("9", "?v=meditation")).status).toBe(403);
   });
   it("short is 404 when that day has no short id", async () => {
     expect((await call("2", "?v=short")).status).toBe(404);

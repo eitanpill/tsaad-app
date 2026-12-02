@@ -15,8 +15,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ day: string }> 
   const { day } = await ctx.params;
   const n = /^\d{1,2}$/.test(day) ? Number(day) : NaN;
   const clock = await getAppClock();
-  // ?v=short מבקש את התרגול הקצר; כל ערך אחר, או היעדרו, הוא התרגול המלא.
-  const length = new URL(req.url).searchParams.get("v") === "short" ? "short" : "long";
+  // ?v=short מבקש את התרגול הקצר, ?v=meditation את סרטון המדיטציה; כל ערך אחר, או היעדרו, הוא התרגול המלא.
+  const v = new URL(req.url).searchParams.get("v");
+  const length = v === "short" || v === "meditation" ? v : "long";
   const r = videoFor(n, clock.now, clock.schedule, getVideoConfig(), length);
   switch (r.status) {
     case "ok":

@@ -36,15 +36,32 @@ for (const width of [320, 390]) {
     await ctx.close();
   });
 
-  test(`day 2 at ${width}px: no recording yet shows a pending note, no player`, async ({ browser }) => {
+  test(`day 2 at ${width}px: no recording or video yet shows a pending note, no player`, async ({ browser }) => {
     const { ctx, page } = await open(browser, s, "2026-12-04T14:00:00+02:00", "/day/2", { width, reducedMotion: true });
-    await expect(page.getByText("ההקלטה תעלה לכאן בקרוב.")).toBeVisible();
+    await expect(page.getByText("סרטון המדיטציה יעלה לכאן בקרוב.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "הפעלת סרטון המדיטציה של יום 2" })).toHaveAttribute("aria-disabled", "true");
     await expect(page.locator("audio")).toHaveCount(0);
     await axe(page);
     await shotAt(page, "day2-pending", width);
     await ctx.close();
   });
 }
+
+test("day 5 with a meditation video: a third video player (not audio), signed on click, with the transcript", async ({ browser }) => {
+  const { ctx, page } = await open(browser, s, "2026-12-05T14:00:00+02:00", "/today", { reducedMotion: true });
+  await expect(page.getByRole("heading", { name: "המדיטציה של היום" })).toBeVisible();
+  await expect(page.locator("audio")).toHaveCount(0);
+  await expect(page.getByText("תמליל המדיטציה")).toBeVisible();
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/api/video/5?v=meditation")),
+    page.getByRole("button", { name: "הפעלת סרטון המדיטציה של יום 5" }).click(),
+  ]);
+  expect(res.status()).toBe(200);
+  expect(((await res.json()) as { url: string }).url).toContain("/e2emed5?");
+  await expect(page.locator('iframe[title="סרטון המדיטציה של יום 5"]')).toHaveCount(1);
+  await axe(page);
+  await ctx.close();
+});
 
 test("live day 7: no meditation tile", async ({ browser }) => {
   const { ctx, page } = await open(browser, s, "2026-12-07T10:00:00+02:00", "/today");

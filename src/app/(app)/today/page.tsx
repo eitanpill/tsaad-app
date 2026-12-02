@@ -129,6 +129,8 @@ export default async function TodayPage() {
         videoAvailableShort={day !== null && hasVideo(day, getVideoConfig(cfg.env), "short")}
         audioAvailable={day !== null && hasAudio(day, getAudioConfig(cfg.env))}
         audioTranscript={day !== null ? MEDITATION_TRANSCRIPTS[day]?.lines : undefined}
+        meditationVideoAvailable={day !== null && hasVideo(day, getVideoConfig(cfg.env), "meditation")}
+        meditationPoster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST, "meditation") : null}
         previewing={previewDay !== null}
         poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST) : null}
         offerOpen={offerOpen}

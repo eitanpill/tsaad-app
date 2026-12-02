@@ -152,6 +152,16 @@ export const envSchema = z.object({
   ),
 
   /**
+   * סרטוני המדיטציה של ימים 1..14 (באותה ספריית Bunny Stream): אותו פורמט כמו BUNNY_VIDEO_IDS. ליום שיש לו סרטון מדיטציה
+   * מוצג נגן וידאו במקום נגן השמע.
+   */
+  BUNNY_MEDITATION_VIDEO_IDS: optional(
+    z
+      .string()
+      .regex(/^([A-Za-z0-9_-]*,){0,13}[A-Za-z0-9_-]*$/, "up to 14 comma-separated ids"),
+  ),
+
+  /**
    * הקלטות המדיטציה (שמע): מארח ה־Pull Zone של Bunny Storage (למשל tsaad-audio.b-cdn.net). בלעדיו אין נגן שמע.
    */
   BUNNY_AUDIO_HOST: optional(z.string().regex(/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.b-cdn\.net$/, "a *.b-cdn.net hostname")),
