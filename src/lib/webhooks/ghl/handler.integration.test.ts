@@ -114,9 +114,9 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(await count("webhook_events")).toBe(1);
   });
 
-  it("D2: a late payer (after registration closed at day 3 05:00) still gets an account, with a warning in the log", async () => {
+  it("D2: a late payer (after registration closed at day 4 05:00) still gets an account, with a warning in the log", async () => {
     const closedEnv = { ...env, START_DATE: "2026-12-01" };
-    const late = await call(contact(), {}, closedEnv, { now: () => new Date("2026-12-03T03:00:00Z") });
+    const late = await call(contact(), {}, closedEnv, { now: () => new Date("2026-12-04T03:00:00Z") });
     expect(late.json).toEqual({ ok: true, status: "created" });
     await runAfter();
     expect(captured).toHaveLength(1);
@@ -124,7 +124,7 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(logs.join("\n")).toContain("registration is closed for this cohort");
 
     logs.length = 0;
-    const early = await call(contact(), {}, closedEnv, { now: () => new Date("2026-12-03T02:59:59Z") });
+    const early = await call(contact(), {}, closedEnv, { now: () => new Date("2026-12-04T02:59:59Z") });
     expect(early.json.status).toBe("created");
     expect(logs.join("\n")).not.toContain("registration is closed");
   });
