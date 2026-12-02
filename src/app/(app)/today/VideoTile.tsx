@@ -9,6 +9,7 @@ import { paint } from "@/components/paint";
 
 type Phase = "idle" | "loading" | "ready" | "error";
 type Length = "long" | "short";
+type PlayerLength = Length | "meditation";
 
 const LENGTH_KEY = "tsaad.videoLength";
 
@@ -33,6 +34,7 @@ function storeLength(v: Length) {
  * הסרטון של היום. כתובת ההטמעה החתומה מבוקשת מהשרת רק בלחיצה (GET /api/video/[day]), והשרת מנפיק אותה
  * רק ליום שנפתח. בלי autoplay. כשיש שתי גרסאות (מלאה וקצרה) המשתתפת בוחרת; המלאה נבחרת בפעם הראשונה והבחירה האחרונה
  * נזכרת במכשיר. בחירת אורך לא מסמנת דבר. כשאין סרטון מוגדר ליום מוצג מצב ממתין (כפתור כבוי).
+ * meditation: אותו נגן לסרטון המדיטציה של היום (בלי בחירת אורך), עם התמליל מתחת.
  */
 export function VideoTile({
   day,
@@ -41,10 +43,16 @@ export function VideoTile({
   title: heading,
   poster = null,
   forceChoice = false,
+  meditation = false,
+  transcript,
 }: {
   day: number;
+  /** במצב meditation: האם הועלה סרטון מדיטציה ליום. */
   availableLong: boolean;
   availableShort: boolean;
+  meditation?: boolean;
+  /** תמליל המדיטציה (מצב meditation בלבד). */
+  transcript?: readonly string[];
   title?: string;
   /** תצוגה מקדימה של מנהל: הבחירה בין המלא לקצר מוצגת תמיד, גם כשרק גרסה אחת הועלתה (השנייה מראה "יעלה בקרוב"). */
   forceChoice?: boolean;
@@ -56,9 +64,12 @@ export function VideoTile({
   const groupName = useId();
   // הבחירה מוצגת כששתי הגרסאות קיימות, וגם כששתיהן עוד לא הועלו (אז שתיהן "יעלה בקרוב"). כשרק אחת הועלתה,
   // משתתפת לא רואה בחירה שמובילה לסרטון חסר: מנוגנת הגרסה הקיימת. במנהל (forceChoice) הבחירה תמיד מוצגת.
-  const both = forceChoice || availableLong === availableShort;
-  const length: Length = both ? chosen : availableShort ? "short" : "long";
+  const both = !meditation && (forceChoice || availableLong === availableShort);
+  const length: PlayerLength = meditation ? "meditation" : both ? chosen : availableShort ? "short" : "long";
   const available = length === "short" ? availableShort : availableLong;
+  const uid = useId();
+  const errId = `${uid}-err`;
+  const pendingId = `${uid}-pending`;
   const [src, setSrc] = useState<string | null>(null);
   const [posterOk, setPosterOk] = useState(true);
   const playRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +100,7 @@ export function VideoTile({
     if (!available || phase === "loading") return;
     setPhase("loading");
     try {
-      const res = await fetch(`/api/video/${day}${length === "short" ? "?v=short" : ""}`, { cache: "no-store", credentials: "same-origin" });
+      const res = await fetch(`/api/video/${day}${length === "long" ? "" : `?v=${length}`}`, { cache: "no-store", credentials: "same-origin" });
       const data = (await res.json()) as { url?: string };
       if (!res.ok || typeof data.url !== "string") throw new Error("video");
       setSrc(data.url);
@@ -99,7 +110,10 @@ export function VideoTile({
     }
   }
 
-  const title = fill(length === "short" && both ? copy.a11y.video.frameTitleShort : copy.a11y.video.frameTitle, { n: day });
+  const title = fill(
+    meditation ? copy.a11y.video.frameTitleMeditation : length === "short" && both ? copy.a11y.video.frameTitleShort : copy.a11y.video.frameTitle,
+    { n: day },
+  );
   const lc = copy.today.videoLength;
   return (
     <>
@@ -125,10 +139,10 @@ export function VideoTile({
         </fieldset>
       ) : null}
       {phase === "error" ? (
-        <section className="video-err" role="alert" aria-labelledby="video-err-h">
+        <section className="video-err" role="alert" aria-labelledby={errId}>
           <AlertCircle />
           <div>
-            <h2 id="video-err-h">{copy.states.videoError.heading}</h2>
+            <h2 id={errId}>{copy.states.videoError.heading}</h2>
             <p>{copy.states.videoError.body}</p>
             <button
               type="button"
@@ -144,7 +158,7 @@ export function VideoTile({
           </div>
         </section>
       ) : null}
-      <section className="t t-video" aria-label={title} aria-busy={phase === "loading" ? true : undefined}>
+      <section className={meditation ? "t t-video t-video--meditation" : "t t-video"} aria-label={title} aria-busy={phase === "loading" ? true : undefined}>
         <div className="video-box">
           {phase === "ready" && src ? (
             <iframe
@@ -168,10 +182,10 @@ export function VideoTile({
                 ref={playRef}
                 type="button"
                 className="play"
-                aria-label={fill(copy.a11y.video.play, { n: day })}
+                aria-label={fill(meditation ? copy.a11y.video.playMeditation : copy.a11y.video.play, { n: day })}
                 aria-disabled={!available || phase === "loading" ? true : undefined}
                 aria-busy={phase === "loading" ? true : undefined}
-                aria-describedby={available ? undefined : "video-pending"}
+                aria-describedby={available ? undefined : pendingId}
                 onClick={load}
               >
                 <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -182,12 +196,12 @@ export function VideoTile({
           )}
         </div>
         <div className="video-cap">
-          <h2>{heading ?? copy.today.videoTitle}</h2>
+          <h2>{heading ?? (meditation ? copy.today.audio.title : copy.today.videoTitle)}</h2>
           <span>{fill(copy.today.dayChip, { n: day })}</span>
         </div>
         {!available ? (
-          <p id="video-pending" className="video-note">
-            {copy.today.videoPending}
+          <p id={pendingId} className="video-note">
+            {meditation ? copy.today.audio.videoPending : copy.today.videoPending}
           </p>
         ) : (
           // Always present while the video can play, so the words are announced when loading starts (aria-busy alone is silent).
@@ -195,6 +209,17 @@ export function VideoTile({
             {phase === "loading" ? copy.today.videoLoading : null}
           </p>
         )}
+        {meditation && available && transcript?.length ? (
+          // חלופה טקסטואלית למדיטציה (WCAG 1.2): נפתחת בלחיצה
+          <details className="intro-transcript audio-transcript">
+            <summary>{copy.today.audio.videoTranscript}</summary>
+            <div className="intro-transcript__body" lang="he">
+              {transcript.map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+            </div>
+          </details>
+        ) : null}
       </section>
     </>
   );

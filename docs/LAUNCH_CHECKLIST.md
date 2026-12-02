@@ -47,6 +47,7 @@ The server refuses to start in production when a **required** variable is missin
 | `BUNNY_LIBRARY_ID` | Bunny Stream library id. |
 | `BUNNY_VIDEO_IDS` | 14 video ids, comma-separated in day order; an empty slot means "no video yet" for that day. |
 | `BUNNY_SHORT_VIDEO_IDS` | Optional. Ids of the short (about 5 minutes) practice, same format. When a day has only one of the two versions, participants see no choice and get the one that exists; when neither is uploaded yet both options show as "coming soon". Admin day preview always shows the choice. |
+| `BUNNY_MEDITATION_VIDEO_IDS` | Optional. Ids of the meditation videos for days 1..14 in the same Bunny Stream library, same format. A day with a meditation video gets a third video player (under the practice) with the transcript; without one it falls back to the audio recording, and with neither it shows "coming soon". |
 | `BUNNY_AUDIO_HOST` | Optional. Meditation recordings: hostname of a Bunny **Storage** zone's Pull Zone (`*.b-cdn.net`). Added to CSP `media-src` only. Without it no audio player appears (meditation days show "ההקלטה תעלה לכאן בקרוב."). |
 | `BUNNY_AUDIO_FILES` | Optional. File paths inside that Pull Zone for days 1..14, comma-separated in order (e.g. `meditation/day01.mp3,,meditation/day03.mp3`). Empty slot = no recording that day. MP3 or M4A (AAC) for iPhone. |
 | `BUNNY_AUDIO_TOKEN_KEY` | Optional. Pull Zone → Security → Token Authentication key. When set, `/api/audio/N` redirects to a link signed for 2 hours; turn on Token Authentication in Bunny only after setting it. |

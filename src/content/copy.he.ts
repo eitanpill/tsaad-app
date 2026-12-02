@@ -69,6 +69,9 @@ export const copy = {
       retry: "לנסות שוב",
       unsupported: "הדפדפן הזה לא מנגן שמע.",
       transcript: "תמליל ההקלטה",
+      // כשהמדיטציה היא סרטון (BUNNY_MEDITATION_VIDEO_IDS)
+      videoPending: "סרטון המדיטציה יעלה לכאן בקרוב.",
+      videoTranscript: "תמליל המדיטציה",
     },
     dayChip: "יום {n}",
     counted: "ימים של תרגול",
@@ -1078,6 +1081,8 @@ export const copy = {
       play: "הפעלת סרטון יום {n}",
       frameTitle: "סרטון התרגול של יום {n}",
       frameTitleShort: "סרטון התרגול הקצר של יום {n}",
+      frameTitleMeditation: "סרטון המדיטציה של יום {n}",
+      playMeditation: "הפעלת סרטון המדיטציה של יום {n}",
     },
     audio: {
       player: "הקלטת המדיטציה של יום {n}",

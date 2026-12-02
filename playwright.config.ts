@@ -49,6 +49,7 @@ const APP_ENV = {
   BUNNY_TOKEN_KEY: "e2e-not-a-real-key",
   BUNNY_VIDEO_IDS: "e2evid1,e2evid2,e2evid3,e2evid4",
   BUNNY_SHORT_VIDEO_IDS: "e2eshort1,e2eshort2,e2eshort3,e2eshort4",
+  BUNNY_MEDITATION_VIDEO_IDS: ",,,,e2emed5",
   BUNNY_AUDIO_HOST: "e2e-audio.b-cdn.net",
   BUNNY_AUDIO_FILES: "med/day01.mp3,,med/day03.mp3,med/day04.mp3",
   BUNNY_AUDIO_TOKEN_KEY: "e2e-not-a-real-audio-key",

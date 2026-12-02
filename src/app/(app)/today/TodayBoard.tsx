@@ -29,7 +29,7 @@ import { GroupJoin } from "./GroupJoin";
 import { HabitChecklist, habitKey, type HabitRow } from "./HabitChecklist";
 import { PathStrip } from "./PathStrip";
 import { Ring } from "./Ring";
-import { AudioTile } from "./AudioTile";
+import { MeditationTile } from "./MeditationTile";
 import { VideoTile } from "./VideoTile";
 import { LiveDayTile } from "./LiveDayTile";
 import { HabitWhy } from "../_components/HabitWhy";
@@ -55,6 +55,10 @@ export type BoardProps = {
   videoAvailableShort: boolean;
   /** הקלטת מדיטציה הוגדרה ליום (נגן שמע מתחת לסרטון). */
   audioAvailable: boolean;
+  /** סרטון מדיטציה הוגדר ליום (נגן וידאו במקום נגן השמע). */
+  meditationVideoAvailable: boolean;
+  /** תמונה ממוזערת של סרטון המדיטציה, או null. */
+  meditationPoster: string | null;
   /** תמליל הקלטת המדיטציה של היום (מהשרת), חלופה טקסטואלית להקלטה. */
   audioTranscript?: readonly string[];
   /** תצוגה מקדימה של מנהל: בחירת אורך התרגול מוצגת תמיד. */
@@ -272,7 +276,9 @@ export function TodayBoard(p: BoardProps) {
           ) : (
             <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
           )}
-          {p.audioAvailable || actionsForDay(p.day).includes("meditate") ? <AudioTile day={p.day} available={p.audioAvailable} transcript={p.audioTranscript} /> : null}
+          {p.audioAvailable || p.meditationVideoAvailable || actionsForDay(p.day).includes("meditate") ? (
+            <MeditationTile day={p.day} videoAvailable={p.meditationVideoAvailable} audioAvailable={p.audioAvailable} transcript={p.audioTranscript} poster={p.meditationPoster} />
+          ) : null}
         </div>
       ) : null}
 

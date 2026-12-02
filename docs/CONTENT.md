@@ -13,6 +13,8 @@ Changing a title or opening line means editing `days.ts`, then running `node --e
 
 **Long and short versions.** Each day's practice can come in two versions: the long one (about 15 minutes, `videoId` / `BUNNY_VIDEO_IDS`) and a short one (about 4 minutes, `shortVideoId` / `BUNNY_SHORT_VIDEO_IDS`, same format and the same override rule). The participant picks one on Today and on the day page; the app remembers the last choice on that device. When a day has only one of the two, no choice is shown and that one plays. The thumbnail comes from the long id (from the short id when there is no long one).
 
+**Meditation video.** The meditation can also be a video (`BUNNY_MEDITATION_VIDEO_IDS`, same library and format). It gets its own player under the practice, with the transcript from `src/content/meditations.ts`. A day without a meditation video falls back to the audio recording (`BUNNY_AUDIO_FILES`).
+
 `BUNNY_LIBRARY_ID` and `BUNNY_TOKEN_KEY` must be set too (environment only, never in the repo). Without them no day has a video. Days 7 and 14 are live sessions; they can stay without an id unless a recording is added.
 
 A day with no id keeps the "video pending" state on Today and on the day page. `days.ts` stays on the server: the id is never sent to the browser, and the player URL is signed per request only for an unlocked day (`/api/video/[day]`). The merge logic is `getVideoConfig` in `src/lib/today/video.ts`. No ids are set today.
