@@ -11,7 +11,8 @@ import { socialLinks } from "@/content/landing-links";
 import { timeTokens } from "@/lib/times";
 import { fill, formatHeDate, withStartDate } from "@/lib/format";
 import { getLiveInputs } from "@/lib/live/config";
-import { liveDate, liveSessions, type LiveSession } from "@/lib/live/model";
+import { liveDate, liveSessions, OPENING_DAY, type LiveSession } from "@/lib/live/model";
+import { addDays, zonedTimeToInstant } from "@/lib/time/zone";
 import { getOfferLinks } from "@/lib/offer/config";
 import { goHref } from "@/lib/offer/links";
 import { serverNow } from "@/lib/today/clock";
@@ -69,6 +70,20 @@ function whenNode(s: LiveSession, schedule: Schedule | null): ReactNode {
   );
 }
 
+type Quote = { text: string; by: string; context: string };
+
+/** המלצה אמיתית מהקהילה (copy.landing.quotes): הציטוט מילה במילה, ומתחתיו שם פרטי והקשר. */
+function QuoteBlock({ q }: { q: Quote }) {
+  return (
+    <figure className="pt-quote">
+      <blockquote>“{q.text}”</blockquote>
+      <figcaption>
+        <b>{q.by}</b>, {q.context}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default async function LandingPage() {
   // The live times and start date depend on the request clock: render per request (before anything reads the time).
   await connection();
@@ -85,6 +100,12 @@ export default async function LandingPage() {
   const closesText = schedule
     ? fill(L.hero.closes, { closeDate: formatHeDate(dayDate(REGISTRATION_LAST_DAY, schedule), { weekday: true }) })
     : null;
+  // החזר מלא עד סוף יום מפגש הפתיחה (התקנון). אחרי חצות של אותו יום השורה לא מוצגת, כי היא כבר לא נכונה למי שנרשם עכשיו.
+  const day0 = schedule ? liveDate(OPENING_DAY, schedule) : null;
+  const refundText =
+    schedule && day0 && now.getTime() < zonedTimeToInstant(addDays(day0, 1), "00:00", schedule.timeZone).getTime()
+      ? fill(L.price.refund, { day0Date: formatHeDate(day0, { weekday: true }) })
+      : null;
   const lives = [L.lives.day0, L.lives.day7, L.lives.day14] as const;
   const links = socialLinks();
   const times = timeTokens();
@@ -105,6 +126,8 @@ export default async function LandingPage() {
           <span className="pn">{L.price.note}</span>
         </p>
         <LandingCta href={ctaHref} label={where === "close" ? L.close.cta : L.hero.cta} noteId={`cta-note-${where}`} />
+        {ctaHref ? <p className="pt-after">{L.price.after}</p> : null}
+        {where === "mid" && refundText ? <p className="pt-after">{refundText}</p> : null}
         {dates ? (
           <p className="pt-note">
             {startText}
@@ -145,6 +168,7 @@ export default async function LandingPage() {
               {L.hero.lead}
             </p>
             {signup("hero")}
+            {closed ? null : <QuoteBlock q={L.quotes.hero} />}
             <p className="pt-have">
               {L.hero.haveAccount}
               <Link href="/login" className="plink">
@@ -205,6 +229,7 @@ export default async function LandingPage() {
         {L.avital.body.map((para) => (
           <p key={para}>{para}</p>
         ))}
+        <QuoteBlock q={L.quotes.avital} />
       </section>
 
       <section className="pt pt-faq" aria-labelledby="land-faq-h">
@@ -222,6 +247,7 @@ export default async function LandingPage() {
           <h2 id="land-close-h">{closeHeading}</h2>
           <p>{L.close.body}</p>
           {signup("close", false)}
+          <QuoteBlock q={L.quotes.close} />
         </section>
       )}
 
