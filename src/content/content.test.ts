@@ -73,6 +73,9 @@ const ALLOWED_TOKENS = new Set([
   "yesodotLink",
   "hours",
   "deadline",
+  "open", // admin.progress: days opened so far
+  "hi", // admin.progress.messages: greeting with or without a first name
+  "at", // admin.progress: formatted date and time
   "spots",
   "seconds",
   "date",

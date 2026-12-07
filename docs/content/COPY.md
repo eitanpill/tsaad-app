@@ -360,6 +360,73 @@
 | `admin.nav.label` | דפי הבעלים |  |
 | `admin.nav.stats` | סטטיסטיקה |  |
 | `admin.nav.participants` | משתתפים |  |
+| `admin.nav.progress` | התקדמות |  |
+| `admin.progress.title` | התקדמות המשתתפים |  |
+| `admin.progress.lead` | מה כל אחד ואחת סימנו, ומי צריך מילה טובה. ההודעות נפתחות בוואטסאפ או במייל שלכם, ושום דבר לא נשלח מכאן. |  |
+| `admin.progress.today.before` | האתגר עוד לא התחיל. |  |
+| `admin.progress.today.active` | היום יום {n} מתוך 14. |  |
+| `admin.progress.today.ended` | האתגר הסתיים. |  |
+| `admin.progress.groups.heading` | תמונת מצב |  |
+| `admin.progress.groups.drifting` | לא סימנו יומיים ומעלה |  |
+| `admin.progress.groups.not_started` | הפעילו ועוד לא התחילו |  |
+| `admin.progress.groups.not_activated` | עוד לא נכנסו לאפליקציה |  |
+| `admin.progress.groups.on_track` | בקצב (סימנו היום או אתמול) |  |
+| `admin.progress.groups.waiting` | מחכים להתחלה |  |
+| `admin.progress.filter.label` | סינון |  |
+| `admin.progress.filter.all` | כולם |  |
+| `admin.progress.filter.showTests` | להציג גם חשבונות בדיקה ומושבתים |  |
+| `admin.progress.filter.hideTests` | להסתיר חשבונות בדיקה ומושבתים |  |
+| `admin.progress.count` | {n} משתתפים בתצוגה |  |
+| `admin.progress.none` | אין משתתפים בקבוצה הזאת. |  |
+| `admin.progress.tags.test` | בדיקה |  |
+| `admin.progress.tags.disabled` | מושבת |  |
+| `admin.progress.tags.noHealth` | בלי הצהרת בריאות |  |
+| `admin.progress.summary.activeDays` | ימים עם סימון: {n} מתוך {open} |  |
+| `admin.progress.summary.steps` | צעדים: {n} |  |
+| `admin.progress.summary.lastMark` | סימון אחרון: יום {day}, {at} |  |
+| `admin.progress.summary.noMark` | עוד אין סימונים |  |
+| `admin.progress.summary.sinceMark` | {n} ימים בלי סימון |  |
+| `admin.progress.summary.lastActivity` | פעילות אחרונה: {at} |  |
+| `admin.progress.summary.never` | אין עדיין פעילות |  |
+| `admin.progress.summary.practice` | תרגול |  |
+| `admin.progress.summary.meditation` | מדיטציה |  |
+| `admin.progress.summary.habit` | הרגל היום |  |
+| `admin.progress.summary.live` | לייב |  |
+| `admin.progress.summary.reminders` | תזכורות |  |
+| `admin.progress.summary.whatsappOn` | וואטסאפ |  |
+| `admin.progress.summary.pushOn` | התראות |  |
+| `admin.progress.summary.remindersOff` | כבויות |  |
+| `admin.progress.strip` | סימונים לפי יום (מספר = צעדים) |  |
+| `admin.progress.details.open` | פירוט לפי יום |  |
+| `admin.progress.details.caption` | מה סומן בכל יום שנפתח |  |
+| `admin.progress.details.day` | יום |  |
+| `admin.progress.details.habit` | הרגל היום |  |
+| `admin.progress.details.practice` | תרגול |  |
+| `admin.progress.details.meditation` | מדיטציה |  |
+| `admin.progress.details.live` | לייב |  |
+| `admin.progress.details.older` | הרגלים קודמים |  |
+| `admin.progress.details.yes` | סומן |  |
+| `admin.progress.details.no` | לא סומן |  |
+| `admin.progress.details.na` | לא רלוונטי ביום הזה |  |
+| `admin.progress.details.noneOpen` | עוד לא נפתח אף יום. |  |
+| `admin.progress.contact.heading` | לכתוב לו או לה |  |
+| `admin.progress.contact.whatsapp` | וואטסאפ |  |
+| `admin.progress.contact.whatsappFor` | וואטסאפ ל{name} (נפתח בחלון חדש) |  |
+| `admin.progress.contact.email` | מייל |  |
+| `admin.progress.contact.emailFor` | מייל ל{name} |  |
+| `admin.progress.contact.call` | שיחה |  |
+| `admin.progress.contact.callFor` | שיחה ל{name} |  |
+| `admin.progress.contact.noContact` | אין טלפון או מייל |  |
+| `admin.progress.contact.preview` | ההודעה שתיפתח (אפשר לערוך לפני השליחה) |  |
+| `admin.progress.contact.subject` | צעד קטן ביום |  |
+| `admin.progress.messages.not_activated` | {hi}<br>ראיתי שעוד לא נכנסת לאפליקציה של צעד קטן ביום. אם משהו לא מסתדר עם הקישור או הסיסמה, אפשר לכתוב לי כאן ונסדר את זה יחד.<br>מחכה לך בפנים |  |
+| `admin.progress.messages.not_started` | {hi}<br>רציתי לבדוק מה שלומך. האתגר פתוח באפליקציה, ואפשר להתחיל מתי שנוח, גם עם צעד אחד קטן של כמה דקות.<br>אם משהו מסתבך, אני כאן |  |
+| `admin.progress.messages.drifting` | {hi}<br>שולחת חיבוק קטן ותזכורת עדינה: התרגול של היום מחכה לך באפליקציה, וגם כמה דקות הן צעד שלם.<br>אם משהו מפריע או מסתבך, אפשר לכתוב לי כאן |  |
+| `admin.progress.messages.on_track` | {hi}<br>רק רציתי לומר שאני שמחה שהצטרפת לדרך. ממשיכים יחד, צעד קטן בכל יום |  |
+| `admin.progress.messages.waiting` | {hi}<br>שמחה שהצטרפת לצעד קטן ביום. אם יש שאלה לפני שמתחילים, אפשר לכתוב לי כאן |  |
+| `admin.progress.messages.hiName` | היי {name} |  |
+| `admin.progress.messages.hi` | היי |  |
+| `admin.progress.notes` | ״בקצב״ = סימנו היום או אתמול (אתמול עוד פתוח לסימון עד חצות). יום עם סימון = לפחות צעד אחד. חשבונות בדיקה מזוהים לפי שם משתמש של מנהל, אימייל או טלפון שזהים לחשבון מנהל, או המילה test/טסט בשם. המסך הזה לקריאה בלבד. |  |
 | `admin.participants.title` | משתתפים |  |
 | `admin.participants.lead` | ניהול משתתפים ידני. הקישורים נוצרים כאן ונשלחים על ידכם בלבד: האפליקציה לא שולחת כלום. |  |
 | `admin.participants.search.label` | חיפוש לפי שם, שם משתמש, אימייל או טלפון |  |
@@ -1111,4 +1178,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 936 מחרוזות.
+סך הכול 1003 מחרוזות.
