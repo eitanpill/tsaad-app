@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { getConfig } from "@/config";
-import { copy } from "@/content/copy.he";
+import { CHALLENGE_PRICE_ILS, copy } from "@/content/copy.he";
 import { getDb } from "@/db";
 import { getDeletionNotice } from "@/lib/account/deletion-notice";
 import {
@@ -139,7 +139,7 @@ export async function sendMetaPurchaseAction(_prev: AdminState, formData: FormDa
         email: u.email,
         phoneE164: u.phone,
         ghlContactId: u.ghlContactId,
-        value: Number(copy.landing.price.amount),
+        value: CHALLENGE_PRICE_ILS,
         currency: "ILS",
         eventTime: u.createdAt,
         sourceUrl: origin ? `${origin}/tsaad` : undefined,

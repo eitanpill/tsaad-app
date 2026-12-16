@@ -6,7 +6,7 @@ import { CheckIcon } from "@/app/(app)/_components/icons";
 import { AvitalPhoto } from "@/components/AvitalPhoto";
 import { Logo } from "@/components/Logo";
 import { getConfig } from "@/config";
-import { copy } from "@/content/copy.he";
+import { CHALLENGE_PRICE_ILS, copy } from "@/content/copy.he";
 import { socialLinks } from "@/content/landing-links";
 import { timeTokens } from "@/lib/times";
 import { fill, formatHeDate, withStartDate } from "@/lib/format";
@@ -76,7 +76,7 @@ type Quote = { text: string; by: string; context: string };
 function QuoteBlock({ q }: { q: Quote }) {
   return (
     <figure className="pt-quote">
-      <blockquote>“{q.text}”</blockquote>
+      <blockquote>&quot;{q.text}&quot;</blockquote>
       <figcaption>
         <b>{q.by}</b>, {q.context}
       </figcaption>
@@ -150,7 +150,7 @@ export default async function LandingPage() {
           pixelId={pixelId}
           clarityId={clarityId}
           mode={metaConsentMode(cfg.env.META_PIXEL_CONSENT)}
-          value={Number(L.price.amount)}
+          value={CHALLENGE_PRICE_ILS}
         />
       ) : null}
       <section className="pt pt-hero" aria-labelledby="land-h1">

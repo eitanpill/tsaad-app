@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { copy } from "@/content/copy.he";
+import { CHALLENGE_PRICE_ILS, copy } from "@/content/copy.he";
 import { META_CONSENT_KEY, META_SCRIPT_URL } from "@/lib/meta/pixel";
 import { MetaPixel } from "./MetaPixel";
 
@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("MetaPixel", () => {
   it("notice mode: loads the pixel once, sends PageView with autoConfig off, and shows the banner", () => {
-    render(<MetaPixel pixelId="123456789" mode="notice" value={79} />);
+    render(<MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />);
     expect(scripts()).toHaveLength(1);
     expect(calls()).toEqual([
       ["set", "autoConfig", false, "123456789"],
@@ -43,7 +43,7 @@ describe("MetaPixel", () => {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- כמו כפתורי ההרשמה בדף (קישור יציאה רגיל) */}
         <a href="/go/challenge">join</a>
         <a href="/login">login</a>
-        <MetaPixel pixelId="123456789" mode="notice" value={79} />
+        <MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />
       </>,
     );
     fireEvent.click(screen.getByText("login"));
@@ -53,7 +53,7 @@ describe("MetaPixel", () => {
     expect(tracked[0]).toEqual(["track", "PageView"]);
     const [, name, data, opts] = tracked[1] as [string, string, unknown, { eventID: string }];
     expect(name).toBe("InitiateCheckout");
-    expect(data).toEqual({ value: 79, currency: "ILS" });
+    expect(data).toEqual({ value: CHALLENGE_PRICE_ILS, currency: "ILS" });
     expect(opts.eventID).toMatch(/^[0-9a-f-]{36}$/);
     // the same id goes to the server (/go → Conversions API) for deduplication
     expect(screen.getByText("join").getAttribute("href")).toBe(`/go/challenge?eid=${opts.eventID}`);
@@ -65,7 +65,7 @@ describe("MetaPixel", () => {
       <>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- כמו כפתורי ההרשמה בדף */}
         <a href="/go/challenge">join</a>
-        <MetaPixel pixelId="123456789" mode="notice" value={79} />
+        <MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />
       </>,
     );
     fireEvent.click(screen.getByRole("button", { name: P.decline }));
@@ -74,7 +74,7 @@ describe("MetaPixel", () => {
   });
 
   it("'no thanks' revokes, remembers, and the next visit loads nothing", () => {
-    const { unmount } = render(<MetaPixel pixelId="123456789" mode="notice" value={79} />);
+    const { unmount } = render(<MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />);
     fireEvent.click(screen.getByRole("button", { name: P.decline }));
     expect(calls().at(-1)).toEqual(["consent", "revoke"]);
     expect(window.localStorage.getItem(META_CONSENT_KEY)).toBe("denied");
@@ -83,14 +83,14 @@ describe("MetaPixel", () => {
     unmount();
     delete (window as W).fbq;
     scripts().forEach((s) => s.remove());
-    render(<MetaPixel pixelId="123456789" mode="notice" value={79} />);
+    render(<MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />);
     expect(scripts()).toHaveLength(0);
     expect((window as W).fbq).toBeUndefined();
     expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("optin mode: nothing loads until 'accept'", () => {
-    render(<MetaPixel pixelId="123456789" mode="optin" value={79} />);
+    render(<MetaPixel pixelId="123456789" mode="optin" value={CHALLENGE_PRICE_ILS} />);
     expect(scripts()).toHaveLength(0);
     expect(screen.getByRole("region")).toHaveTextContent("אפשר להפעיל");
     fireEvent.click(screen.getByRole("button", { name: P.accept }));
@@ -101,7 +101,7 @@ describe("MetaPixel", () => {
 
   it("an earlier 'accept' loads without a banner", () => {
     window.localStorage.setItem(META_CONSENT_KEY, "granted");
-    render(<MetaPixel pixelId="123456789" mode="optin" value={79} />);
+    render(<MetaPixel pixelId="123456789" mode="optin" value={CHALLENGE_PRICE_ILS} />);
     expect(scripts()).toHaveLength(1);
     expect(screen.queryByRole("region")).toBeNull();
   });
@@ -123,7 +123,7 @@ describe("MetaPixel", () => {
       render(
         <>
           <section data-meta-viewcontent="">includes</section>
-          <MetaPixel pixelId="123456789" mode="notice" value={79} />
+          <MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />
         </>,
       );
       const views = () => calls().filter((c) => c[1] === "ViewContent");
@@ -132,7 +132,7 @@ describe("MetaPixel", () => {
       act(() => fire?.([{ isIntersecting: true }]));
       act(() => fire?.([{ isIntersecting: true }]));
       expect(views()).toEqual([
-        ["track", "ViewContent", { content_name: "tsaad-challenge", content_type: "product", value: 79, currency: "ILS" }],
+        ["track", "ViewContent", { content_name: "tsaad-challenge", content_type: "product", value: CHALLENGE_PRICE_ILS, currency: "ILS" }],
       ]);
       expect(disconnect).toHaveBeenCalled();
     } finally {
@@ -156,7 +156,7 @@ describe("MetaPixel", () => {
       render(
         <>
           <section data-meta-viewcontent="">includes</section>
-          <MetaPixel pixelId="123456789" mode="notice" value={79} />
+          <MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />
         </>,
       );
       fireEvent.click(screen.getByRole("button", { name: P.decline }));
@@ -168,7 +168,7 @@ describe("MetaPixel", () => {
   });
 
   it("leaving the page stops the pixel", () => {
-    const { unmount } = render(<MetaPixel pixelId="123456789" mode="notice" value={79} />);
+    const { unmount } = render(<MetaPixel pixelId="123456789" mode="notice" value={CHALLENGE_PRICE_ILS} />);
     unmount();
     expect(calls().at(-1)).toEqual(["consent", "revoke"]);
   });
@@ -178,7 +178,7 @@ describe("MetaPixel", () => {
     const cq = () => (window as W).clarity?.q ?? [];
 
     it("loads with the pixel under the same banner, and the banner names both", () => {
-      render(<MetaPixel pixelId="123456789" clarityId="zl35x0m4al" mode="notice" value={79} />);
+      render(<MetaPixel pixelId="123456789" clarityId="zl35x0m4al" mode="notice" value={CHALLENGE_PRICE_ILS} />);
       expect(clarityScripts()).toHaveLength(1);
       expect(cq()).toEqual([["consent"]]);
       const text = screen.getByRole("region").textContent ?? "";
@@ -186,25 +186,25 @@ describe("MetaPixel", () => {
     });
 
     it("Clarity alone (no pixel id) still works", () => {
-      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={CHALLENGE_PRICE_ILS} />);
       expect(clarityScripts()).toHaveLength(1);
       expect(scripts()).toHaveLength(0);
       expect(screen.getByRole("region")).toHaveTextContent(P.tools.clarity);
     });
 
     it("'no thanks' stops Clarity and the next visit does not load it", () => {
-      const { unmount } = render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      const { unmount } = render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={CHALLENGE_PRICE_ILS} />);
       fireEvent.click(screen.getByRole("button", { name: P.decline }));
       expect(cq().slice(-2)).toEqual([["consent", false], ["stop"]]);
       unmount();
       delete (window as W).clarity;
       clarityScripts().forEach((s) => s.remove());
-      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={79} />);
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="notice" value={CHALLENGE_PRICE_ILS} />);
       expect(clarityScripts()).toHaveLength(0);
     });
 
     it("optin: nothing loads before 'accept'", () => {
-      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="optin" value={79} />);
+      render(<MetaPixel pixelId={null} clarityId="zl35x0m4al" mode="optin" value={CHALLENGE_PRICE_ILS} />);
       expect(clarityScripts()).toHaveLength(0);
       fireEvent.click(screen.getByRole("button", { name: P.accept }));
       expect(clarityScripts()).toHaveLength(1);

@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { getConfig } from "@/config";
-import { copy } from "@/content/copy.he";
+import { CHALLENGE_PRICE_ILS } from "@/content/copy.he";
 import { getAppOrigin } from "@/lib/auth/config";
 import { getDb } from "@/db";
 import { clientIp } from "@/lib/auth/request";
@@ -81,7 +81,7 @@ function sendMetaCheckout(req: Request, offer: OfferKey) {
     ip: clientIp(req.headers),
     userAgent: req.headers.get("user-agent"),
     cookieHeader: req.headers.get("cookie"),
-    value: Number(copy.landing.price.amount),
+    value: CHALLENGE_PRICE_ILS,
   };
   after(async () => {
     const r = await sendCheckoutEvent(cfg, event);

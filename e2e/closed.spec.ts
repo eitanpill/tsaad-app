@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 import { axe, clock } from "./helpers";
 
 /**
- * D2: registration closes at the end of challenge day 2 (Israel time): START_DATE 2026-12-01, so day 3 opens at 05:00 on
- * 2026-12-03 (+02:00). Server A has no payment link and no next-cohort URL; server B has both.
+ * Registration closes at the end of challenge day 3 (Israel time): START_DATE 2026-12-01, so day 4 opens at 05:00 on
+ * 2026-12-04 (+02:00). Server A has no payment link and no next-cohort URL; server B has both.
  */
 test.use({ viewport: { width: 390, height: 844 } });
-const OPEN = "2026-12-03T04:59:00+02:00";
-const CLOSED = "2026-12-03T05:00:00+02:00";
+const OPEN = "2026-12-04T04:59:00+02:00";
+const CLOSED = "2026-12-04T05:00:00+02:00";
 
 for (const [name, base] of [
   ["A", "http://localhost:3100"],
@@ -21,14 +21,14 @@ for (const [name, base] of [
       return { ctx, page };
     };
 
-    test("one minute before day 3 the CTA is still there", async ({ browser }) => {
+    test("one minute before day 4 the CTA is still there", async ({ browser }) => {
       const { ctx, page } = await visit(browser, OPEN);
       await expect(page.getByText("ההרשמה למחזור הזה נסגרה")).toHaveCount(0);
       await expect(page.locator(".cta").first()).toContainText("אני בפנים");
       await ctx.close();
     });
 
-    test("from day 3 05:00 the CTA is replaced by the closed line; no price or start line; axe", async ({ browser }) => {
+    test("from day 4 05:00 the CTA is replaced by the closed line; no price or start line; axe", async ({ browser }) => {
       const { ctx, page } = await visit(browser, CLOSED);
       await expect(page.getByText("ההרשמה למחזור הזה נסגרה").first()).toBeVisible();
       await expect(page.locator(".cta")).toHaveCount(0);

@@ -1,4 +1,7 @@
 /** ללא server-only: עזרים טהורים להצגת הדפים המשפטיים (מילוי אסימונים וזיהוי פרטי קשר). */
+import { makeSchedule } from "@/lib/days";
+import { formatHeDate } from "@/lib/format";
+import { liveDate, OPENING_DAY } from "@/lib/live/model";
 
 export type ContactKey = "ACCESSIBILITY_CONTACT" | "PRIVACY_CONTACT" | "SUPPORT_CONTACT";
 const CONTACT_RE = /\[(ACCESSIBILITY_CONTACT|PRIVACY_CONTACT|SUPPORT_CONTACT)\]/g;
@@ -38,6 +41,19 @@ export function parseContact(raw: string | undefined): ParsedContact | null {
     return { kind: "tel", value: v, href: `tel:${digits}` };
   }
   return { kind: "text", value: v };
+}
+
+/**
+ * יום מפגש הפתיחה (היום שלפני START_DATE).
+ * בלי START_DATE: הטקסט שהועבר (בתקנון: "התאריך יפורסם בקרוב", בלי נקודה), בלי תאריך מומצא.
+ */
+export function openingRefundDate(
+  startDate: string | undefined,
+  tba: string,
+  opts?: { timeZone?: string; unlockTime?: string },
+): string {
+  if (!startDate) return tba;
+  return formatHeDate(liveDate(OPENING_DAY, makeSchedule(startDate, opts)), { weekday: true });
 }
 
 const DATE = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

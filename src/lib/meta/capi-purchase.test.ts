@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { CHALLENGE_PRICE_ILS } from "@/content/copy.he";
 import { buildPurchaseBody, purchaseConfig, hashedUserData, sendPurchase, type PurchaseEvent } from "./capi";
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -10,7 +11,7 @@ const ev: PurchaseEvent = {
   email: " Dana@Example.com ",
   phoneE164: "+972521234567",
   ghlContactId: "c123",
-  value: 79,
+  value: CHALLENGE_PRICE_ILS,
   currency: "ILS",
   eventTime: new Date("2026-12-01T10:00:00Z"),
   sourceUrl: "https://14days.yogit-yoga.co.il/tsaad",
@@ -63,7 +64,7 @@ describe("purchase payload", () => {
           event_time: 1796119200,
           action_source: "system_generated",
           event_source_url: "https://14days.yogit-yoga.co.il/tsaad",
-          custom_data: { value: 79, currency: "ILS" },
+          custom_data: { value: CHALLENGE_PRICE_ILS, currency: "ILS" },
         },
       ],
     });

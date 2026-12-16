@@ -92,7 +92,7 @@ export default defineConfig({
         LIVE_URL_DAY0: "https://live.example.test/e2e-room-day0",
         OFFER_WINDOW_HOURS: "48",
         SESSION_SPOTS: "5",
-        MORNING_URL_CHALLENGE_79: "https://pay.example.test/challenge79",
+        MORNING_URL_CHALLENGE: "https://pay.example.test/challenge97",
         MORNING_URL_SESSION_271: "https://pay.example.test/session271?ref=app",
         MORNING_URL_YESODOT_1265: "https://pay.example.test/yesodot1265",
         // bundle link deliberately unset: one disabled button next to enabled ones

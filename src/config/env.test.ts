@@ -111,10 +111,14 @@ describe("buildConfig", () => {
 describe("stage 10 env", () => {
   it("accepts offer links only as https, UTM values as safe tokens", () => {
     const e = parseEnv({
+      MORNING_URL_CHALLENGE: "https://pay.example.test/challenge97",
+      MORNING_URL_CHALLENGE_79: "https://pay.example.test/challenge79",
       MORNING_URL_SESSION_271: "https://pay.example.test/s",
       OFFER_UTM_SESSION: "session_271",
       PRIVACY_CONTACT: "privacy@example.test",
     });
+    expect(e.MORNING_URL_CHALLENGE).toBe("https://pay.example.test/challenge97");
+    expect(e.MORNING_URL_CHALLENGE_79).toBe("https://pay.example.test/challenge79");
     expect(e.MORNING_URL_SESSION_271).toBe("https://pay.example.test/s");
     // a leftover YESODOT_OFFER_EXPIRY from an old env is ignored, not an error (the window is the day-14 offer window now)
     expect(() => parseEnv({ YESODOT_OFFER_EXPIRY: "31/12/2026" })).not.toThrow();

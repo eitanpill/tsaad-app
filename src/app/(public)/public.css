@@ -116,8 +116,8 @@
 .pt-hero .av-photo--hero { width: min(100%, 300px); align-self: center; border-radius: var(--radius-tile); }
 .pt-signup { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .pub-land .pt-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
-.pt-price .amt { font-family: var(--font-heading), 'Noto Sans Hebrew', sans-serif; font-size: 56px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; color: var(--terracotta-text); white-space: nowrap; }
-.pt-price .cur { font-size: 0.55em; font-weight: 800; }
+.pt-price .amt { font-family: var(--font-heading), 'Noto Sans Hebrew', sans-serif; font-size: 56px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; color: var(--terracotta-text); }
+.pt-price .cur { font-size: clamp(16px, 0.42em, 28px); font-weight: 800; }
 .pt-price .pn { font-size: 16px; font-weight: 700; }
 .pt--forest .pt-price .amt, .pt--forest .pt-price .pn { color: var(--cream); }
 .pub-land .pt-signup .cta { min-width: 220px; min-height: 56px; font-size: 20px; }

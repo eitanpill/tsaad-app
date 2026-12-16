@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { CHALLENGE_PRICE_ILS } from "@/content/copy.he";
 import { capiConfig, checkoutPayload, sendCheckoutEvent, validEventId } from "./capi";
 
 const EID = "1b4e28ba-2fa1-41d2-883f-0016d3cca427";
@@ -8,7 +9,7 @@ const base = {
   ip: "203.0.113.7",
   userAgent: "Mozilla/5.0 test",
   cookieHeader: "a=1; _fbp=fb.1.1795926000000.123456789; _fbc=fb.1.1795926000000.AbCd-1_2; session=secret",
-  value: 79,
+  value: CHALLENGE_PRICE_ILS,
   nowMs: 1_795_926_000_000,
 };
 
@@ -42,7 +43,7 @@ describe("meta conversions api", () => {
             fbp: "fb.1.1795926000000.123456789",
             fbc: "fb.1.1795926000000.AbCd-1_2",
           },
-          custom_data: { value: 79, currency: "ILS" },
+          custom_data: { value: CHALLENGE_PRICE_ILS, currency: "ILS" },
         },
       ],
     });

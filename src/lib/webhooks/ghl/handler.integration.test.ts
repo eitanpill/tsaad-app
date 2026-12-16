@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CHALLENGE_PRICE_ILS } from "@/content/copy.he";
 import { createDb, isLocalDatabaseUrl, type Db } from "@/db";
 import { completePasswordSetup } from "@/lib/auth/accounts";
 import { sha256Hex } from "@/lib/auth/crypto";
@@ -373,14 +374,14 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
   });
   it("Meta Purchase: one event for a new account only (not on retries, reissues or opt-out), after the response", async () => {
     const sent: Array<Record<string, unknown>> = [];
-    const meta = { conversions: async (ev: unknown) => void sent.push(ev as Record<string, unknown>), purchaseValue: 79 };
+    const meta = { conversions: async (ev: unknown) => void sent.push(ev as Record<string, unknown>), purchaseValue: CHALLENGE_PRICE_ILS };
     const c = contact();
     const first = await call(c, {}, env, meta);
     expect(first.json.status).toBe("created");
     expect(sent).toHaveLength(0); // רק ב־after
     await runAfter();
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ value: 79, currency: "ILS", ghlContactId: c.contact_id, email: c.email, sourceUrl: `${ORIGIN}/tsaad` });
+    expect(sent[0]).toMatchObject({ value: CHALLENGE_PRICE_ILS, currency: "ILS", ghlContactId: c.contact_id, email: c.email, sourceUrl: `${ORIGIN}/tsaad` });
     expect(String(sent[0].eventId)).toMatch(/^ghl:/);
 
     await call(c, {}, env, meta); // אותו אירוע שוב (duplicate) או אותו איש קשר (reissued)
@@ -398,7 +399,7 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
       conversions: async () => {
         throw new Error("meta down");
       },
-      purchaseValue: 79,
+      purchaseValue: CHALLENGE_PRICE_ILS,
     };
     const r = await call(contact(), {}, env, meta);
     expect(r.json).toEqual({ ok: true, status: "created" });

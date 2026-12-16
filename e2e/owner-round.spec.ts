@@ -71,7 +71,7 @@ test("login with the email at 195px; a wrong password gives the generic error; a
 });
 
 test("closed landing at 195px (server B, with the next-cohort link): no horizontal scroll, axe", async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: B, viewport: { width: 195, height: 800 }, locale: "he-IL", extraHTTPHeaders: clock("2026-12-03T05:00:00+02:00") });
+  const ctx = await browser.newContext({ baseURL: B, viewport: { width: 195, height: 800 }, locale: "he-IL", extraHTTPHeaders: clock("2026-12-04T05:00:00+02:00") });
   const page = await ctx.newPage();
   await page.goto("/tsaad");
   await expect(page.getByText("ההרשמה למחזור הזה נסגרה").first()).toBeVisible();

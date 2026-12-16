@@ -203,6 +203,8 @@ export const envSchema = z.object({
   OFFER_WINDOW_HOURS: optional(posInt),
 
   /** קישורי תשלום (Morning). לא הוגדר = הכפתור מוצג כלא פעיל. https בלבד. השמות הם מצייני המקום מהקופי. */
+  MORNING_URL_CHALLENGE: optional(httpsUrl),
+  /** השם הישן של קישור ההרשמה. נקרא רק כש־MORNING_URL_CHALLENGE לא הוגדר, כדי לא לשבור פריסה קיימת. */
   MORNING_URL_CHALLENGE_79: optional(httpsUrl),
   MORNING_URL_SESSION_271: optional(httpsUrl),
   MORNING_URL_BUNDLE_139: optional(httpsUrl),

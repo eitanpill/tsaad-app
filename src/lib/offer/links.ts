@@ -35,3 +35,14 @@ export function offerLink(raw: string | undefined, campaign: string | undefined)
 export function goHref(offer: "challenge" | "session" | "bundle" | "yesodot", target: string | null): string | null {
   return target ? `/go/${offer}` : null;
 }
+
+/**
+ * קישור התשלום להרשמה לאתגר. MORNING_URL_CHALLENGE קודם; השם הישן MORNING_URL_CHALLENGE_79 נשאר
+ * רק כגיבוי, כדי שפריסה שכבר הגדירה אותו תמשיך לעבוד עד שמחליפים את הקישור.
+ */
+export function challengeMorningUrl(env: {
+  MORNING_URL_CHALLENGE?: string | null;
+  MORNING_URL_CHALLENGE_79?: string | null;
+}): string | null {
+  return safeHttpsUrl(env.MORNING_URL_CHALLENGE)?.toString() ?? safeHttpsUrl(env.MORNING_URL_CHALLENGE_79)?.toString() ?? null;
+}
