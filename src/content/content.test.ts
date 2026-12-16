@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { copy } from "./copy.he";
+import { CHALLENGE_PRICE_ILS, copy } from "./copy.he";
 import { ACTION_TYPES, DAYS } from "./days";
 
 const FORBIDDEN = [
@@ -19,7 +19,7 @@ const FORBIDDEN = [
 
 // Placeholders that appear in the original spec, plus the accessibility contact named in the brief.
 const ALLOWED_PLACEHOLDERS = new Set([
-  "[MORNING_URL_CHALLENGE_79]",
+  "[MORNING_URL_CHALLENGE]",
   "[MORNING_URL_SESSION_271]",
   "[MORNING_URL_YESODOT_1265]",
   "[START_DATE]",
@@ -231,7 +231,9 @@ describe("copy", () => {
     expect(copy.offer.yesodot.price).toBe("1,265 ₪");
     const day14Text = collect(copy.offer.day14).join(" ");
     expect(day14Text.includes("1,265")).toBe(false);
-    expect(collect(copy.landing).join(" ")).toContain("79 ₪");
+    expect(CHALLENGE_PRICE_ILS).toBe(97);
+    expect(copy.landing.price.amount).toBe(String(CHALLENGE_PRICE_ILS));
+    expect(collect(copy.landing).join(" ")).toContain(`${CHALLENGE_PRICE_ILS} ₪`);
   });
 
   it("marks the message templates as drafts", () => {

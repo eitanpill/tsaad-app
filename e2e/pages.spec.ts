@@ -8,7 +8,7 @@ import { T, axe, clock, createUser, expectReflowAndTargets, open, overflowingEle
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const RAW = /\[[A-Z_*0-9]+\]/;
 
-// Registration closes at day 3 05:00 (D2); these tests look at the open landing page, on day 2.
+// Registration closes when day 4 opens (05:00); these tests look at the open landing page, on day 2.
 const LANDING_OPEN = "2026-12-02T12:00:00+02:00";
 
 test.describe("landing /tsaad (public)", () => {
@@ -21,21 +21,21 @@ test.describe("landing /tsaad (public)", () => {
     await expect(page.locator("#cta-note-hero")).toHaveText("ההרשמה תיפתח כאן.");
     expect(await cta.count()).toBe(0); // the disabled button's visible name is the label; it is not the link
     // the price is big and plain text (read as is by screen readers, nothing hidden that could be clipped at 200% zoom)
-    await expect(page.locator(".pt-price").first()).toHaveText(/79\s*₪\s*תשלום אחד\. בלי מנוי\./);
+    await expect(page.locator(".pt-price").first()).toHaveText(/97\s*₪\s*תשלום אחד\. בלי מנוי\./);
     await expect(page.locator("[data-signup]")).toHaveCount(3); // hero, after "what you get", closing tile
     await expect(page.locator(".pt-float")).toBeHidden(); // the floating button needs a real signup link and scrolling
     await expect(page.getByText("תאריך ההתחלה יפורסם בקרוב.")).toHaveCount(0); // START_DATE is set on this server
     await expect(page.getByText("מתחילים ב־1 בדצמבר").first()).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(RAW);
-    // the close date and the opening-live date come from START_DATE (2026-12-01): last signup day is day 2
-    await expect(page.getByText("ההרשמה פתוחה עד סוף יום רביעי, 2 בדצמבר.").first()).toBeVisible();
+    // the close date comes from START_DATE (2026-12-01): last signup day is day 3
+    await expect(page.getByText("ההרשמה פתוחה עד סוף יום חמישי, 3 בדצמבר.").first()).toBeVisible();
     // links at the end: Linktree only; never the participants' WhatsApp group
     await expect(page.getByRole("link", { name: "כל הקישורים של YOGIT" })).toHaveAttribute("href", "https://linktree.yogit-yoga.co.il");
     await expect(page.locator('a[href*="chat.whatsapp.com"]')).toHaveCount(0);
     // short page: no list of the 14 habits
     await expect(page.getByText("כוס מים חמימים עם לימון")).toHaveCount(0);
-    // round 3 (Pit): not only yoga, two practice lengths, no "arrival is a choice", FAQ times filled from config
-    await expect(page.getByText(/^לא רק יוגה\./)).toBeVisible();
+    // not only yoga (the "מה מקבלים" lead), two practice lengths, no "arrival is a choice", FAQ times filled from config
+    await expect(page.getByText(/יוגה, חיזוק ליבה, תנועה דינמית/).first()).toBeVisible();
     await expect(page.getByText(/קצרה של כ־5 דקות וארוכה של כ־15 דקות/).first()).toBeVisible();
     await expect(page.getByText("ההגעה היא בחירה")).toHaveCount(0);
     expect(await page.locator(".pt-faq").innerText()).not.toMatch(/\{\w+\}/);
@@ -51,7 +51,7 @@ test.describe("landing /tsaad (public)", () => {
   test("SEO: title, description, canonical, Open Graph, robots allow; robots.txt", async ({ page, request }) => {
     await page.goto("/tsaad");
     await expect(page).toHaveTitle("צעד קטן ביום: 14 ימים של הרגל, תנועה ומדיטציה | YOGIT");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /79 ₪/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /97 ₪/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tsaad$/);
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "he_IL");

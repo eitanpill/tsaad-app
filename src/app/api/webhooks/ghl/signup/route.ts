@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { getDb } from "@/db";
-import { copy } from "@/content/copy.he";
+import { CHALLENGE_PRICE_ILS } from "@/content/copy.he";
 import { logger } from "@/lib/logger";
 import { sendPurchase } from "@/lib/meta/capi";
 import { getSignupDelivery, signupStartDate } from "@/lib/webhooks/ghl/delivery";
@@ -19,6 +19,6 @@ export async function POST(req: Request) {
     after: (task) => after(task),
     startDate: signupStartDate,
     conversions: (ev) => sendPurchase(ev, { log: logger }),
-    purchaseValue: Number(copy.landing.price.amount),
+    purchaseValue: CHALLENGE_PRICE_ILS,
   });
 }

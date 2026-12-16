@@ -182,11 +182,11 @@ test("/go/[offer] counts a click and redirects only to the configured https URL 
   expect((await anon.get("/go/session", { maxRedirects: 0 })).headers()["location"]).toBe("/login");
   expect(await count("session")).toBe(before + 1);
 
-  // registration for the challenge closes at the start of day 3: the sign-up link then goes to the sales page
+  // registration for the challenge closes at the start of day 4: the sign-up link then goes to the sales page
   const c = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-02T10:00:00+02:00") });
   expect(c.status()).toBe(302);
-  expect(c.headers()["location"]).toBe("https://pay.example.test/challenge79");
-  const closed = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-03T06:00:00+02:00") });
+  expect(c.headers()["location"]).toBe("https://pay.example.test/challenge97");
+  const closed = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-04T05:00:00+02:00") });
   expect(closed.headers()["location"]).toBe("/tsaad");
 
   // the bundle link is unset on this server; unknown keys and anything that looks like a URL are plain 404s and count nothing

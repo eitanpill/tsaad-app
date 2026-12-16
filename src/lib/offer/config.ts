@@ -1,6 +1,6 @@
 import "server-only";
 import { getConfig } from "@/config";
-import { offerLink, safeHttpsUrl } from "./links";
+import { challengeMorningUrl, offerLink } from "./links";
 import { offerState, yesodotValidity, type OfferInputs } from "./model";
 import type { Schedule } from "@/lib/days";
 
@@ -12,7 +12,7 @@ export function getOfferInputs(env = getConfig().env): OfferInputs {
 export function getOfferLinks(env = getConfig().env) {
   return {
     // ההרשמה לאתגר: הכתובת כפי שהוגדרה (בלי תוויות מעקב של האפליקציה).
-    challenge: safeHttpsUrl(env.MORNING_URL_CHALLENGE_79)?.toString() ?? null,
+    challenge: challengeMorningUrl(env),
     session: offerLink(env.MORNING_URL_SESSION_271, env.OFFER_UTM_SESSION),
     bundle: offerLink(env.MORNING_URL_BUNDLE_139, env.OFFER_UTM_BUNDLE),
     yesodot: offerLink(env.MORNING_URL_YESODOT_1265, env.OFFER_UTM_YESODOT),

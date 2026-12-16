@@ -9,7 +9,7 @@ import { legal, type LegalBlock, type LegalKey } from "@/content/legal.he";
 import { SESSION_POLICY } from "@/lib/auth/config";
 import { fill } from "@/lib/format";
 import { timeTokens } from "@/lib/times";
-import { fillTokens, formatLegalDate, parseContact, splitContacts, type ContactKey } from "@/lib/legal/render";
+import { fillTokens, formatLegalDate, openingRefundDate, parseContact, splitContacts, type ContactKey } from "@/lib/legal/render";
 
 /** ערכי האסימונים מקבועי הקוד (שמירת מידע, תפוגת התחברות, תאריכים). */
 export function legalTokens(): Record<string, string | number> {
@@ -68,7 +68,14 @@ function Block({ block, tokens }: { block: LegalBlock; tokens: Record<string, st
 /** עמוד מסמך משפטי: כותרות לפי סדר, תוכן עניינים, שורת אורך קריאה. הטקסט מ־src/content/legal.he.ts (טיוטה, ממתין לבדיקה משפטית). */
 export function LegalDocPage({ doc }: { doc: LegalKey }) {
   const d = legal[doc];
-  const tokens = legalTokens();
+  const cfg = getConfig();
+  const tokens = {
+    ...legalTokens(),
+    day0Date: openingRefundDate(cfg.startDate, copy.landing.hero.startTba, {
+      timeZone: cfg.timeZone,
+      unlockTime: cfg.unlockTime,
+    }),
+  };
   return (
     <>
       <header className="doc-bar">

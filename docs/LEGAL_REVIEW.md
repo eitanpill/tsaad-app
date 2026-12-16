@@ -52,7 +52,7 @@ Clause ids below are the `id` of each section in `legal.he.ts` (also the `#ancho
 | id | Subject | For the lawyer |
 |---|---|---|
 | t-service | What the service is (14 days, videos, marking, two lives, reminders) | |
-| t-signup | 79 ₪ one-time, not a subscription, paid outside the app; day-14 offers are separate purchases; refunds per law | open question 8 |
+| t-signup | 97 ₪ one-time, not a subscription, paid outside the app; day-14 offers are separate purchases; refunds per law. The refund deadline is the opening-live day from START_DATE (`{day0Date}`), or "תאריך ההתחלה יפורסם בקרוב." when START_DATE is unset. | open question 8 |
 | t-health | No medical advice; consult a doctor or professional; participation is each person's responsibility (no health claims) | Wording of the safety disclaimer |
 | t-account | Personal account, accurate details, secrecy of credentials | |
 | t-use | Personal use only; no sharing, copying, recording, circumventing day unlock, abuse | |

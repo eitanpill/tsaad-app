@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { LEGAL } from "@/config/constants";
 import { legal, type LegalBlock } from "@/content/legal.he";
-import { fillTokens, formatLegalDate, parseContact, splitContacts } from "./render";
+import { fillTokens, formatLegalDate, openingRefundDate, parseContact, splitContacts } from "./render";
 
 const strings = (b: LegalBlock) => (typeof b === "string" ? [b] : [...b.list]);
 const all = Object.values(legal).flatMap((d) => [d.title, d.lead, d.metaDescription, ...d.sections.flatMap((s) => [s.heading, ...s.body.flatMap(strings)])]);
@@ -21,7 +21,7 @@ describe("legal content", () => {
     expect([...brackets].sort()).toEqual(["[ACCESSIBILITY_CONTACT]", "[PRIVACY_CONTACT]", "[SUPPORT_CONTACT]"]);
     const tokens = new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
     expect([...tokens].sort()).toEqual(
-      ["accessibilityDate", "reminderLogDays", "reminderTime", "sessionAbsoluteDays", "sessionIdleDays", "syncDeadDays", "syncSentDays", "unlockTime", "webhookEventsDays"],
+      ["accessibilityDate", "day0Date", "reminderLogDays", "reminderTime", "sessionAbsoluteDays", "sessionIdleDays", "syncDeadDays", "syncSentDays", "unlockTime", "webhookEventsDays"],
     );
   });
   it("makes no health or outcome claims", () => {
@@ -29,14 +29,16 @@ describe("legal content", () => {
       expect(all.join("\n")).not.toContain(w);
     }
   });
-  it("states the facts the code guarantees: one cookie, no analytics, Frankfurt, the safety disclaimer, 79 and Israeli law", () => {
+  it("states the facts the code guarantees: one cookie, no analytics, Frankfurt, the safety disclaimer, 97 and Israeli law", () => {
     const p = legal.privacy.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
     expect(p).toContain("עוגייה אחת בלבד");
     expect(p).toContain("aws-eu-central-1");
     expect(p).toContain("פרנקפורט");
     for (const v of ["Vercel", "Neon", "Bunny", "GoHighLevel"]) expect(p).toContain(v);
     const t = legal.terms.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
-    expect(t).toContain("79 ₪");
+    expect(t).toContain("97 ₪");
+    expect(t).toContain("{day0Date}");
+    expect(t).not.toContain("6.12.2026");
     expect(t).toContain("דיני מדינת ישראל");
     expect(t).toContain("רופא");
     expect(legal.accessibility.sections.flatMap((s) => s.body.flatMap(strings)).join("\n")).toContain("כתוביות בעברית");
@@ -59,5 +61,10 @@ describe("legal render helpers", () => {
   });
   it("formats the review date", () => {
     expect(formatLegalDate(LEGAL.accessibilityLastChecked)).toBe("1 בדצמבר 2026");
+  });
+  it("uses the opening-live date from START_DATE, and the TBA line when it is unset", () => {
+    const tba = "תאריך ההתחלה יפורסם בקרוב.";
+    expect(openingRefundDate(undefined, tba)).toBe(tba);
+    expect(openingRefundDate("2026-12-07", tba)).toBe("יום ראשון, 6 בדצמבר");
   });
 });

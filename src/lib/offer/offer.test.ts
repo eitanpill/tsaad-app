@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { makeSchedule } from "@/lib/days";
 import { formatDeadline, liveEndsAt, offerGate, offerState, offerWindow, yesodotValidity } from "./model";
-import { offerLink, safeHttpsUrl } from "./links";
+import { challengeMorningUrl, offerLink, safeHttpsUrl } from "./links";
 
 // START_DATE 2026-12-01 (winter, +02:00): day 14 is 2026-12-14, live at 20:00 = 18:00Z; ends 60 min later (19:00Z).
 const schedule = makeSchedule("2026-12-01");
@@ -88,6 +88,14 @@ describe("offer links", () => {
     expect(safeHttpsUrl("javascript:alert(1)")).toBeNull();
     expect(safeHttpsUrl(undefined)).toBeNull();
     expect(offerLink("[MORNING_URL_SESSION_271]", "x")).toBeNull();
+  });
+  it("prefers MORNING_URL_CHALLENGE and falls back to the legacy MORNING_URL_CHALLENGE_79 name", () => {
+    const next = "https://pay.example.test/challenge97";
+    const legacy = "https://pay.example.test/challenge79";
+    expect(challengeMorningUrl({ MORNING_URL_CHALLENGE: next, MORNING_URL_CHALLENGE_79: legacy })).toBe(next);
+    expect(challengeMorningUrl({ MORNING_URL_CHALLENGE_79: legacy })).toBe(legacy);
+    expect(challengeMorningUrl({ MORNING_URL_CHALLENGE: "http://pay.example.test/no", MORNING_URL_CHALLENGE_79: legacy })).toBe(legacy);
+    expect(challengeMorningUrl({})).toBeNull();
   });
   it("adds UTM source, medium and campaign; keeps existing query and existing utm values", () => {
     const u = new URL(offerLink("https://pay.example.test/p?ref=1", "session271")!);
