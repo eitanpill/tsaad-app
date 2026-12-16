@@ -76,7 +76,7 @@ type Quote = { text: string; by: string; context: string };
 function QuoteBlock({ q }: { q: Quote }) {
   return (
     <figure className="pt-quote">
-      <blockquote>“{q.text}”</blockquote>
+      <blockquote>&quot;{q.text}&quot;</blockquote>
       <figcaption>
         <b>{q.by}</b>, {q.context}
       </figcaption>

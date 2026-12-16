@@ -38,6 +38,7 @@ describe("legal content", () => {
     const t = legal.terms.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
     expect(t).toContain("97 שקלים");
     expect(t).not.toContain("₪");
+    expect(all.join("\n")).not.toMatch(/[“”„]/);
     expect(t).toContain("{day0Date}");
     expect(t).not.toContain("6.12.2026");
     expect(t).toContain("דיני מדינת ישראל");

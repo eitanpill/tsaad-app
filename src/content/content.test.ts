@@ -236,6 +236,7 @@ describe("copy", () => {
     expect(copy.landing.price.currency).toBe("שקלים");
     expect(collect(copy.landing).join(" ")).toContain(`${CHALLENGE_PRICE_ILS} שקלים`);
     expect(allStrings.join("\n")).not.toContain("₪");
+    expect(allStrings.join("\n")).not.toMatch(/[“”„]/);
   });
 
   it("marks the message templates as drafts", () => {
