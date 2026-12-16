@@ -21,7 +21,7 @@ test.describe("landing /tsaad (public)", () => {
     await expect(page.locator("#cta-note-hero")).toHaveText("ההרשמה תיפתח כאן.");
     expect(await cta.count()).toBe(0); // the disabled button's visible name is the label; it is not the link
     // the price is big and plain text (read as is by screen readers, nothing hidden that could be clipped at 200% zoom)
-    await expect(page.locator(".pt-price").first()).toHaveText(/97\s*₪\s*תשלום אחד\. בלי מנוי\./);
+    await expect(page.locator(".pt-price").first()).toHaveText(/97\s*שקלים\s*תשלום אחד\. בלי מנוי\./);
     await expect(page.locator("[data-signup]")).toHaveCount(3); // hero, after "what you get", closing tile
     await expect(page.locator(".pt-float")).toBeHidden(); // the floating button needs a real signup link and scrolling
     await expect(page.getByText("תאריך ההתחלה יפורסם בקרוב.")).toHaveCount(0); // START_DATE is set on this server
@@ -51,7 +51,7 @@ test.describe("landing /tsaad (public)", () => {
   test("SEO: title, description, canonical, Open Graph, robots allow; robots.txt", async ({ page, request }) => {
     await page.goto("/tsaad");
     await expect(page).toHaveTitle("צעד קטן ביום: 14 ימים של הרגל, תנועה ומדיטציה | YOGIT");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /97 ₪/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /97 שקלים/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tsaad$/);
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "he_IL");
@@ -240,7 +240,7 @@ test.describe("offer and Yesodot with nothing configured (server A)", () => {
     const { ctx, page } = await open(browser, s, T.day14Noon, "/offer");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ההצעה תופיע כאן אחרי מפגש הסיום");
     const html = await page.content();
-    for (const x of ["271 ₪", "139 ₪", "1,265", "pay.example.test"]) expect(html).not.toContain(x);
+    for (const x of ["271 שקלים", "139 שקלים", "1,265", "pay.example.test"]) expect(html).not.toContain(x);
     await shot(page, "offer-not-yet");
     await axe(page);
     await ctx.close();
@@ -250,7 +250,7 @@ test.describe("offer and Yesodot with nothing configured (server A)", () => {
     const s = await createUser(browser, "yea");
     const { ctx, page } = await open(browser, s, T.day4Noon, "/yesodot");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("יסודות היוגה");
-    await expect(page.getByText("1,265 ₪")).toBeVisible();
+    await expect(page.getByText("1,265 שקלים")).toBeVisible();
     await expect(page.getByText("תוקף המחיר יפורסם בקרוב.")).toBeVisible();
     const cta = page.getByRole("button", { name: "להרשמה ליסודות היוגה" });
     await expect(cta).toHaveAttribute("aria-disabled", "true");

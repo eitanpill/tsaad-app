@@ -71,7 +71,7 @@ export function LegalDocPage({ doc }: { doc: LegalKey }) {
   const cfg = getConfig();
   const tokens = {
     ...legalTokens(),
-    day0Date: openingRefundDate(cfg.startDate, copy.landing.hero.startTba, {
+    day0Date: openingRefundDate(cfg.startDate, copy.landing.hero.refundDateTba, {
       timeZone: cfg.timeZone,
       unlockTime: cfg.unlockTime,
     }),

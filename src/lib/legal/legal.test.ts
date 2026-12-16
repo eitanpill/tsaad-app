@@ -36,7 +36,8 @@ describe("legal content", () => {
     expect(p).toContain("פרנקפורט");
     for (const v of ["Vercel", "Neon", "Bunny", "GoHighLevel"]) expect(p).toContain(v);
     const t = legal.terms.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
-    expect(t).toContain("97 ₪");
+    expect(t).toContain("97 שקלים");
+    expect(t).not.toContain("₪");
     expect(t).toContain("{day0Date}");
     expect(t).not.toContain("6.12.2026");
     expect(t).toContain("דיני מדינת ישראל");
@@ -62,9 +63,10 @@ describe("legal render helpers", () => {
   it("formats the review date", () => {
     expect(formatLegalDate(LEGAL.accessibilityLastChecked)).toBe("1 בדצמבר 2026");
   });
-  it("uses the opening-live date from START_DATE, and the TBA line when it is unset", () => {
-    const tba = "תאריך ההתחלה יפורסם בקרוב.";
+  it("uses the opening-live date from START_DATE, and a short TBA without a period when it is unset", () => {
+    const tba = "התאריך יפורסם בקרוב";
     expect(openingRefundDate(undefined, tba)).toBe(tba);
+    expect(tba.endsWith(".")).toBe(false);
     expect(openingRefundDate("2026-12-07", tba)).toBe("יום ראשון, 6 בדצמבר");
   });
 });

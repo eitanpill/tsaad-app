@@ -33,7 +33,7 @@ Thresholds: normal text 4.5:1 · large text (>=24px, or >=18.66px bold) 3:1 · U
 | Forest text on white secondary button | `#123021` on `#FFFFFF` | text | 14.28:1 | 4.5 | PASS | "לנסות שוב", "שליחת קישור חדש" |
 | Maroon placeholder chip on terracotta (white 75%) | `#2E0808` on `#EEDBD4` | text | 13.62:1 | 4.5 | PASS | Live time placeholder |
 | Cream 12px chip on video (forest 70% over gradient mid) | `#FAF8F4` on `#1A3828` | text | 12.07:1 | 4.5 | PASS | Today video caption chip |
-| White 19px bold on terracotta | `#FFFFFF` on `#BB6F51` | large | 3.81:1 | 3.0 | PASS | R5Bento CTA "אני בפנים 97 ₪", Live time line (19px bold) |
+| White 19px bold on terracotta | `#FFFFFF` on `#BB6F51` | large | 3.81:1 | 3.0 | PASS | R5Bento CTA "אני בפנים 97 שקלים", Live time line (19px bold) |
 | White 38px heading on terracotta | `#FFFFFF` on `#BB6F51` | large | 3.81:1 | 3.0 | PASS | Live hero h1 |
 | Maroon headings on sky | `#2E0808` on `#EDF5FD` | large | 16.53:1 | 3.0 | PASS | all h1 |
 | Cup outline vs sage tile | `#123021` on `#D2DCD1` | ui | 10.13:1 | 3.0 | PASS | Path / R5Bento cups, Today big cup |

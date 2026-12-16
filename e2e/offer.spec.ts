@@ -26,7 +26,7 @@ test("offer is not yet open while the day-14 live runs, and no price or link is 
   const { ctx, page } = await open(browser, s, TT.liveRunning, "/offer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ההצעה תופיע כאן אחרי מפגש הסיום");
   const html = await page.content();
-  for (const x of ["271 ₪", "139 ₪", "pay.example.test"]) expect(html).not.toContain(x);
+  for (const x of ["271 שקלים", "139 שקלים", "pay.example.test"]) expect(html).not.toContain(x);
   await axe(page);
   await ctx.close();
 });
@@ -45,17 +45,17 @@ test("open: window text with the server deadline, session and bundle cards, Yeso
   await expect(session).toHaveAttribute("rel", "noopener noreferrer");
 
   await expect(page.getByRole("heading", { level: 2, name: "פגישת זום אישית" })).toBeVisible();
-  await expect(page.getByText("271 ₪")).toBeVisible();
+  await expect(page.getByText("271 שקלים")).toBeVisible();
   await expect(page.getByText("45 דקות עם אביטל. שיחה אישית והכוונה להמשך.")).toBeVisible();
   await expect(page.getByText("5 מקומות.")).toBeVisible(); // SESSION_SPOTS is set on this server only
-  await expect(page.getByText("139 ₪")).toBeVisible();
+  await expect(page.getByText("139 שקלים")).toBeVisible();
   const bundle = page.getByRole("button", { name: "לפרטים ולהזמנה של הבאנדל" });
   await expect(bundle).toHaveAttribute("aria-disabled", "true");
   await expect(page.locator("#ofr-bundle-note")).toHaveText("הכפתור יהיה פעיל כשהקישור יהיה מוכן.");
 
   const yes = page.getByRole("heading", { level: 2, name: "יסודות היוגה" });
   await expect(yes).toBeVisible();
-  await expect(page.getByText("1,265 ₪")).toBeVisible();
+  await expect(page.getByText("1,265 שקלים")).toBeVisible();
   expect(await page.locator("main").innerText()).not.toMatch(/\[[A-Z_*0-9]+\]/);
   await expectReflowAndTargets(page);
   await shot(page, "offer-open");
@@ -86,7 +86,7 @@ test("open until the last minute, then expired (server clock), Yesodot card hidd
   o = await open(browser, s, TT.expired, "/offer");
   await expect(o.page.getByText("ההצעה הסתיימה.")).toBeVisible();
   const html = await o.page.content();
-  for (const x of ["271 ₪", "139 ₪", "session271"]) expect(html).not.toContain(x);
+  for (const x of ["271 שקלים", "139 שקלים", "session271"]) expect(html).not.toContain(x);
   // the Yesodot price is part of the same 48h window: once it closes, the card (and its price) is gone
   await expect(o.page.getByRole("heading", { level: 2, name: "יסודות היוגה" })).toHaveCount(0);
   expect(html).not.toContain("1,265");

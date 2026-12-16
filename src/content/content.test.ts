@@ -226,14 +226,16 @@ describe("copy", () => {
   });
 
   it("states the decided prices exactly", () => {
-    expect(copy.offer.day14.session.price).toBe("271 ₪");
-    expect(copy.offer.day14.bundle.price).toBe("139 ₪");
-    expect(copy.offer.yesodot.price).toBe("1,265 ₪");
+    expect(copy.offer.day14.session.price).toBe("271 שקלים");
+    expect(copy.offer.day14.bundle.price).toBe("139 שקלים");
+    expect(copy.offer.yesodot.price).toBe("1,265 שקלים");
     const day14Text = collect(copy.offer.day14).join(" ");
     expect(day14Text.includes("1,265")).toBe(false);
     expect(CHALLENGE_PRICE_ILS).toBe(97);
     expect(copy.landing.price.amount).toBe(String(CHALLENGE_PRICE_ILS));
-    expect(collect(copy.landing).join(" ")).toContain(`${CHALLENGE_PRICE_ILS} ₪`);
+    expect(copy.landing.price.currency).toBe("שקלים");
+    expect(collect(copy.landing).join(" ")).toContain(`${CHALLENGE_PRICE_ILS} שקלים`);
+    expect(allStrings.join("\n")).not.toContain("₪");
   });
 
   it("marks the message templates as drafts", () => {

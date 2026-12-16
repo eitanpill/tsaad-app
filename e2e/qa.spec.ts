@@ -334,6 +334,8 @@ test("keyboard only: login, mark, undo, yesterday, path, day, live, reminders, a
   await page.keyboard.press("Enter");
   const habit = page.locator('[data-action-key="4:habit"]');
   await expect(habit).toHaveAttribute("aria-pressed", "true");
+  // the undo button arrives only after the save returns, not with the optimistic mark
+  await expect(page.getByRole("button", { name: "ביטול הסימון האחרון" })).toBeVisible();
   await tabTo((n) => n === "ביטול הסימון" || n.startsWith("ביטול"), 60);
   await page.keyboard.press("Enter");
   await expect(habit).toHaveAttribute("aria-pressed", "false");

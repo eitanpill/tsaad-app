@@ -44,8 +44,8 @@ export function parseContact(raw: string | undefined): ParsedContact | null {
 }
 
 /**
- * יום מפגש הפתיחה (היום שלפני START_DATE), באותו ניסוח כמו בדף הנחיתה.
- * בלי START_DATE: משפט ה־TBA הקיים (landing.hero.startTba), בלי תאריך מומצא.
+ * יום מפגש הפתיחה (היום שלפני START_DATE).
+ * בלי START_DATE: הטקסט שהועבר (בתקנון: "התאריך יפורסם בקרוב", בלי נקודה), בלי תאריך מומצא.
  */
 export function openingRefundDate(
   startDate: string | undefined,
