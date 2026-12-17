@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeCohortRuns } from "./index";
+import { mergeCohortRuns, runPerCohort } from "./index";
 
 const skipped = (reason: string) => ({ mode: "skipped" as "skipped" | "live", day: undefined as number | undefined, skipped: reason, claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0 });
 const ran = (day: number, claimed: number, ghl?: number) => ({
@@ -25,5 +25,25 @@ describe("mergeCohortRuns", () => {
       "2026-12-14": { day: 4, claimed: 2, sent: 2, failed: 0 },
       "2026-12-07": { day: 11, claimed: 3, sent: 3, failed: 0 },
     });
+  });
+});
+
+describe("runPerCohort", () => {
+  it("a failure in one cohort does not skip the cohorts after it, and is rethrown after they ran", async () => {
+    const seen: string[] = [];
+    const boom = new Error("boom");
+    await expect(
+      runPerCohort(["2027-01-11", "2026-12-07"], "2027-01-11", async (c) => {
+        seen.push(c.start);
+        expect(c.open).toBe("2027-01-11");
+        if (c.start === "2027-01-11") throw boom;
+        return ran(14, 2);
+      }),
+    ).rejects.toBe(boom);
+    expect(seen).toEqual(["2027-01-11", "2026-12-07"]);
+  });
+  it("no failure: the merged result", async () => {
+    const r = ran(11, 3);
+    await expect(runPerCohort(["2026-12-07"], "2026-12-07", async () => r)).resolves.toEqual(r);
   });
 });

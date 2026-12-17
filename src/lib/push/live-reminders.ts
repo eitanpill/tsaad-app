@@ -5,7 +5,7 @@ import { REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { makeSchedule } from "@/lib/days";
-import { inCohort, listCohortStarts, mergeCohortRuns, openCohortStart, type CohortFilter } from "@/lib/cohort";
+import { inCohort, listCohortStarts, openCohortStart, runPerCohort, type CohortFilter } from "@/lib/cohort";
 import { liveInputsFor } from "@/lib/live/config";
 import { dueLiveReminders } from "@/lib/live/reminder";
 import { logger, type Logger } from "@/lib/logger";
@@ -55,9 +55,7 @@ export async function runLiveReminders(args: RunLiveArgs): Promise<LiveReminderR
   if (starts.length === 0) {
     return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "no_start_date" };
   }
-  const runs: Array<{ start: string; result: LiveReminderRunResult }> = [];
-  for (const start of starts) runs.push({ start, result: await runCohortLive(args, { start, open }) });
-  return mergeCohortRuns(runs);
+  return runPerCohort(starts, open, (cohort) => runCohortLive(args, cohort));
 }
 
 async function runCohortLive(args: RunLiveArgs, cohort: CohortFilter): Promise<LiveReminderRunResult> {

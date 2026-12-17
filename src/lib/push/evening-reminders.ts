@@ -5,7 +5,7 @@ import { REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { makeSchedule } from "@/lib/days";
-import { inCohort, listCohortStarts, mergeCohortRuns, openCohortStart, type CohortFilter } from "@/lib/cohort";
+import { inCohort, listCohortStarts, openCohortStart, runPerCohort, type CohortFilter } from "@/lib/cohort";
 import { liveInputsFor } from "@/lib/live/config";
 import { eveningContent, type EveningContent } from "@/lib/evening/content";
 import { eveningDay, eveningDueMinutes, eveningDueNow } from "@/lib/evening/timing";
@@ -61,9 +61,7 @@ export async function runEveningReminders(args: RunEveningArgs): Promise<Evening
   if (starts.length === 0) {
     return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "no_start_date" };
   }
-  const runs: Array<{ start: string; result: EveningReminderRunResult }> = [];
-  for (const start of starts) runs.push({ start, result: await runCohortEvening(args, { start, open }) });
-  return mergeCohortRuns(runs);
+  return runPerCohort(starts, open, (cohort) => runCohortEvening(args, cohort));
 }
 
 async function runCohortEvening(args: RunEveningArgs, cohort: CohortFilter): Promise<EveningReminderRunResult> {

@@ -33,6 +33,28 @@ export async function listCohortStarts(db: Pick<Db, "execute">, openStart: strin
   return out;
 }
 
+/**
+ * מריץ את fn לכל מחזור ברצף ומאחד (mergeCohortRuns). תקלה במחזור אחד לא מדלגת על המחזורים שאחריו (המחזור הפתוח רץ ראשון,
+ * ותקלה בו לא תעצור את התזכורות של מחזור פעיל); אחרי שכולם רצו, התקלה הראשונה נזרקת, כדי שה־cron ידווח עליה כמו קודם.
+ */
+export async function runPerCohort<R extends RunLike>(
+  starts: readonly string[],
+  open: string | undefined,
+  fn: (cohort: CohortFilter) => Promise<R>,
+): Promise<R> {
+  const runs: Array<{ start: string; result: R }> = [];
+  let failure: { error: unknown } | null = null;
+  for (const start of starts) {
+    try {
+      runs.push({ start, result: await fn({ start, open }) });
+    } catch (error) {
+      failure ??= { error };
+    }
+  }
+  if (failure) throw failure.error;
+  return mergeCohortRuns(runs);
+}
+
 type RunLike = {
   mode: "dry" | "live" | "skipped";
   skipped?: string;
