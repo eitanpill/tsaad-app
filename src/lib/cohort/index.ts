@@ -26,7 +26,7 @@ export function openCohortStart(raw: string | undefined): string | undefined {
  */
 export async function listCohortStarts(db: Pick<Db, "execute">, openStart: string | undefined): Promise<string[]> {
   const rows = rowsOf<{ start_date: string }>(
-    await db.execute(sql`select distinct start_date::text as start_date from users where start_date is not null order by 1`),
+    await db.execute(sql`select distinct to_char(start_date, 'YYYY-MM-DD') as start_date from users where start_date is not null order by 1`),
   );
   const out: string[] = openStart ? [openStart] : [];
   for (const r of rows) if (!out.includes(r.start_date)) out.push(r.start_date);

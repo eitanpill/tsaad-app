@@ -21,7 +21,7 @@ export async function loadProgressData(
                  (u.password_hash is not null or u.activated_at is not null) as activated,
                  (u.disabled_at is not null) as disabled,
                  u.whatsapp_reminders,
-                 u.start_date::text as start_date,
+                 to_char(u.start_date, 'YYYY-MM-DD') as start_date,
                  exists (select 1 from health_declarations d where d.user_id = u.id) as health,
                  exists (select 1 from push_subscriptions p where p.user_id = u.id) as push,
                  greatest(

@@ -227,7 +227,7 @@ export async function listParticipants(
     sql`select u.id, u.username, u.display_name, u.email, u.phone, u.created_at, (u.ghl_contact_id is not null) as has_ghl,
                (u.password_hash is not null or u.activated_at is not null) as activated,
                (u.disabled_at is not null) as disabled,
-               u.start_date::text as start_date,
+               to_char(u.start_date, 'YYYY-MM-DD') as start_date,
                greatest(
                  (select max(c.completed_at) from action_completions c where c.user_id = u.id),
                  (select max(s.last_seen_at) from sessions s where s.user_id = u.id)
