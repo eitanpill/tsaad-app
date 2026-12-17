@@ -1,4 +1,6 @@
 import { CHALLENGE } from "@/config/constants";
+import type { DayStatus } from "@/lib/days/schedule";
+import { isIsoDate } from "@/lib/days/cohort";
 import { actionsForDay, stepsFor, type Action } from "@/lib/days/cup";
 import { parseAdminUsernames } from "@/lib/stats/admin";
 import { firstNameOf } from "@/lib/today/first-name";
@@ -20,6 +22,8 @@ export type ProgressUser = {
   whatsappReminders: boolean;
   push: boolean;
   lastActivity: Date | null;
+  /** תחילת המחזור של המשתתף/ת (users.start_date); null = המחזור הפתוח (START_DATE). */
+  startDate: string | null;
 };
 
 export type Completion = { userId: string; day: number; action: Action; completedAt: Date };
@@ -98,19 +102,57 @@ export function testAccountIds(users: readonly ProgressUser[], adminUsernamesRaw
   return out;
 }
 
+/** היום הפתוח מתוך מצב היום של לוח: 0 לפני ההתחלה, 1..14 במהלך האתגר, 15 אחרי הסוף. */
+export function currentDayOf(status: DayStatus): number {
+  return status.phase === "active" ? status.day : status.phase === "ended" ? CHALLENGE.totalDays + 1 : 0;
+}
+
+/** תאריך המחזור של משתתף/ת: שלו/ה, ואם אין, המחזור הפתוח (START_DATE). null = אין תאריך בכלל. */
+export function cohortOf(u: Pick<ProgressUser, "startDate">, open: string | undefined): string | null {
+  return isIsoDate(u.startDate) ? u.startDate : (open ?? null);
+}
+
+/** כל המחזורים להצגה (תאריכי התחלה ייחודיים, מהחדש לישן): של המשתתפים, ובנוסף המחזור הפתוח גם אם אין בו עדיין משתתפים. */
+export function listCohorts(users: readonly Pick<ProgressUser, "startDate">[], open: string | undefined): string[] {
+  const set = new Set<string>();
+  for (const u of users) {
+    const c = cohortOf(u, open);
+    if (c) set.add(c);
+  }
+  if (open) set.add(open);
+  return [...set].sort().reverse();
+}
+
 /**
- * @param currentDay היום הפתוח עכשיו: 0 לפני ההתחלה, 1..14 במהלך האתגר, 15 אחרי הסוף.
+ * המחזור המוצג. הבקשה (פרמטר מהכתובת) חייבת להיות אחד המחזורים הקיימים, אחרת ברירת המחדל: המחזור האחרון שכבר התחיל;
+ * ואם אף אחד לא התחיל, המחזור הפתוח (או הקרוב ביותר אם אין START_DATE). null כשאין מחזורים בכלל.
+ */
+export function pickCohort(args: {
+  requested: string | undefined;
+  cohorts: readonly string[];
+  open: string | undefined;
+  hasStarted: (start: string) => boolean;
+}): string | null {
+  const { requested, cohorts, open, hasStarted } = args;
+  if (requested && cohorts.includes(requested)) return requested;
+  const started = cohorts.find(hasStarted); // cohorts: מהחדש לישן
+  if (started) return started;
+  if (open && cohorts.includes(open)) return open;
+  return cohorts.length ? cohorts[cohorts.length - 1] : null;
+}
+
+/**
+ * @param currentDay היום הפתוח עכשיו: 0 לפני ההתחלה, 1..14 במהלך האתגר, 15 אחרי הסוף. פונקציה: לפי המחזור של כל משתתף/ת.
  */
 export function buildProgressRows(args: {
   users: readonly ProgressUser[];
   completions: readonly Completion[];
   habitChecks: readonly HabitCheckCount[];
-  currentDay: number;
+  currentDay: number | ((u: ProgressUser) => number);
   adminUsernames: string | undefined;
 }): ProgressRow[] {
   const total = CHALLENGE.totalDays;
-  const cur = Math.max(0, Math.min(total + 1, Math.floor(args.currentDay)));
-  const lastOpen = Math.min(cur, total);
+  const clampDay = (n: number) => Math.max(0, Math.min(total + 1, Math.floor(n)));
   const tests = testAccountIds(args.users, args.adminUsernames);
 
   const byUser = new Map<string, Completion[]>();
@@ -123,6 +165,8 @@ export function buildProgressRows(args: {
   for (const h of args.habitChecks) older.set(`${h.userId}:${h.day}`, (older.get(`${h.userId}:${h.day}`) ?? 0) + h.n);
 
   return args.users.map((u) => {
+    const cur = clampDay(typeof args.currentDay === "function" ? args.currentDay(u) : args.currentDay);
+    const lastOpen = Math.min(cur, total);
     const comps = byUser.get(u.id) ?? [];
     const days: DayCell[] = [];
     let activeDays = 0;

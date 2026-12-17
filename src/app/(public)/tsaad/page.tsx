@@ -57,7 +57,7 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * מועד מפגש לייב: התאריך תמיד מהלוח (START_DATE), השעה רק כשהוגדרה. בלי לוח: "השעה תפורסם בקרוב" בלבד (אין תאריך מומצא).
+ * מועד מפגש לייב של המחזור הפתוח: התאריך תמיד מהלוח (START_DATE), השעה רק כשהוגדרה. בלי לוח: "השעה תפורסם בקרוב" בלבד (אין תאריך מומצא).
  */
 function whenNode(s: LiveSession, schedule: Schedule | null): ReactNode {
   const date = schedule ? formatHeDate(liveDate(s.day, schedule), { weekday: true }) : null;
@@ -90,7 +90,7 @@ export default async function LandingPage() {
   const cfg = getConfig();
   const now = await serverNow();
   const schedule = getSchedule();
-  const sessions = liveSessions(now, schedule, getLiveInputs(cfg.env));
+  const sessions = liveSessions(now, schedule, getLiveInputs(cfg.env, cfg.startDate));
   const ctaHref = goHref("challenge", getOfferLinks(cfg.env).challenge);
   const startText = cfg.startDate ? withStartDate(L.hero.start, cfg.startDate) : L.hero.startTba;
   const closed = registrationClosed(now, schedule);

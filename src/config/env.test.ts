@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "./env";
+import { parseEnv, parseEnvLenient } from "./env";
 import { buildConfig } from "./index";
 
 describe("parseEnv", () => {
@@ -121,5 +121,32 @@ describe("stage 10 env", () => {
     expect(() => parseEnv({ MORNING_URL_BUNDLE_139: "http://pay.example.test" })).toThrow(/MORNING_URL_BUNDLE_139/);
     expect(() => parseEnv({ MORNING_URL_BUNDLE_139: "[MORNING_URL_BUNDLE_139]" })).toThrow();
     expect(() => parseEnv({ OFFER_UTM_YESODOT: "a b&c" })).toThrow(/OFFER_UTM_YESODOT/);
+  });
+
+  describe("per-cohort live overrides (LIVE_TIME_DAYn_YYYYMMDD / LIVE_URL_DAYn_YYYYMMDD)", () => {
+    it("are parsed and validated like the generic keys", () => {
+      const e = parseEnv({ LIVE_TIME_DAY0_20270111: "19:30", LIVE_URL_DAY14_20270111: "https://zoom.example/j/14", LIVE_TIME_DAY14: "20:00" });
+      expect(e.LIVE_TIME_DAY0_20270111).toBe("19:30");
+      expect(e.LIVE_URL_DAY14_20270111).toBe("https://zoom.example/j/14");
+      expect(e.LIVE_TIME_DAY14).toBe("20:00");
+      expect(parseEnv({ LIVE_TIME_DAY7_20270111: "" }).LIVE_TIME_DAY7_20270111).toBeUndefined();
+    });
+    it("an invalid value throws with the variable name only (not the value), like the generic ones", () => {
+      expect(() => parseEnv({ LIVE_TIME_DAY14_20270111: "25:00" })).toThrow(/LIVE_TIME_DAY14_20270111/);
+      expect(() => parseEnv({ LIVE_TIME_DAY14_20270111: "25:00" })).not.toThrow(/25:00/);
+      expect(() => parseEnv({ LIVE_URL_DAY0_20270111: "http://zoom.example/j/0" })).toThrow(/LIVE_URL_DAY0_20270111/);
+      expect(() => parseEnv({ LIVE_URL_DAY7_20270111: "javascript:alert(1)" })).toThrow();
+    });
+    it("lenient parsing drops only the bad cohort key (treated as unset) and reports its name", () => {
+      const { env, dropped } = parseEnvLenient({ LIVE_TIME_DAY14_20270111: "99:99", LIVE_TIME_DAY14: "20:00", LIVE_TIME_DAY0_20270111: "19:00" });
+      expect(dropped).toEqual(["LIVE_TIME_DAY14_20270111"]);
+      expect(env.LIVE_TIME_DAY14_20270111).toBeUndefined();
+      expect(env.LIVE_TIME_DAY14).toBe("20:00");
+      expect(env.LIVE_TIME_DAY0_20270111).toBe("19:00");
+    });
+    it("keys that do not match the pattern are not part of the config", () => {
+      const e = parseEnv({ LIVE_TIME_DAY3_20270111: "bad", LIVE_TIME_DAY7_2027011: "bad", LIVE_TIME_DAY7_20270111x: "bad" }) as Record<string, unknown>;
+      expect(Object.keys(e).filter((k) => k.startsWith("LIVE_TIME_DAY3") || k.includes("2027011"))).toEqual([]);
+    });
   });
 });

@@ -231,7 +231,7 @@ describe("copy", () => {
     expect(copy.offer.yesodot.price).toBe("1,265 ₪");
     const day14Text = collect(copy.offer.day14).join(" ");
     expect(day14Text.includes("1,265")).toBe(false);
-    expect(collect(copy.landing).join(" ")).toContain("79 ₪");
+    expect(collect(copy.landing).join(" ")).toContain("97 ₪");
   });
 
   it("marks the message templates as drafts", () => {

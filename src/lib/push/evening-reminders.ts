@@ -5,6 +5,8 @@ import { REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { makeSchedule } from "@/lib/days";
+import { inCohort, listCohortStarts, openCohortStart, runPerCohort, type CohortFilter } from "@/lib/cohort";
+import { liveInputsFor } from "@/lib/live/config";
 import { eveningContent, type EveningContent } from "@/lib/evening/content";
 import { eveningDay, eveningDueMinutes, eveningDueNow } from "@/lib/evening/timing";
 import { logger, type Logger } from "@/lib/logger";
@@ -38,7 +40,7 @@ const idList = (ids: string[]) => sql.join(ids.map((i) => sql`${i}`), sql`, `);
  * הגרסה (open / done / last) נקבעת לכל משתמש לפי action_completions של היום; מקבצים לפי גרסה ושולחים מטען אחד לכל קבוצה.
  * יום 14 שהושלם: לא נשלח דבר והשורה נסגרת כ־sent.
  */
-export async function runEveningReminders(args: {
+type RunEveningArgs = {
   db: Db;
   config: AppConfig;
   sender: PushSender;
@@ -47,7 +49,22 @@ export async function runEveningReminders(args: {
   claimBatchSize?: number;
   runBudgetMs?: number;
   ghlConfig?: GhlConfig;
-}): Promise<EveningReminderRunResult> {
+};
+
+/** לכל מחזור בנפרד (ראו runReminders ב־reminders.ts): לוח, יום הערב, שעת הלייב והתפיסה לפי תאריך ההתחלה שלו. */
+export async function runEveningReminders(args: RunEveningArgs): Promise<EveningReminderRunResult> {
+  if (args.config.env.EVENING_REMINDERS_MODE === "off") {
+    return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "off" };
+  }
+  const open = openCohortStart(args.config.startDate);
+  const starts = await listCohortStarts(args.db, open);
+  if (starts.length === 0) {
+    return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "no_start_date" };
+  }
+  return runPerCohort(starts, open, (cohort) => runCohortEvening(args, cohort));
+}
+
+async function runCohortEvening(args: RunEveningArgs, cohort: CohortFilter): Promise<EveningReminderRunResult> {
   const { db, config, sender } = args;
   const log = args.log ?? logger;
   const now = args.now ?? new Date();
@@ -56,12 +73,11 @@ export async function runEveningReminders(args: {
 
   const evening = config.env.EVENING_REMINDERS_MODE;
   if (evening === "off") return skip("off");
-  if (!config.startDate) return skip("no_start_date");
-  const schedule = makeSchedule(config.startDate, { timeZone: config.timeZone, unlockTime: config.unlockTime });
+  const schedule = makeSchedule(cohort.start, { timeZone: config.timeZone, unlockTime: config.unlockTime });
   const day = eveningDay(now, schedule);
   if (day === null) return skip("out_of_range");
 
-  const liveTime = ({ 0: config.env.LIVE_TIME_DAY0, 7: config.env.LIVE_TIME_DAY7, 14: config.env.LIVE_TIME_DAY14 } as Record<number, string | undefined>)[day];
+  const liveTime = (liveInputsFor(config.env, cohort.start) as Record<number, { time?: string } | undefined>)[day]?.time;
   const dueAt = eveningDueMinutes({ eveningTime: config.env.EVENING_REMINDER_TIME, day, liveTime });
   if (!eveningDueNow(localMinutes(now, config.timeZone), dueAt)) return skip("not_due", day);
   const date = localDate(now, config.timeZone);
@@ -74,6 +90,7 @@ export async function runEveningReminders(args: {
     log,
     claimBatchSize: args.claimBatchSize,
     runBudgetMs: args.runBudgetMs,
+    cohort,
   });
   const withGhl = <T extends EveningReminderRunResult>(r: T): T => (ghl ? { ...r, ghl } : r);
 
@@ -95,6 +112,7 @@ export async function runEveningReminders(args: {
             select u.id, ${date}::date, 'evening_push', ${initial}
               from users u
              where u.password_hash is not null and u.activated_at is not null and u.disabled_at is null
+               and ${inCohort(sql`u.start_date`, cohort)}
                and exists (select 1 from push_subscriptions p where p.user_id = u.id)
                and not exists (select 1 from reminder_log r where r.user_id = u.id and r.date = ${date}::date and r.channel = 'evening_push')
              order by u.id

@@ -52,6 +52,11 @@ export const users = pgTable(
      * תזכורות, התראות, סנכרון או קישורים חדשים. הרשמה חוזרת דרך GHL אף פעם לא מנקה אותו.
      */
     disabledAt: ts("disabled_at"),
+    /**
+     * תאריך תחילת המחזור של המשתתף/ת (יום 1, "YYYY-MM-DD"). נקבע בהרשמה לפי START_DATE של אותו רגע ולא משתנה בהרשמה חוזרת.
+     * null (חשבון ללא תאריך) נופל ל־START_DATE מהסביבה. חשבונות שקדמו לעמודה קיבלו 2026-12-07 במיגרציה.
+     */
+    startDate: date("start_date", { mode: "string" }),
   },
   (t) => [
     check("users_username_lower", sql`${t.username} = lower(${t.username})`),

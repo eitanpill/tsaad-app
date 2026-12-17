@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fill, formatHeDate, withStartDate } from "./format";
+import { fill, formatHeDate, shortDate, withStartDate } from "./format";
 
 describe("fill", () => {
   it("fills known variables and leaves unknown ones", () => {
@@ -25,5 +25,12 @@ describe("formatHeDate", () => {
   it("formats a local date in Hebrew, with or without the weekday, independent of the server time zone", () => {
     expect(formatHeDate("2026-11-30")).toBe("30 בנובמבר");
     expect(formatHeDate("2026-11-29", { weekday: true })).toBe("יום ראשון, 29 בנובמבר");
+  });
+});
+
+describe("shortDate", () => {
+  it("formats a cohort start as d.M without year or leading zeros", () => {
+    expect(shortDate("2027-01-11")).toBe("11.1");
+    expect(shortDate("2026-12-07")).toBe("7.12");
   });
 });

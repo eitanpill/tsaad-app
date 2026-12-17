@@ -21,6 +21,7 @@ export async function loadProgressData(
                  (u.password_hash is not null or u.activated_at is not null) as activated,
                  (u.disabled_at is not null) as disabled,
                  u.whatsapp_reminders,
+                 to_char(u.start_date, 'YYYY-MM-DD') as start_date,
                  exists (select 1 from health_declarations d where d.user_id = u.id) as health,
                  exists (select 1 from push_subscriptions p where p.user_id = u.id) as push,
                  greatest(
@@ -43,6 +44,7 @@ export async function loadProgressData(
     activated: boolean;
     disabled: boolean;
     whatsapp_reminders: boolean;
+    start_date: string | null;
     health: boolean;
     push: boolean;
     last_activity: unknown;
@@ -55,6 +57,7 @@ export async function loadProgressData(
     activated: r.activated === true,
     disabled: r.disabled === true,
     whatsappReminders: r.whatsapp_reminders === true,
+    startDate: r.start_date,
     health: r.health === true,
     push: r.push === true,
     lastActivity: toDate(r.last_activity),

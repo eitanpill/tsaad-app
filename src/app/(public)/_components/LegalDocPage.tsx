@@ -9,7 +9,7 @@ import { legal, type LegalBlock, type LegalKey } from "@/content/legal.he";
 import { SESSION_POLICY } from "@/lib/auth/config";
 import { fill } from "@/lib/format";
 import { timeTokens } from "@/lib/times";
-import { fillTokens, formatLegalDate, parseContact, splitContacts, type ContactKey } from "@/lib/legal/render";
+import { fillTokens, formatLegalDate, parseContact, refundDeadlineText, splitContacts, type ContactKey } from "@/lib/legal/render";
 
 /** ערכי האסימונים מקבועי הקוד (שמירת מידע, תפוגת התחברות, תאריכים). */
 export function legalTokens(): Record<string, string | number> {
@@ -22,6 +22,8 @@ export function legalTokens(): Record<string, string | number> {
     syncDeadDays: RETENTION.syncDeadDays,
     reminderLogDays: RETENTION.reminderLogDays,
     accessibilityDate: formatLegalDate(LEGAL.accessibilityLastChecked),
+    // מועד ההחזר: מפגש הפתיחה של המחזור הפתוח להרשמה (START_DATE); בלי תאריך: "יום מפגש הפתיחה"
+    refundDeadline: refundDeadlineText(getConfig().startDate),
   };
 }
 

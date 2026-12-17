@@ -8,7 +8,8 @@ import { AuthConfigError, getSessionSecret } from "./config";
 import { readSessionToken } from "./cookies";
 import { validateSession } from "./session";
 
-export type CurrentUser = { userId: string; username: string; displayName: string };
+/** startDate: תאריך תחילת המחזור של המשתמש (users.start_date), או null = המחזור הפתוח (START_DATE). */
+export type CurrentUser = { userId: string; username: string; displayName: string; startDate?: string | null };
 
 /**
  * שכבת הגישה לנתונים: הבדיקה היחידה שדפים ו־handlers סומכים עליה (לא רק proxy.ts).
@@ -31,7 +32,7 @@ export const verifySession = cache(async (): Promise<CurrentUser | null> => {
   }
   if (!token) return null;
   const s = await validateSession(getDb(), token);
-  return s ? { userId: s.userId, username: s.username, displayName: s.displayName } : null;
+  return s ? { userId: s.userId, username: s.username, displayName: s.displayName, startDate: s.startDate ?? null } : null;
 });
 
 /** מחזיר את המשתמש המחובר, או מפנה ל־/login. */

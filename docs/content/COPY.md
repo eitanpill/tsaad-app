@@ -378,6 +378,10 @@
 | `admin.progress.filter.all` | כולם |  |
 | `admin.progress.filter.showTests` | להציג גם חשבונות בדיקה ומושבתים |  |
 | `admin.progress.filter.hideTests` | להסתיר חשבונות בדיקה ומושבתים |  |
+| `admin.progress.cohort.label` | מחזור |  |
+| `admin.progress.cohort.apply` | הצגה |  |
+| `admin.progress.cohort.option` | מחזור {date} |  |
+| `admin.progress.cohort.line` | המחזור מתחיל ב־{date}. |  |
 | `admin.progress.count` | {n} משתתפים בתצוגה |  |
 | `admin.progress.none` | אין משתתפים בקבוצה הזאת. |  |
 | `admin.progress.tags.test` | בדיקה |  |
@@ -449,6 +453,8 @@
 | `admin.participants.list.phone` | טלפון |  |
 | `admin.participants.list.email` | אימייל |  |
 | `admin.participants.list.created` | נרשמו |  |
+| `admin.participants.list.cohort` | מחזור |  |
+| `admin.participants.list.cohortValue` | מחזור {date} |  |
 | `admin.participants.list.activated` | הופעל |  |
 | `admin.participants.list.disabled` | מושבת |  |
 | `admin.participants.list.lastActivity` | פעילות אחרונה |  |
@@ -706,7 +712,7 @@
 | מפתח | טקסט | הערות |
 |---|---|---|
 | `landing.meta.title` | צעד קטן ביום: 14 ימים של הרגל, תנועה ומדיטציה \| YOGIT |  |
-| `landing.meta.description` | 14 ימים עם אביטל פלס. כל בוקר הרגל קטן, תרגול תנועה בסרטון ומדיטציה מוקלטת. שלושה מפגשי לייב. 79 ₪, תשלום אחד. |  |
+| `landing.meta.description` | 14 ימים עם אביטל פלס. כל בוקר הרגל קטן, תרגול תנועה בסרטון ומדיטציה מוקלטת. שלושה מפגשי לייב. 97 ₪, תשלום אחד. |  |
 | `landing.hero.eyebrow` | 14 ימים עם אביטל פלס |  |
 | `landing.hero.title` | צעד קטן ביום |  |
 | `landing.hero.subtitle` | 14 בקרים. מתחילים מתרגול של 5 דקות. |  |
@@ -721,7 +727,7 @@
 | `landing.hero.closes` | ההרשמה פתוחה עד סוף {closeDate}. |  |
 | `landing.hero.haveAccount` | כבר נרשמתם? |  |
 | `landing.hero.login` | כניסה |  |
-| `landing.price.amount` | 79 |  |
+| `landing.price.amount` | 97 |  |
 | `landing.price.currency` | ₪ |  |
 | `landing.price.note` | תשלום אחד. בלי מנוי. פחות מ־6 ₪ לבוקר. |  |
 | `landing.price.after` | אחרי התשלום מגיע למייל קישור אישי לאפליקציה. |  |
@@ -787,7 +793,7 @@
 | `landing.quotes.close.text` | תרגול נהדר כמו תמיד! תודה רבה אביטל |  |
 | `landing.quotes.close.by` | קתרין |  |
 | `landing.quotes.close.context` | הקבוצה באבן יהודה |  |
-| `landing.floating` | להרשמה לאתגר, 79 ₪ |  |
+| `landing.floating` | להרשמה לאתגר, 97 ₪ |  |
 | `landing.pixel.region` | הודעה על מדידת פרסום |  |
 | `landing.pixel.notice` | הדף הזה משתמש בכלי מדידה {tools}, כדי למדוד ולשפר את הדף ואת הפרסום שלנו. |  |
 | `landing.pixel.optin` | אפשר להפעיל בדף הזה כלי מדידה {tools}, כדי שנוכל למדוד ולשפר את הדף ואת הפרסום שלנו? |  |
@@ -1114,10 +1120,10 @@
 | `legal.terms.sections.0.body.1` | גם אחרי שהאתגר מסתיים, החשבון והתכנים של 14 הימים נשארים פתוחים לכם, בלי הגבלת זמן. |
 | `legal.terms.sections.1.id` | t-signup |
 | `legal.terms.sections.1.heading` | הרשמה ותשלום |
-| `legal.terms.sections.1.body.0` | ההרשמה לאתגר עולה 79 ₪. זה תשלום חד־פעמי ואינו מנוי. ההרשמה והתשלום מתבצעים מחוץ לאפליקציה, ואחריהם מגיע קישור אישי להפעלת החשבון. |
+| `legal.terms.sections.1.body.0` | ההרשמה לאתגר עולה 97 ₪. זה תשלום חד־פעמי ואינו מנוי. ההרשמה והתשלום מתבצעים מחוץ לאפליקציה, ואחריהם מגיע קישור אישי להפעלת החשבון. |
 | `legal.terms.sections.1.body.1` | הצעות להמשך (למשל פגישה אישית או קורסים) הן שירותים נפרדים, ונרכשים מחוץ לאפליקציה, בהתאם לתנאים שמוצגים בעת הרכישה. |
 | `legal.terms.sections.1.body.2` | אין גיל מינימלי להשתתפות. |
-| `legal.terms.sections.1.body.3` | ביטול והחזר כספי: אפשר לבטל את ההרשמה ולקבל את מלוא הסכום בחזרה עד סוף יום 6.12.2026 (יום מפגש הפתיחה), עד חצות. כדי לבטל, כותבים אל info@yogit-yoga.co.il עם השם והטלפון שמסרתם בהרשמה. ההחזר יבוצע באמצעי התשלום שבו שילמתם. אחרי המועד הזה, ביטול והחזר הם לפי חוק הגנת הצרכן, התשמ״א־1981. |
+| `legal.terms.sections.1.body.3` | ביטול והחזר כספי: אפשר לבטל את ההרשמה ולקבל את מלוא הסכום בחזרה עד סוף {refundDeadline}, עד חצות. כדי לבטל, כותבים אל info@yogit-yoga.co.il עם השם והטלפון שמסרתם בהרשמה. ההחזר יבוצע באמצעי התשלום שבו שילמתם. אחרי המועד הזה, ביטול והחזר הם לפי חוק הגנת הצרכן, התשמ״א־1981. |
 | `legal.terms.sections.2.id` | t-health |
 | `legal.terms.sections.2.heading` | אין כאן ייעוץ רפואי |
 | `legal.terms.sections.2.body.0` | התוכן באפליקציה הוא תרגול כללי של הרגלים, תנועה, נשימה ומדיטציה. הוא אינו ייעוץ רפואי, אבחון או טיפול, ואינו מחליף התייעצות עם רופא או איש מקצוע מוסמך. |
@@ -1181,4 +1187,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1006 מחרוזות.
+סך הכול 1012 מחרוזות.

@@ -29,22 +29,22 @@ export const metadata: Metadata = { title: `${copy.nav.today} | ${copy.brand.nam
 
 export default async function TodayPage() {
   const user = await requireUser();
-  const { now, schedule, previewDay } = await getAppClock();
+  const { now, schedule, previewDay, cohortStart } = await getAppClock();
   const cfg = getConfig();
   const model = todayModel(now, schedule);
 
   if (model.phase === "before_start" || !schedule) {
     const first = schedule ? unlockInstant(1, schedule) : null;
     const daysUntil = schedule ? diffDays(localDate(now, schedule.timeZone), schedule.startDate) : null;
-    // מפגש הפתיחה (יום 0, היום שלפני START_DATE). בלי START_DATE אין תאריך, ולכן גם שעה לא מוצגת (לא ממציאים).
-    const opening = liveSession(0, now, schedule, schedule ? getLiveInputs(cfg.env)[0] : {});
+    // מפגש הפתיחה (יום 0, היום שלפני תחילת המחזור של המשתמש). בלי START_DATE אין תאריך, ולכן גם שעה לא מוצגת (לא ממציאים).
+    const opening = liveSession(0, now, schedule, schedule ? getLiveInputs(cfg.env, cohortStart)[0] : {});
     const openingIsToday = schedule !== null && localDate(now, schedule.timeZone) === liveDate(0, schedule);
     const nextMs = [first && first.getTime() > now.getTime() ? first : null, nextLiveChange([opening])]
       .filter((d): d is Date => d !== null)
       .map((d) => d.getTime());
     return (
       <BeforeStart
-        startDate={cfg.startDate}
+        startDate={cohortStart}
         daysUntil={daysUntil}
         nextChangeIso={nextMs.length ? new Date(Math.min(...nextMs)).toISOString() : null}
         opening={opening}
@@ -71,7 +71,7 @@ export default async function TodayPage() {
   // הכותרת היא הברכה (בשם הפרטי כשיש); שם ההרגל כבר בשורת הפתיחה ובכפתור, ולא חוזר בכותרת. ביום לייב: ההודעה על המפגש.
   // מספר היום כבר בתג שבכותרת העליונה ובשורת הפתיחה ("יום 4. ההרגל של היום: ..."), ולכן אין שורה קטנה נוספת ביום רגיל.
   // ביום לייב: "היום יש מפגש לייב" רק עד שהמפגש הסתיים (סוף חלון הקישור). אחריו, הברכה הרגילה.
-  const todayLive = model.live && day !== null ? liveSession(day as 7 | 14, now, schedule, getLiveInputs(cfg.env)[day as 7 | 14]) : null;
+  const todayLive = model.live && day !== null ? liveSession(day as 7 | 14, now, schedule, getLiveInputs(cfg.env, cohortStart)[day as 7 | 14]) : null;
   const liveAhead = todayLive !== null && todayLive.state !== "passed";
   let eyebrow: string | null = copy.today.ended;
   let hero: string = greetText;
@@ -99,7 +99,7 @@ export default async function TodayPage() {
   for (const d of [day, yesterday]) if (d !== null) titles[d] = dayTitles(d);
 
   // יום 14 ואחריו: אריח קטן אל ההצעות (מצב ההצעה נקבע בשרת; בלי קישורים ובלי מחירים כאן).
-  const offerModel = day === 14 || model.phase === "ended" ? getOfferModel(now, schedule) : null;
+  const offerModel = day === 14 || model.phase === "ended" ? getOfferModel(now, schedule, cohortStart) : null;
   const offerOpen = offerModel?.offer.state === "open";
   // אחרי יום 14, כשחלון ההצעה פתוח: ההצעות עצמן על אותו מסך (אותם אריחים כמו ב־/offer). אחרת, האריח הקטן אל /offer.
   const offerEntry = !offerModel ? null : model.phase === "ended" && offerOpen ? (

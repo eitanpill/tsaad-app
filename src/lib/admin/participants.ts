@@ -31,6 +31,8 @@ export type CreateParticipantInput = {
   random?: () => number;
   /** ADMIN_USERNAMES (raw). שם שנגזר אוטומטית לעולם לא יהיה אחד מהם, כמו בהרשמה מ־GHL. */
   adminUsernames?: string;
+  /** תאריך תחילת המחזור ("YYYY-MM-DD") שמוטבע בחשבון (המחזור הפתוח, START_DATE). בלעדיו: null = נופל ל־START_DATE בקריאה. */
+  startDate?: string | null;
 };
 
 export type CreateParticipantResult =
@@ -65,8 +67,8 @@ export async function createParticipant(db: Db, args: CreateParticipantInput): P
     let username = args.username ?? "";
     if (args.username !== undefined) {
       const res = await tx.execute(
-        sql`insert into users (username, display_name, email, phone)
-            values (${username}, ${displayName}, ${contact.email}, ${contact.phone})
+        sql`insert into users (username, display_name, email, phone, start_date)
+            values (${username}, ${displayName}, ${contact.email}, ${contact.phone}, ${args.startDate ?? null}::date)
             on conflict (username) do nothing returning id`,
       );
       userId = rowsOf<{ id: string }>(res)[0]?.id ?? null;
@@ -77,8 +79,8 @@ export async function createParticipant(db: Db, args: CreateParticipantInput): P
         username = n <= SEQUENTIAL_USERNAME_TRIES ? usernameCandidate(base, n) : usernameRandomCandidate(base, args.random);
         if (isAdminUsername(username, args.adminUsernames)) continue;
         const res = await tx.execute(
-          sql`insert into users (username, display_name, email, phone)
-              values (${username}, ${displayName}, ${contact.email}, ${contact.phone})
+          sql`insert into users (username, display_name, email, phone, start_date)
+              values (${username}, ${displayName}, ${contact.email}, ${contact.phone}, ${args.startDate ?? null}::date)
               on conflict (username) do nothing returning id`,
         );
         userId = rowsOf<{ id: string }>(res)[0]?.id ?? null;
@@ -188,6 +190,8 @@ export type ParticipantRow = {
   lastActivity: Date | null;
   /** נוצר מהרשמה ב־GHL (אחרי תשלום), לא ידנית. */
   hasGhlContact: boolean;
+  /** תחילת המחזור של המשתתף/ת (users.start_date); null = המחזור הפתוח (START_DATE). */
+  startDate: string | null;
 };
 
 /** פרטים לשליחת Purchase ידנית למטא (lib/meta/backfill.ts). רק בשרת; לא מוצג ולא נרשם ביומן. */
@@ -223,6 +227,7 @@ export async function listParticipants(
     sql`select u.id, u.username, u.display_name, u.email, u.phone, u.created_at, (u.ghl_contact_id is not null) as has_ghl,
                (u.password_hash is not null or u.activated_at is not null) as activated,
                (u.disabled_at is not null) as disabled,
+               to_char(u.start_date, 'YYYY-MM-DD') as start_date,
                greatest(
                  (select max(c.completed_at) from action_completions c where c.user_id = u.id),
                  (select max(s.last_seen_at) from sessions s where s.user_id = u.id)
@@ -242,6 +247,7 @@ export async function listParticipants(
     disabled: boolean;
     last_activity: string | Date | null;
     has_ghl: boolean;
+    start_date: string | null;
   }>(res).map((r) => ({
     id: r.id,
     username: r.username,
@@ -253,6 +259,7 @@ export async function listParticipants(
     disabled: r.disabled,
     lastActivity: toDate(r.last_activity),
     hasGhlContact: r.has_ghl === true,
+    startDate: r.start_date,
   }));
   return { rows, total, page, pageSize };
 }

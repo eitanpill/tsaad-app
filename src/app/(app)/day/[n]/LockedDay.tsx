@@ -22,7 +22,7 @@ export function LockedDay({
   reason: LockedReason;
   previousDay: number | null;
   startDate: string | undefined;
-  /** "far": התאריך שבו היום נפתח ("יום שבת, 12 בדצמבר"), מחושב מ־START_DATE בשרת; null = בלי תאריך. */
+  /** "far": התאריך שבו היום נפתח ("יום שבת, 12 בדצמבר"), מחושב בשרת מתחילת המחזור של המשתמש; null = בלי תאריך. */
   opensOn?: string | null;
 }) {
   const times = timeTokens();

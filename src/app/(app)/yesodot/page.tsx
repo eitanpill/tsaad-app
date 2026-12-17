@@ -16,8 +16,8 @@ export const metadata: Metadata = { title: `${copy.offer.yesodot.heading} | ${co
  */
 export default async function YesodotPage() {
   await requireUser();
-  const { now, schedule } = await getAppClock();
-  const m = getOfferModel(now, schedule);
+  const { now, schedule, cohortStart } = await getAppClock();
+  const m = getOfferModel(now, schedule, cohortStart);
   const Y = copy.offer.yesodot;
   const v = m.yesodot;
 

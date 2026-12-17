@@ -6,7 +6,9 @@ import { getDb } from "@/db";
 import { findParticipant, listParticipants, listWithoutEmail } from "@/lib/admin/participants";
 import { isMessagingPaused } from "@/lib/settings/runtime";
 import { verifySession } from "@/lib/auth/dal";
-import { fill } from "@/lib/format";
+import { fill, shortDate } from "@/lib/format";
+import { openCohortStart } from "@/lib/cohort";
+import { effectiveStartDate } from "@/lib/days/cohort";
 import { activePreviewDay } from "@/lib/preview/context";
 import { isAdminUsername } from "@/lib/stats/admin";
 import "../stats/stats.css";
@@ -44,6 +46,9 @@ export default async function ParticipantsPage({ searchParams }: Props) {
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   const fmt = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeStyle: "short", timeZone: cfg.timeZone });
   const fmtDay = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeZone: cfg.timeZone });
+  // מחזור המשתתף/ת: התאריך שלו/ה, ואם אין, המחזור הפתוח (START_DATE)
+  const open = openCohortStart(cfg.startDate);
+  const cohortStart = (d: string | null) => effectiveStartDate(d, open);
   const href = (page: number) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
@@ -159,6 +164,8 @@ export default async function ParticipantsPage({ searchParams }: Props) {
                     <dd dir="ltr">{r.email ?? P.list.none2}</dd>
                     <dt>{P.list.created}</dt>
                     <dd>{fmtDay.format(r.createdAt)}</dd>
+                    <dt>{P.list.cohort}</dt>
+                    <dd>{cohortStart(r.startDate) ? fill(P.list.cohortValue, { date: shortDate(cohortStart(r.startDate)!) }) : P.list.none2}</dd>
                     <dt>{P.list.activated}</dt>
                     <dd>{r.activated ? P.list.yes : P.list.no}</dd>
                     <dt>{P.list.disabled}</dt>

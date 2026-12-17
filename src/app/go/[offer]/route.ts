@@ -12,6 +12,7 @@ import { offerGate } from "@/lib/offer/model";
 import { verifySession } from "@/lib/auth/dal";
 import { registrationClosed } from "@/lib/days/registration";
 import { getAppClock } from "@/lib/preview/context";
+import { getSchedule } from "@/lib/today/schedule";
 import { capiConfig, sendCheckoutEvent, validEventId } from "@/lib/meta/capi";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -30,9 +31,10 @@ async function gate(offer: OfferKey): Promise<string | null> {
   return offerGate(offer, {
     now: clock.now,
     schedule: clock.schedule,
-    inputs: getOfferInputs(),
+    // הצעות של משתתף: לוח ושעת הלייב של המחזור שלו. ההרשמה לאתגר: תמיד המחזור הפתוח (START_DATE), גם למשתמש מחובר.
+    inputs: getOfferInputs(undefined, clock.cohortStart),
     loggedIn: offer === "challenge" ? false : Boolean(await verifySession()),
-    registrationClosed: registrationClosed(clock.now, clock.schedule),
+    registrationClosed: registrationClosed(clock.now, getSchedule()),
   });
 }
 

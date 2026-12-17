@@ -3,7 +3,7 @@
 Written at stage 11 (QA), before launch. Parts of it are history; read this box first.
 
 > **Current state (1.12.2026).** The app is live at `https://14days.yogit-yoga.co.il` (Vercel, connected to GitHub). Merging into `feat/tsaad-challenge` deploys production automatically.
-> - **Migrations run by themselves** on every Vercel production build (`scripts/vercel-migrate.mjs`, part of `npm run build`); a failed migration fails the build and the previous version stays live. The manual "run migration 00NN before the deploy" steps below are history. Migrations now go up to `0019` (`app_settings`, the reminders pause switch on `/admin/participants`).
+> - **Migrations run by themselves** on every Vercel production build (`scripts/vercel-migrate.mjs`, part of `npm run build`); a failed migration fails the build and the previous version stays live. The manual "run migration 00NN before the deploy" steps below are history. Migrations now go up to `0020` (`users_start_date`: each participant's own cohort start date, see "Cohorts" below). `0019` is `app_settings`, the reminders pause switch on `/admin/participants`.
 > - **Links:** `ACTIVATION_LINK_TTL_MINUTES=4320` (72 hours, owner decision). Password-reset links have their own lifetime, `RESET_LINK_TTL_MINUTES` (default 120, never longer than the activation link). A new link no longer cancels earlier unused ones: any unused link works until it expires, and using one deletes the rest.
 > - **Dates:** challenge day 1 is Monday 7.12.2026 (`START_DATE=2026-12-07`); lives on day 0 (Sun 6.12), day 7 (Sun 13.12) and day 14 (Sun 20.12). Registration closes when day 3 opens (Wed 9.12, 05:00). Dates in the examples below are from the old plan.
 > - **Pausing reminders:** `/admin/participants` → "עצירת תזכורות" stops morning, live and evening reminders (push and GHL) from the next cron run, without a redeploy. Activation and reset links still go out.
@@ -42,7 +42,7 @@ The server refuses to start in production when a **required** variable is missin
 ### Placeholders the owner must fill
 | Variable | Value |
 |---|---|
-| `START_DATE` | `YYYY-MM-DD`, day 1 of the challenge (Israel time). Unset = every screen shows "before start". |
+| `START_DATE` | `YYYY-MM-DD`, day 1 of the cohort **currently on sale** (Israel time). It is the landing page's cohort, the start date stamped on new accounts, the registration-closed gate and the refund date in the terms. Participants who already have an account keep their own start date (see "Cohorts"). Unset = the landing shows no dates; accounts without a date of their own show "before start". |
 | `BUNNY_CDN_HOST` | Optional. Library CDN hostname (`vz-….b-cdn.net`, Bunny Stream → Library → CDN Hostname). With it the Today and day screens show the video thumbnail as the poster (`https://HOST/VIDEO_ID/thumbnail.jpg`); the host is added to the CSP `img-src` and nothing else. Without it a warm illustration is shown. If CDN token authentication is on for that zone, thumbnails will not load and the illustration stays. |
 | `BUNNY_LIBRARY_ID` | Bunny Stream library id. |
 | `BUNNY_VIDEO_IDS` | 14 video ids, comma-separated in day order; an empty slot means "no video yet" for that day. |
@@ -64,6 +64,23 @@ The server refuses to start in production when a **required** variable is missin
 | `SUPPORT_CONTACT` | General contact shown in the terms. Owner value: `support@yogit-yoga.co.il`. |
 | `ADMIN_USERNAMES` | Comma-separated usernames allowed to open `/admin/stats`, `/admin/participants` (manage participants, one-time links) and the day preview (see section 6). `/admin/stats` shows aggregate numbers: signed up, activated, active per day, days counted, completed 12 of 14, reminders opted in, offer button clicks). Empty = nobody. Everyone else, and anyone logged out, gets the normal 404. Use the owner's own usernames (accounts made with `npm run admin:create-user`, section 6, or through the signup webhook). |
 | `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | Public half of the VAPID pair, and `mailto:<address>` or an https URL. Without the public key the reminders screen says reminders are not supported. |
+
+### Cohorts (each participant has their own start date)
+Since migration `0020` every participant has their own cohort start date (`users.start_date`). Their day, the 05:00 unlocks, the live days, the offer window, reminders and push all follow it. Existing accounts were stamped `2026-12-07` by the migration (the December cohort). New accounts (GHL signup webhook, "add participant" in the admin) get the `START_DATE` of that moment; a repeated signup never changes it. An account with no date of its own (for example an admin account created by the script) follows `START_DATE`.
+
+**Opening the January cohort (start 2027-01-11, opening live 2027-01-10):**
+1. Merge/deploy this change first and wait for the production build (it runs the migration). Accounts created between the migration and the new code going live have no date and will follow `START_DATE`; check `/admin/participants` ("מחזור") for any that should be December before changing it.
+2. Set `START_DATE=2027-01-11` in Vercel and redeploy. From then on the landing page, new signups and the registration gate are January; December participants keep their own days, lives, offer window and access.
+3. Set the January live settings (the generic `LIVE_*` keys keep serving December until you override them):
+
+| Variable | Value |
+|---|---|
+| `LIVE_TIME_DAY0_20270111`, `LIVE_TIME_DAY7_20270111`, `LIVE_TIME_DAY14_20270111` | Optional. `HH:MM` Israel time for that cohort's lives. Suffix = the cohort's `START_DATE` as `YYYYMMDD`. A cohort uses the suffixed key if set, otherwise the generic `LIVE_TIME_DAYn`. Validated like the generic keys (a bad value is ignored and named in the log, never printed). `LIVE_TIME_DAY14_<cohort>` also sets that cohort's offer window / "יסודות היוגה" validity. |
+| `LIVE_URL_DAY0_20270111`, `LIVE_URL_DAY7_20270111`, `LIVE_URL_DAY14_20270111` | Optional. https link per live for that cohort, same suffix and fallback rule. |
+
+   Set these **before** changing `START_DATE`, or keep the December values in the suffixed keys (`LIVE_TIME_DAY14_20261207`, ...) if you want the generic ones to hold January's. The December offer window (20.12 live + 48 hours) uses December's own `LIVE_TIME_DAY14`: do not overwrite the generic `LIVE_TIME_DAY14` with January's time before the December window closes (Tue 22.12 evening), or add `LIVE_TIME_DAY14_20261207` first.
+4. The crons (morning, live, evening reminders) run once per cohort in the same run: each cohort gets its own day number and its own live times, and each participant is claimed only for their own cohort. `reminder_log` stays unique per participant, date and channel, so nothing is sent twice.
+5. `/admin/progress` has a cohort selector (default: the newest cohort that has started, else the one on sale); `/admin/participants` shows each participant's cohort ("מחזור 11.1").
 
 ### Switches that stay off until the owner approves (gate G3)
 | Variable | Value at launch | What it does |
