@@ -274,7 +274,7 @@ export function TodayBoard(p: BoardProps) {
           {p.live && !p.videoAvailableLong && !p.videoAvailableShort ? (
             <LiveDayTile />
           ) : (
-            <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} />
+            <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} liveRecording={p.live} />
           )}
           {p.audioAvailable || p.meditationVideoAvailable || actionsForDay(p.day).includes("meditate") ? (
             <MeditationTile day={p.day} videoAvailable={p.meditationVideoAvailable} audioAvailable={p.audioAvailable} transcript={p.audioTranscript} poster={p.meditationPoster} />

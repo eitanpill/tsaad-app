@@ -44,6 +44,7 @@ export function VideoTile({
   poster = null,
   forceChoice = false,
   meditation = false,
+  liveRecording = false,
   transcript,
 }: {
   day: number;
@@ -51,6 +52,8 @@ export function VideoTile({
   availableLong: boolean;
   availableShort: boolean;
   meditation?: boolean;
+  /** יום לייב: הסרטון הוא הקלטת הלייב. בלי בחירת אורך (גם בתצוגה מקדימה), וכותרת "הקלטת הלייב". */
+  liveRecording?: boolean;
   /** תמליל המדיטציה (מצב meditation בלבד). */
   transcript?: readonly string[];
   title?: string;
@@ -64,7 +67,7 @@ export function VideoTile({
   const groupName = useId();
   // הבחירה מוצגת כששתי הגרסאות קיימות, וגם כששתיהן עוד לא הועלו (אז שתיהן "יעלה בקרוב"). כשרק אחת הועלתה,
   // משתתפת לא רואה בחירה שמובילה לסרטון חסר: מנוגנת הגרסה הקיימת. במנהל (forceChoice) הבחירה תמיד מוצגת.
-  const both = !meditation && (forceChoice || availableLong === availableShort);
+  const both = !meditation && !liveRecording && (forceChoice || availableLong === availableShort);
   const length: PlayerLength = meditation ? "meditation" : both ? chosen : availableShort ? "short" : "long";
   const available = length === "short" ? availableShort : availableLong;
   const uid = useId();
@@ -111,7 +114,11 @@ export function VideoTile({
   }
 
   const title = fill(
-    meditation ? copy.a11y.video.frameTitleMeditation : length === "short" && both ? copy.a11y.video.frameTitleShort : copy.a11y.video.frameTitle,
+    meditation
+      ? copy.a11y.video.frameTitleMeditation
+      : liveRecording
+        ? copy.a11y.video.frameTitleLive
+        : length === "short" && both ? copy.a11y.video.frameTitleShort : copy.a11y.video.frameTitle,
     { n: day },
   );
   const lc = copy.today.videoLength;
@@ -196,7 +203,7 @@ export function VideoTile({
           )}
         </div>
         <div className="video-cap">
-          <h2>{heading ?? (meditation ? copy.today.audio.title : copy.today.videoTitle)}</h2>
+          <h2>{heading ?? (meditation ? copy.today.audio.title : liveRecording ? copy.today.liveRecordingTitle : copy.today.videoTitle)}</h2>
           <span>{fill(copy.today.dayChip, { n: day })}</span>
         </div>
         {!available ? (

@@ -53,6 +53,7 @@
 | `today.greeting.evening` | ערב טוב | בוקר עד 12:00, אחר כך שלום, ובערב ערב טוב. השעות לפי שעון ישראל. |
 | `today.heroLive` | היום יש מפגש לייב עם אביטל | בימים 7 ו־14. |
 | `today.videoTitle` | התרגול של היום עם אביטל |  |
+| `today.liveRecordingTitle` | הקלטת הלייב עם אביטל |  |
 | `today.videoLength.legend` | כמה זמן יש לכם היום? |  |
 | `today.videoLength.long` | התרגול המלא |  |
 | `today.videoLength.longTime` | כ־15 דקות |  |
@@ -146,6 +147,7 @@
 | מפתח | טקסט | הערות |
 |---|---|---|
 | `day.videoTitle` | התרגול של יום {n} עם אביטל |  |
+| `day.liveRecordingTitle` | הקלטת הלייב של יום {n} |  |
 | `day.closedMissed` | הסימון של יום {n} נסגר. אפשר לצפות בסרטון. |  |
 | `day.closedCounted` | יום {n} סומן. הסימון נסגר, ואפשר לצפות בסרטון. |  |
 | `day.notMarked` | לא סומן |  |
@@ -926,6 +928,7 @@
 | `a11y.video.frameTitle` | סרטון התרגול של יום {n} |  |
 | `a11y.video.frameTitleShort` | סרטון התרגול הקצר של יום {n} |  |
 | `a11y.video.frameTitleMeditation` | סרטון המדיטציה של יום {n} |  |
+| `a11y.video.frameTitleLive` | הקלטת הלייב של יום {n} |  |
 | `a11y.video.playMeditation` | הפעלת סרטון המדיטציה של יום {n} |  |
 | `a11y.audio.player` | הקלטת המדיטציה של יום {n} |  |
 | `a11y.path.summary` | 14 ימים, {days}. מפגשי לייב ביום 7 וביום 14 |  |
@@ -1178,4 +1181,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1003 מחרוזות.
+סך הכול 1006 מחרוזות.
