@@ -29,14 +29,14 @@ describe("legal content", () => {
       expect(all.join("\n")).not.toContain(w);
     }
   });
-  it("states the facts the code guarantees: one cookie, no analytics, Frankfurt, the safety disclaimer, 79 and Israeli law", () => {
+  it("states the facts the code guarantees: one cookie, no analytics, Frankfurt, the safety disclaimer, 97 and Israeli law", () => {
     const p = legal.privacy.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
     expect(p).toContain("עוגייה אחת בלבד");
     expect(p).toContain("aws-eu-central-1");
     expect(p).toContain("פרנקפורט");
     for (const v of ["Vercel", "Neon", "Bunny", "GoHighLevel"]) expect(p).toContain(v);
     const t = legal.terms.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
-    expect(t).toContain("79 ₪");
+    expect(t).toContain("97 ₪");
     expect(t).toContain("דיני מדינת ישראל");
     expect(t).toContain("רופא");
     expect(legal.accessibility.sections.flatMap((s) => s.body.flatMap(strings)).join("\n")).toContain("כתוביות בעברית");
