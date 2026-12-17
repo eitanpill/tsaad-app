@@ -5,7 +5,7 @@ import { SESSION_POLICY } from "./config";
 import { newToken, sha256Hex } from "./crypto";
 import { rowsOf } from "./sql";
 
-export type SessionUser = { sessionId: string; userId: string; username: string; displayName: string };
+export type SessionUser = { sessionId: string; userId: string; username: string; displayName: string; startDate: string | null };
 
 /**
  * יוצר התחברות חדשה (אסימון אטום; רק ה־hash נשמר). הפקודה הזאת תמיד יוצרת אסימון חדש,
@@ -60,7 +60,7 @@ export async function validateSession(
           and u.disabled_at is null
           and s.expires_at > now()
           and s.last_seen_at > now() - make_interval(days => ${policy.idleDays})
-        returning s.id as "sessionId", u.id as "userId", u.username, u.display_name as "displayName"`,
+        returning s.id as "sessionId", u.id as "userId", u.username, u.display_name as "displayName", u.start_date::text as "startDate"`,
   );
   return rowsOf<SessionUser>(res)[0] ?? null;
 }

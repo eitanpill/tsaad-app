@@ -5,6 +5,8 @@ import { LIVE, REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { dayDate, dayStatusAt, isDayUnlocked, makeSchedule } from "@/lib/days";
+import { inCohort, listCohortStarts, mergeCohortRuns, openCohortStart, type CohortFilter } from "@/lib/cohort";
+import { liveInputsFor } from "@/lib/live/config";
 import { localDate, localMinutes } from "@/lib/time/zone";
 import { logger, type Logger } from "@/lib/logger";
 import { getGhlConfig, type GhlConfig } from "@/lib/ghl/config";
@@ -117,18 +119,14 @@ export async function sendPushBatch(args: {
 const MORNING_LIVE_BEFORE = "12:00";
 
 /** יום לייב (LIVE.sessionDays) שהוגדרה לו ב־LIVE_TIME_DAYn שעה לפני 12:00. */
-export function hasMorningLive(day: number, config: Pick<AppConfig, "env">): boolean {
+export function hasMorningLive(day: number, config: Pick<AppConfig, "env">, cohortStart?: string): boolean {
   if (!(LIVE.sessionDays as readonly number[]).includes(day)) return false;
-  const times: Record<number, string | undefined> = {
-    0: config.env.LIVE_TIME_DAY0,
-    7: config.env.LIVE_TIME_DAY7,
-    14: config.env.LIVE_TIME_DAY14,
-  };
-  const time = times[day];
+  // שעת הלייב של המחזור (LIVE_TIME_DAYn_YYYYMMDD, אחרת הכללית).
+  const time = liveInputsFor(config.env, cohortStart)[day as 0 | 7 | 14].time;
   return !!time && time < MORNING_LIVE_BEFORE;
 }
 
-export async function runReminders(args: {
+type RunRemindersArgs = {
   db: Db;
   config: AppConfig;
   sender: PushSender;
@@ -139,7 +137,25 @@ export async function runReminders(args: {
   runBudgetMs?: number;
   /** ברירת מחדל: מהתצורה. */
   ghlConfig?: GhlConfig;
-}): Promise<ReminderRunResult> {
+};
+
+/**
+ * מריץ את התזכורת היומית לכל מחזור בנפרד: לכל תאריך התחלה (המחזור הפתוח START_DATE ואלה שיש בהם משתתפים, ראו listCohortStarts)
+ * נבנה לוח משלו, היום וה־date המקומי נגזרים ממנו, והתפיסה מוגבלת למשתתפיו (users.start_date, ואם אין: START_DATE).
+ * משתתף שייך למחזור אחד בלבד, ומפתח ה־reminder_log (user, date, channel) כולל אותו, ולכן אין שליחה כפולה בין מחזורים.
+ */
+export async function runReminders(args: RunRemindersArgs): Promise<ReminderRunResult> {
+  const open = openCohortStart(args.config.startDate);
+  const starts = await listCohortStarts(args.db, open);
+  if (starts.length === 0) {
+    return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "no_start_date" };
+  }
+  const runs: Array<{ start: string; result: ReminderRunResult }> = [];
+  for (const start of starts) runs.push({ start, result: await runCohortReminders(args, { start, open }) });
+  return mergeCohortRuns(runs);
+}
+
+async function runCohortReminders(args: RunRemindersArgs, cohort: CohortFilter): Promise<ReminderRunResult> {
   const { db, config, sender } = args;
   const log = args.log ?? logger;
   const now = args.now ?? new Date();
@@ -152,8 +168,7 @@ export async function runReminders(args: {
   };
   const skip = (reason: ReminderSkip, day?: number): ReminderRunResult => ({ ...base, skipped: reason, day });
 
-  if (!config.startDate) return skip("no_start_date");
-  const schedule = makeSchedule(config.startDate, {
+  const schedule = makeSchedule(cohort.start, {
     timeZone: config.timeZone,
     unlockTime: config.unlockTime,
   });
@@ -165,7 +180,7 @@ export async function runReminders(args: {
   if (dayDate(day, schedule) !== localDate(now, config.timeZone)) return skip("day_not_opened_today", day);
   // ביום שיש בו לייב בבוקר (7, 14) תזכורת הלייב יוצאת כשעה לפני המפגש ומחליפה את תזכורת הבוקר.
   // לייב בערב, או בלי שעה מוגדרת (אז אין תזכורת לייב): תזכורת הבוקר נשארת.
-  if (hasMorningLive(day, config)) return skip("live_day", day);
+  if (hasMorningLive(day, config, cohort.start)) return skip("live_day", day);
 
   // לפני הבחירה המוקדמת ביותר (05:30) אף משתמש לא יכול להיות "בזמן": לא נוגעים ב־DB.
   const nowMinutes = localMinutes(now, config.timeZone);
@@ -182,6 +197,7 @@ export async function runReminders(args: {
     log,
     claimBatchSize: args.claimBatchSize,
     runBudgetMs: args.runBudgetMs,
+    cohort,
   });
   const withGhl = <T extends ReminderRunResult>(r: T): T => (ghl ? { ...r, ghl } : r);
 
@@ -214,6 +230,7 @@ export async function runReminders(args: {
             select u.id, ${date}::date, 'push', ${initial}
               from users u
              where u.password_hash is not null and u.activated_at is not null and u.disabled_at is null
+               and ${inCohort(sql`u.start_date`, cohort)}
                and u.reminder_time <= ${nowMinutes}::int
                and ${nowMinutes}::int < least(u.reminder_time + ${REMINDERS.retryWindowMinutes}::int, ${REMINDERS.latestCutoffMinutes}::int)
                and exists (select 1 from push_subscriptions p where p.user_id = u.id)

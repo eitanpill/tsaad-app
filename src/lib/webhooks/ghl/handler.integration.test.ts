@@ -114,6 +114,32 @@ describe.skipIf(!runIntegration)("GHL signup webhook (integration)", () => {
     expect(await count("webhook_events")).toBe(1);
   });
 
+  it("cohorts: a new account is stamped with the open cohort (START_DATE); a duplicate or reissued signup never changes it", async () => {
+    const startOf = async (id: string) =>
+      rowsOf<{ s: string | null }>(await db.execute(sql`select start_date::text as s from users where ghl_contact_id = ${id}`))[0].s;
+    const c = contact();
+    // January is on sale now: the new account is a January account
+    expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "co1" }, env, { startDate: () => "2027-01-11" })).json.status).toBe("created");
+    expect(await startOf(c.contact_id)).toBe("2027-01-11");
+    // the same event again: "duplicate", nothing changes
+    expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "co1" }, env, { startDate: () => "2027-02-01" })).json.status).toBe("duplicate");
+    expect(await startOf(c.contact_id)).toBe("2027-01-11");
+    // a new event for the same, not yet activated contact: link reissued, start_date untouched even if the open cohort moved on
+    expect((await call(c, { [WEBHOOK_EVENT_ID_HEADER]: "co2" }, env, { startDate: () => "2027-02-01" })).json.status).toBe("reissued");
+    expect(await startOf(c.contact_id)).toBe("2027-01-11");
+  });
+
+  it("cohorts: with START_DATE taken from the raw env (no startDate dep) and with none or an invalid one", async () => {
+    const startOf = async (id: string) =>
+      rowsOf<{ s: string | null }>(await db.execute(sql`select start_date::text as s from users where ghl_contact_id = ${id}`))[0].s;
+    const a = contact();
+    await call(a, { [WEBHOOK_EVENT_ID_HEADER]: "co3" }, { ...env, START_DATE: "2026-12-07" }, { startDate: undefined });
+    expect(await startOf(a.contact_id)).toBe("2026-12-07");
+    const b = contact();
+    await call(b, { [WEBHOOK_EVENT_ID_HEADER]: "co4" }, { ...env, START_DATE: "2026-02-30" }, { startDate: undefined });
+    expect(await startOf(b.contact_id)).toBeNull(); // falls back to START_DATE at read time
+  });
+
   it("D2: a late payer (after registration closed at day 4 05:00) still gets an account, with a warning in the log", async () => {
     const closedEnv = { ...env, START_DATE: "2026-12-01" };
     const late = await call(contact(), {}, closedEnv, { now: () => new Date("2026-12-04T03:00:00Z") });

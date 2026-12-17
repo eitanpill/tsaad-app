@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { REMINDERS } from "@/config/constants";
 import { rowsOf } from "@/lib/auth/sql";
+import { inCohort, type CohortFilter } from "@/lib/cohort";
 import { logger, type Logger } from "@/lib/logger";
 import type { GhlConfig } from "./config";
 import { eveningDedupeKey, GHL_EVENING_REMINDER_KIND } from "./outbox";
@@ -22,6 +23,8 @@ export async function queueGhlEveningReminders(args: {
   log?: Logger;
   claimBatchSize?: number;
   runBudgetMs?: number;
+  /** מחזור אחד (תאריך התחלה). בלעדיו נתפסים כל המשתתפים. */
+  cohort?: CohortFilter;
 }): Promise<GhlEveningReminderResult | null> {
   const { db, cfg, date, day } = args;
   const log = args.log ?? logger;
@@ -43,6 +46,7 @@ export async function queueGhlEveningReminders(args: {
                 from users u
                where u.password_hash is not null and u.activated_at is not null and u.ghl_contact_id is not null and u.disabled_at is null
                  and u.whatsapp_reminders
+                 and ${args.cohort ? inCohort(sql`u.start_date`, args.cohort) : sql`true`}
                  and not exists (select 1 from reminder_log r where r.user_id = u.id and r.date = ${date}::date and r.channel = 'evening_ghl')
                order by u.id
                limit ${batch}

@@ -241,18 +241,37 @@ export const envSchema = z.object({
   SUPPORT_CONTACT: optional(contactText),
 });
 
-export type Env = z.infer<typeof envSchema>;
+/**
+ * דריסות לייב לפי מחזור: LIVE_TIME_DAY0_20270111, LIVE_URL_DAY14_20270111 וכן הלאה (הסיומת = תאריך התחלת המחזור YYYYMMDD).
+ * המפתחות דינמיים, ולכן הם נסרקים מהסביבה ומאומתים באותו אופן כמו המפתחות הכלליים (hhmm / httpsUrl): ערך לא תקין זורק ב־parseEnv
+ * ונחשב "לא מוגדר" ב־parseEnvLenient, ושם המשתנה (בלי הערך) מדווח.
+ */
+export const COHORT_LIVE_KEY = /^LIVE_(TIME|URL)_DAY(0|7|14)_\d{8}$/;
+
+export type CohortLiveKey = `LIVE_${"TIME" | "URL"}_DAY${0 | 7 | 14}_${string}`;
+
+export type Env = z.infer<typeof envSchema> & { [K in CohortLiveKey]?: string };
+
+/** הסכמה הבסיסית, מורחבת במפתחות הלייב של מחזורים שנמצאו במקור הסביבה. */
+function schemaFor(source: Record<string, string | undefined>) {
+  const extra: Record<string, z.ZodType> = {};
+  for (const key of Object.keys(source)) {
+    const m = COHORT_LIVE_KEY.exec(key);
+    if (m) extra[key] = optional(m[1] === "TIME" ? hhmm : httpsUrl);
+  }
+  return Object.keys(extra).length ? envSchema.extend(extra) : envSchema;
+}
 
 /** מנתח מקור סביבה. זורק שגיאה שמפרטת שמות שדות בלבד, לא ערכים. */
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+  const result = schemaFor(source).safeParse(source);
   if (!result.success) {
     const problems = result.error.issues
       .map((i) => `${i.path.join(".")}: ${i.message}`)
       .join("; ");
     throw new Error(`Invalid environment: ${problems}`);
   }
-  return result.data;
+  return result.data as Env;
 }
 
 /** בלעדיהם אין כניסה, הפעלה או מסד: ערך לא תקין בהם עוצר, ולא מוחלף ב"לא מוגדר". */
@@ -263,8 +282,8 @@ export const STRICT_ENV_KEYS: readonly string[] = ["DATABASE_URL", "APP_ORIGIN",
  * במקום להפיל את כל האתר. מחזיר את שמות המשתנים שהושמטו (בלי ערכים), כדי שיירשמו ביומן. משתנה ב־STRICT_ENV_KEYS עדיין זורק.
  */
 export function parseEnvLenient(source: Record<string, string | undefined>): { env: Env; dropped: string[] } {
-  const first = envSchema.safeParse(source);
-  if (first.success) return { env: first.data, dropped: [] };
+  const first = schemaFor(source).safeParse(source);
+  if (first.success) return { env: first.data as Env, dropped: [] };
   const bad = [...new Set(first.error.issues.map((i) => String(i.path[0] ?? "")))].filter(Boolean);
   if (bad.length === 0 || bad.some((k) => STRICT_ENV_KEYS.includes(k))) return { env: parseEnv(source), dropped: [] };
   const cleaned = { ...source };

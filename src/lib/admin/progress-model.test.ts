@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/content/copy.he";
+import { dayStatusAt, makeSchedule } from "@/lib/days";
 import {
   buildProgressRows,
+  cohortOf,
+  currentDayOf,
+  listCohorts,
+  pickCohort,
   emailBase,
   mailtoHref,
   sortRows,
@@ -24,6 +29,7 @@ const u = (id: string, over: Partial<ProgressUser> = {}): ProgressUser => ({
   whatsappReminders: true,
   push: false,
   lastActivity: null,
+  startDate: null,
   ...over,
 });
 const c = (userId: string, day: number, action: Completion["action"]): Completion => ({ userId, day, action, completedAt: new Date(`2026-12-0${Math.min(day, 9)}T08:00:00Z`) });
@@ -108,5 +114,55 @@ describe("nudge messages", () => {
     for (const m of Object.values(copy.admin.progress.messages)) {
       expect(m).not.toMatch(/\d|נספר|מתוך|השלמת|פספס|הפסד|רק \d|ציון|מקום/);
     }
+  });
+});
+
+describe("cohorts on the progress screen", () => {
+  const OPEN = "2027-01-11";
+  it("cohortOf: the participant's own date, else the open cohort, else none", () => {
+    expect(cohortOf(u("a", { startDate: "2026-12-07" }), OPEN)).toBe("2026-12-07");
+    expect(cohortOf(u("a"), OPEN)).toBe(OPEN);
+    expect(cohortOf(u("a"), undefined)).toBeNull();
+  });
+  it("listCohorts: distinct dates, newest first, always including the open cohort", () => {
+    const users = [u("a", { startDate: "2026-12-07" }), u("b", { startDate: "2026-12-07" }), u("c")];
+    expect(listCohorts(users, OPEN)).toEqual([OPEN, "2026-12-07"]);
+    expect(listCohorts(users, "2027-02-01")).toEqual(["2027-02-01", "2026-12-07"]);
+    expect(listCohorts([], undefined)).toEqual([]);
+  });
+  it("pickCohort: a requested cohort must exist; the default is the newest cohort that has started, else the open one", () => {
+    const cohorts = ["2027-01-11", "2026-12-07"];
+    const started = (s: string) => s <= "2026-12-17";
+    expect(pickCohort({ requested: "2026-12-07", cohorts, open: OPEN, hasStarted: started })).toBe("2026-12-07");
+    expect(pickCohort({ requested: undefined, cohorts, open: OPEN, hasStarted: started })).toBe("2026-12-07");
+    // not an existing cohort (also anything that is not a date): default
+    for (const bad of ["2026-12-08", "'; drop table users;--", "", "2027-01-11x"]) {
+      expect(pickCohort({ requested: bad, cohorts, open: OPEN, hasStarted: started })).toBe("2026-12-07");
+    }
+    // both started: the newest; none started: the open cohort
+    expect(pickCohort({ requested: undefined, cohorts, open: OPEN, hasStarted: () => true })).toBe(OPEN);
+    expect(pickCohort({ requested: undefined, cohorts, open: OPEN, hasStarted: () => false })).toBe(OPEN);
+    expect(pickCohort({ requested: undefined, cohorts: [], open: undefined, hasStarted: () => false })).toBeNull();
+  });
+  it("each participant's day comes from their own cohort (the same instant is day 11 for December and before start for January)", () => {
+    const now = new Date("2026-12-17T10:00:00Z");
+    const dayOf = (start: string | null) => (start ? currentDayOf(dayStatusAt(now, makeSchedule(start))) : 0);
+    expect(dayOf("2026-12-07")).toBe(11);
+    expect(dayOf("2027-01-11")).toBe(0);
+    expect(dayOf("2026-11-01")).toBe(15);
+    const users = [u("dec", { startDate: "2026-12-07" }), u("jan", { startDate: "2027-01-11" })];
+    const rows = buildProgressRows({
+      users,
+      completions: [c("dec", 10, "habit")],
+      habitChecks: [],
+      currentDay: (x) => dayOf(x.startDate),
+      adminUsernames: undefined,
+    });
+    const dec = rows.find((r) => r.id === "dec")!;
+    const jan = rows.find((r) => r.id === "jan")!;
+    expect(dec.days.filter((d) => d.open)).toHaveLength(11);
+    expect(dec.group).toBe("on_track"); // last mark on day 10, day 11 is open
+    expect(jan.group).toBe("waiting");
+    expect(jan.days.some((d) => d.open)).toBe(false);
   });
 });

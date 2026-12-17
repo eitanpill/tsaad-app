@@ -5,6 +5,8 @@ import { REMINDERS } from "@/config/constants";
 import type { AppConfig } from "@/config";
 import { rowsOf } from "@/lib/auth/sql";
 import { makeSchedule } from "@/lib/days";
+import { inCohort, listCohortStarts, mergeCohortRuns, openCohortStart, type CohortFilter } from "@/lib/cohort";
+import { liveInputsFor } from "@/lib/live/config";
 import { dueLiveReminders } from "@/lib/live/reminder";
 import { logger, type Logger } from "@/lib/logger";
 import { getGhlConfig, type GhlConfig } from "@/lib/ghl/config";
@@ -35,7 +37,7 @@ export type LiveReminderRunResult = {
  * כבוד לאותם ערוצים והסרות: מנוי push קיים; לוואטסאפ ghl_contact_id ו־whatsapp_reminders; מושבתים לא מקבלים.
  * REMINDERS_ENABLED כבוי: שורות dry_run ולא נקרא ה־sender (כמו ביומית); GHL_REMINDER_MODE כמו ביומית.
  */
-export async function runLiveReminders(args: {
+type RunLiveArgs = {
   db: Db;
   config: AppConfig;
   sender: PushSender;
@@ -44,18 +46,32 @@ export async function runLiveReminders(args: {
   claimBatchSize?: number;
   runBudgetMs?: number;
   ghlConfig?: GhlConfig;
-}): Promise<LiveReminderRunResult> {
+};
+
+/** לכל מחזור בנפרד (ראו runReminders ב־reminders.ts): מועדי המפגשים, שעות הלייב והתפיסה לפי תאריך ההתחלה שלו. */
+export async function runLiveReminders(args: RunLiveArgs): Promise<LiveReminderRunResult> {
+  const open = openCohortStart(args.config.startDate);
+  const starts = await listCohortStarts(args.db, open);
+  if (starts.length === 0) {
+    return { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0, skipped: "no_start_date" };
+  }
+  const runs: Array<{ start: string; result: LiveReminderRunResult }> = [];
+  for (const start of starts) runs.push({ start, result: await runCohortLive(args, { start, open }) });
+  return mergeCohortRuns(runs);
+}
+
+async function runCohortLive(args: RunLiveArgs, cohort: CohortFilter): Promise<LiveReminderRunResult> {
   const { db, config, sender } = args;
   const log = args.log ?? logger;
   const now = args.now ?? new Date();
   const base: LiveReminderRunResult = { mode: "skipped", claimed: 0, sent: 0, failed: 0, removedSubscriptions: 0 };
 
-  if (!config.startDate) return { ...base, skipped: "no_start_date" };
-  const schedule = makeSchedule(config.startDate, { timeZone: config.timeZone, unlockTime: config.unlockTime });
+  const schedule = makeSchedule(cohort.start, { timeZone: config.timeZone, unlockTime: config.unlockTime });
+  const live = liveInputsFor(config.env, cohort.start);
   const due = dueLiveReminders(now, schedule, {
-    0: { time: config.env.LIVE_TIME_DAY0 },
-    7: { time: config.env.LIVE_TIME_DAY7 },
-    14: { time: config.env.LIVE_TIME_DAY14 },
+    0: { time: live[0].time },
+    7: { time: live[7].time },
+    14: { time: live[14].time },
   })[0];
   if (!due) return { ...base, skipped: "no_live_in_window" };
 
@@ -66,6 +82,7 @@ export async function runLiveReminders(args: {
     log,
     claimBatchSize: args.claimBatchSize,
     runBudgetMs: args.runBudgetMs,
+    cohort,
   });
   const withGhl = <T extends LiveReminderRunResult>(r: T): T => (ghl ? { ...r, ghl } : r);
 
@@ -88,6 +105,7 @@ export async function runLiveReminders(args: {
             select u.id, ${due.date}::date, 'live_push', ${initial}
               from users u
              where u.password_hash is not null and u.activated_at is not null and u.disabled_at is null
+               and ${inCohort(sql`u.start_date`, cohort)}
                and exists (select 1 from push_subscriptions p where p.user_id = u.id)
                and not exists (select 1 from reminder_log r where r.user_id = u.id and r.date = ${due.date}::date and r.channel = 'live_push')
              order by u.id

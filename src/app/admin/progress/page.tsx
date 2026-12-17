@@ -6,12 +6,17 @@ import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
 import { verifySession } from "@/lib/auth/dal";
 import { dayStatusAt } from "@/lib/days";
+import { openCohortStart } from "@/lib/cohort";
 import { actionsForDay, type Action } from "@/lib/days/cup";
-import { fill } from "@/lib/format";
+import { fill, formatHeDate } from "@/lib/format";
 import { loadProgressData } from "@/lib/admin/progress";
 import {
   PROGRESS_GROUPS,
   buildProgressRows,
+  cohortOf,
+  currentDayOf,
+  listCohorts,
+  pickCohort,
   mailtoHref,
   sortRows,
   telHref,
@@ -21,7 +26,7 @@ import {
 } from "@/lib/admin/progress-model";
 import { isAdminUsername } from "@/lib/stats/admin";
 import { serverNow } from "@/lib/today/clock";
-import { getSchedule } from "@/lib/today/schedule";
+import { scheduleForStart } from "@/lib/today/schedule";
 import "../stats/stats.css";
 import "./progress.css";
 
@@ -44,13 +49,24 @@ export default async function ProgressPage({ searchParams }: Props) {
   const groupFilter = (PROGRESS_GROUPS as readonly string[]).includes(gParam) ? (gParam as ProgressGroup) : null;
 
   const now = await serverNow();
-  const schedule = getSchedule();
-  const st = schedule ? dayStatusAt(now, schedule) : ({ phase: "before_start" } as const);
-  const currentDay = st.phase === "active" ? st.day : st.phase === "ended" ? CHALLENGE.totalDays + 1 : 0;
-
   const data = await loadProgressData(getDb());
+  // כל משתתף/ת לפי המחזור שלו/ה (users.start_date, ואם אין: START_DATE). המסך מציג מחזור אחד בכל פעם.
+  const open = openCohortStart(cfg.startDate);
+  const cohorts = listCohorts(data.users, open);
+  const dayOfCohort = (start: string | null) => (start ? currentDayOf(dayStatusAt(now, scheduleForStart(start))) : 0);
+  // הפרמטר c חייב להיות אחד המחזורים הקיימים (אחרת ברירת המחדל)
+  const cohort = pickCohort({
+    requested: one(sp.c),
+    cohorts,
+    open,
+    hasStarted: (s) => dayOfCohort(s) > 0,
+  });
+  const currentDay = dayOfCohort(cohort);
+  // היום של כל משתתף/ת לפי המחזור שלו/ה; חשבונות הבדיקה מזוהים מול כל המשתמשים, ואז מסננים למחזור שנבחר
   const all = sortRows(
-    buildProgressRows({ ...data, currentDay, adminUsernames: cfg.env.ADMIN_USERNAMES }),
+    buildProgressRows({ ...data, currentDay: (u) => dayOfCohort(cohortOf(u, open)), adminUsernames: cfg.env.ADMIN_USERNAMES }).filter(
+      (r) => cohortOf(r, open) === cohort,
+    ),
   );
   const pool = showTests ? all : all.filter((r) => !r.isTest);
   const counts = Object.fromEntries(PROGRESS_GROUPS.map((g) => [g, pool.filter((r) => r.group === g).length])) as Record<ProgressGroup, number>;
@@ -59,6 +75,7 @@ export default async function ProgressPage({ searchParams }: Props) {
 
   const href = (g: ProgressGroup | null, tests = showTests) => {
     const p = new URLSearchParams();
+    if (cohort) p.set("c", cohort);
     if (g) p.set("g", g);
     if (tests) p.set("all", "1");
     const s = p.toString();
@@ -72,6 +89,24 @@ export default async function ProgressPage({ searchParams }: Props) {
       <title>{`${G.title} | ${copy.brand.name}`}</title>
       <h1>{G.title}</h1>
       <p className="adm-lead">{G.lead}</p>
+      {cohorts.length > 0 ? (
+        <form className="adm-search prg-cohort" method="get" action="/admin/progress">
+          <label>
+            {G.cohort.label}
+            <select name="c" defaultValue={cohort ?? undefined}>
+              {cohorts.map((c) => (
+                <option key={c} value={c}>
+                  {fill(G.cohort.option, { date: formatHeDate(c) + " " + c.slice(0, 4) })}
+                </option>
+              ))}
+            </select>
+          </label>
+          {groupFilter ? <input type="hidden" name="g" value={groupFilter} /> : null}
+          {showTests ? <input type="hidden" name="all" value="1" /> : null}
+          <button className="adm-btn">{G.cohort.apply}</button>
+        </form>
+      ) : null}
+      {cohort ? <p className="adm-lead">{fill(G.cohort.line, { date: `${formatHeDate(cohort)} ${cohort.slice(0, 4)}` })}</p> : null}
       <p className="prg-today">
         {currentDay === 0 ? G.today.before : currentDay > CHALLENGE.totalDays ? G.today.ended : fill(G.today.active, { n: currentDay })}
       </p>

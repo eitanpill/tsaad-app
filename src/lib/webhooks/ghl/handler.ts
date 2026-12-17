@@ -7,6 +7,7 @@ import { RATE_LIMITS, getActivationTtlMinutes, getAppOrigin, getSessionSecret } 
 import { isBlocked, rateLimitKeys, registerAttempt } from "@/lib/auth/rate-limit";
 import { clientIp } from "@/lib/auth/request";
 import { makeSchedule, registrationClosed } from "@/lib/days";
+import { openCohortStart } from "@/lib/cohort";
 import type { Logger } from "@/lib/logger";
 import {
   WEBHOOK_EVENT_ID_HEADER,
@@ -166,6 +167,8 @@ export async function handleGhlSignup(req: Request, deps: HandlerDeps): Promise<
       rateLimitSecret,
       log,
       adminUsernames: env.ADMIN_USERNAMES,
+      // חשבון חדש שייך למחזור הפתוח עכשיו (START_DATE); הרשמה חוזרת לחשבון קיים לא נוגעת בתאריך שלו.
+      startDate: openCohortStart(deps.startDate ? deps.startDate() : env.START_DATE) ?? null,
     });
   } catch (e) {
     log.error("ghl webhook: processing failed", { error: e });

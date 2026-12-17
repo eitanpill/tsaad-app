@@ -61,6 +61,8 @@ export async function processSignup(
     random?: () => number;
     /** ADMIN_USERNAMES (raw). A webhook signup never gets one of these names, even if that admin account was deleted. */
     adminUsernames?: string;
+    /** תאריך תחילת המחזור הפתוח (START_DATE, "YYYY-MM-DD") שמוטבע בחשבון חדש. בלעדיו: null (נופל ל־START_DATE בקריאה). חשבון קיים לא משתנה לעולם. */
+    startDate?: string | null;
   },
 ): Promise<SignupOutcome> {
   const { payload } = args;
@@ -140,8 +142,8 @@ export async function processSignup(
       if (isAdminUsername(username, args.adminUsernames)) continue;
       displayName = payload.displayName ?? username;
       const res = await tx.execute(
-        sql`insert into users (username, display_name, email, phone, ghl_contact_id)
-            values (${username}, ${displayName}, ${payload.email}, ${payload.phoneE164}, ${payload.ghlContactId})
+        sql`insert into users (username, display_name, email, phone, ghl_contact_id, start_date)
+            values (${username}, ${displayName}, ${payload.email}, ${payload.phoneE164}, ${payload.ghlContactId}, ${args.startDate ?? null}::date)
             on conflict (username) do nothing returning id`,
       );
       userId = rowsOf<{ id: string }>(res)[0]?.id ?? null;

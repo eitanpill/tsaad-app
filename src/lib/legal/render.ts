@@ -1,5 +1,8 @@
 /** ללא server-only: עזרים טהורים להצגת הדפים המשפטיים (מילוי אסימונים וזיהוי פרטי קשר). */
 
+import { isIsoDate } from "@/lib/days/cohort";
+import { addDays } from "@/lib/time/zone";
+
 export type ContactKey = "ACCESSIBILITY_CONTACT" | "PRIVACY_CONTACT" | "SUPPORT_CONTACT";
 const CONTACT_RE = /\[(ACCESSIBILITY_CONTACT|PRIVACY_CONTACT|SUPPORT_CONTACT)\]/g;
 
@@ -44,4 +47,14 @@ const DATE = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", y
 /** "10 בנובמבר 2026" מ־"2026-11-10". */
 export function formatLegalDate(iso: string): string {
   return DATE.format(new Date(`${iso}T00:00:00Z`));
+}
+
+/**
+ * מועד ההחזר בתנאי השימוש: "יום 6.12.2026 (יום מפגש הפתיחה)" מתאריך מפגש הפתיחה של המחזור הפתוח (START_DATE פחות יום),
+ * או הניסוח הכללי "יום מפגש הפתיחה" כשאין START_DATE תקין. אותו מקור כמו שורת ההחזר בדף המכירה (refundText ב־/tsaad).
+ */
+export function refundDeadlineText(startDate: string | undefined): string {
+  if (!isIsoDate(startDate)) return "יום מפגש הפתיחה";
+  const [y, m, d] = addDays(startDate, -1).split("-");
+  return `יום ${Number(d)}.${Number(m)}.${y} (יום מפגש הפתיחה)`;
 }

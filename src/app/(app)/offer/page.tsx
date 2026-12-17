@@ -16,8 +16,8 @@ export const metadata: Metadata = { title: `${copy.offer.day14.heading} | ${copy
  */
 export default async function OfferPage() {
   await requireUser();
-  const { now, schedule } = await getAppClock();
-  const m = getOfferModel(now, schedule);
+  const { now, schedule, cohortStart } = await getAppClock();
+  const m = getOfferModel(now, schedule, cohortStart);
   const O = copy.offer;
   const { offer } = m;
 

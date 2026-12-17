@@ -48,7 +48,7 @@ export default async function DayPage({ params }: Props) {
   const n = parseDayParam((await params).n);
   if (n === null) notFound();
   const user = await requireUser();
-  const { now, schedule, previewDay } = await getAppClock();
+  const { now, schedule, previewDay, cohortStart } = await getAppClock();
   const cfg = getConfig();
 
   // הסימונים של היום הזה בלבד; לימים נעולים אין סימונים ממילא.
@@ -69,7 +69,7 @@ export default async function DayPage({ params }: Props) {
           day={n}
           reason={screen.reason}
           previousDay={screen.reason === "tomorrow" ? todayModel(now, schedule).yesterday : null}
-          startDate={cfg.startDate}
+          startDate={cohortStart}
           opensOn={screen.reason === "far" && schedule ? formatUnlockDate(n, schedule) : null}
         />
       </>

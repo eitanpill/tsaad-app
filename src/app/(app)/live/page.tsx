@@ -46,10 +46,10 @@ function When({ s, tz }: { s: LiveSession; tz: string }) {
 
 export default async function LivePage() {
   const user = await requireUser();
-  const { now, schedule } = await getAppClock();
+  const { now, schedule, cohortStart } = await getAppClock();
   const cfg = getConfig();
   const tz = cfg.timeZone;
-  const sessions = liveSessions(now, schedule, getLiveInputs(cfg.env));
+  const sessions = liveSessions(now, schedule, getLiveInputs(cfg.env, cohortStart));
   const focus = focusSession(sessions);
   const others = sessions.filter((s) => s !== focus);
 

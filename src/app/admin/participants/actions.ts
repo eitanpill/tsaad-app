@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { getConfig } from "@/config";
 import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
+import { openCohortStart } from "@/lib/cohort";
 import { getDeletionNotice } from "@/lib/account/deletion-notice";
 import {
   createParticipant,
@@ -58,6 +59,8 @@ export async function addParticipantAction(_prev: AdminState, formData: FormData
       phone: str(formData, "phone"),
       ttlMinutes: getActivationTtlMinutes(),
       adminUsernames: getConfig().env.ADMIN_USERNAMES,
+      // משתתף חדש שייך למחזור הפתוח עכשיו (START_DATE)
+      startDate: openCohortStart(getConfig().startDate) ?? null,
     });
     if (!r.ok) return err(r.error === "invalid_name" ? "invalidName" : r.error === "invalid_contact" ? "invalidContact" : "generic");
     logger.info("admin: participant created", { actorId: gate.actor.userId, targetId: r.userId });

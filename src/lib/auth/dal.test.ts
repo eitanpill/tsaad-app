@@ -35,8 +35,8 @@ describe("data access layer", () => {
 
   it("returns the narrow user for a valid session", async () => {
     cookieValue.v = "tok";
-    validate.mockResolvedValue({ sessionId: "s", userId: "u1", username: "noa", displayName: "נועה" });
-    expect(await verifySession()).toEqual({ userId: "u1", username: "noa", displayName: "נועה" });
+    validate.mockResolvedValue({ sessionId: "s", userId: "u1", username: "noa", displayName: "נועה", startDate: "2027-01-11" });
+    expect(await verifySession()).toEqual({ userId: "u1", username: "noa", displayName: "נועה", startDate: "2027-01-11" });
   });
 
   it("returns null for an unknown or expired session", async () => {

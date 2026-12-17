@@ -446,6 +446,13 @@ export const copy = {
         showTests: "להציג גם חשבונות בדיקה ומושבתים",
         hideTests: "להסתיר חשבונות בדיקה ומושבתים",
       },
+      // מחזורים: לכל משתתף/ת תאריך תחילה משלו. הבחירה מוגבלת למחזורים הקיימים.
+      cohort: {
+        label: "מחזור",
+        apply: "הצגה",
+        option: "מחזור {date}",
+        line: "המחזור מתחיל ב־{date}.",
+      },
       count: "{n} משתתפים בתצוגה",
       none: "אין משתתפים בקבוצה הזאת.",
       tags: { test: "בדיקה", disabled: "מושבת", noHealth: "בלי הצהרת בריאות" },
@@ -534,6 +541,8 @@ export const copy = {
         phone: "טלפון",
         email: "אימייל",
         created: "נרשמו",
+        cohort: "מחזור",
+        cohortValue: "מחזור {date}",
         activated: "הופעל",
         disabled: "מושבת",
         lastActivity: "פעילות אחרונה",

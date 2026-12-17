@@ -376,6 +376,10 @@
 | `admin.progress.filter.all` | כולם |  |
 | `admin.progress.filter.showTests` | להציג גם חשבונות בדיקה ומושבתים |  |
 | `admin.progress.filter.hideTests` | להסתיר חשבונות בדיקה ומושבתים |  |
+| `admin.progress.cohort.label` | מחזור |  |
+| `admin.progress.cohort.apply` | הצגה |  |
+| `admin.progress.cohort.option` | מחזור {date} |  |
+| `admin.progress.cohort.line` | המחזור מתחיל ב־{date}. |  |
 | `admin.progress.count` | {n} משתתפים בתצוגה |  |
 | `admin.progress.none` | אין משתתפים בקבוצה הזאת. |  |
 | `admin.progress.tags.test` | בדיקה |  |
@@ -447,6 +451,8 @@
 | `admin.participants.list.phone` | טלפון |  |
 | `admin.participants.list.email` | אימייל |  |
 | `admin.participants.list.created` | נרשמו |  |
+| `admin.participants.list.cohort` | מחזור |  |
+| `admin.participants.list.cohortValue` | מחזור {date} |  |
 | `admin.participants.list.activated` | הופעל |  |
 | `admin.participants.list.disabled` | מושבת |  |
 | `admin.participants.list.lastActivity` | פעילות אחרונה |  |
@@ -1114,7 +1120,7 @@
 | `legal.terms.sections.1.body.0` | ההרשמה לאתגר עולה 97 ₪. זה תשלום חד־פעמי ואינו מנוי. ההרשמה והתשלום מתבצעים מחוץ לאפליקציה, ואחריהם מגיע קישור אישי להפעלת החשבון. |
 | `legal.terms.sections.1.body.1` | הצעות להמשך (למשל פגישה אישית או קורסים) הן שירותים נפרדים, ונרכשים מחוץ לאפליקציה, בהתאם לתנאים שמוצגים בעת הרכישה. |
 | `legal.terms.sections.1.body.2` | אין גיל מינימלי להשתתפות. |
-| `legal.terms.sections.1.body.3` | ביטול והחזר כספי: אפשר לבטל את ההרשמה ולקבל את מלוא הסכום בחזרה עד סוף יום 6.12.2026 (יום מפגש הפתיחה), עד חצות. כדי לבטל, כותבים אל info@yogit-yoga.co.il עם השם והטלפון שמסרתם בהרשמה. ההחזר יבוצע באמצעי התשלום שבו שילמתם. אחרי המועד הזה, ביטול והחזר הם לפי חוק הגנת הצרכן, התשמ״א־1981. |
+| `legal.terms.sections.1.body.3` | ביטול והחזר כספי: אפשר לבטל את ההרשמה ולקבל את מלוא הסכום בחזרה עד סוף {refundDeadline}, עד חצות. כדי לבטל, כותבים אל info@yogit-yoga.co.il עם השם והטלפון שמסרתם בהרשמה. ההחזר יבוצע באמצעי התשלום שבו שילמתם. אחרי המועד הזה, ביטול והחזר הם לפי חוק הגנת הצרכן, התשמ״א־1981. |
 | `legal.terms.sections.2.id` | t-health |
 | `legal.terms.sections.2.heading` | אין כאן ייעוץ רפואי |
 | `legal.terms.sections.2.body.0` | התוכן באפליקציה הוא תרגול כללי של הרגלים, תנועה, נשימה ומדיטציה. הוא אינו ייעוץ רפואי, אבחון או טיפול, ואינו מחליף התייעצות עם רופא או איש מקצוע מוסמך. |
@@ -1178,4 +1184,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1003 מחרוזות.
+סך הכול 1009 מחרוזות.

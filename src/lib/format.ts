@@ -26,3 +26,9 @@ export function practiceDays(n: number): string {
 export function secondsText(n: number): string {
   return n === 1 ? "שנייה" : `${n} שניות`;
 }
+
+/** "2027-01-11" -> "11.1": תאריך קצר ללא שנה, לתוויות מחזור. */
+export function shortDate(date: string): string {
+  const [, m, d] = date.split("-");
+  return `${Number(d)}.${Number(m)}`;
+}

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { LEGAL } from "@/config/constants";
 import { legal, type LegalBlock } from "@/content/legal.he";
-import { fillTokens, formatLegalDate, parseContact, splitContacts } from "./render";
+import { fillTokens, formatLegalDate, parseContact, refundDeadlineText, splitContacts } from "./render";
 
 const strings = (b: LegalBlock) => (typeof b === "string" ? [b] : [...b.list]);
 const all = Object.values(legal).flatMap((d) => [d.title, d.lead, d.metaDescription, ...d.sections.flatMap((s) => [s.heading, ...s.body.flatMap(strings)])]);
@@ -21,7 +21,7 @@ describe("legal content", () => {
     expect([...brackets].sort()).toEqual(["[ACCESSIBILITY_CONTACT]", "[PRIVACY_CONTACT]", "[SUPPORT_CONTACT]"]);
     const tokens = new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
     expect([...tokens].sort()).toEqual(
-      ["accessibilityDate", "reminderLogDays", "reminderTime", "sessionAbsoluteDays", "sessionIdleDays", "syncDeadDays", "syncSentDays", "unlockTime", "webhookEventsDays"],
+      ["accessibilityDate", "refundDeadline", "reminderLogDays", "reminderTime", "sessionAbsoluteDays", "sessionIdleDays", "syncDeadDays", "syncSentDays", "unlockTime", "webhookEventsDays"],
     );
   });
   it("makes no health or outcome claims", () => {
@@ -59,5 +59,23 @@ describe("legal render helpers", () => {
   });
   it("formats the review date", () => {
     expect(formatLegalDate(LEGAL.accessibilityLastChecked)).toBe("1 בדצמבר 2026");
+  });
+});
+
+describe("terms refund deadline", () => {
+  it("derives the opening-session day (the day before START_DATE) from the open cohort", () => {
+    expect(refundDeadlineText("2026-12-07")).toBe("יום 6.12.2026 (יום מפגש הפתיחה)");
+    expect(refundDeadlineText("2027-01-11")).toBe("יום 10.1.2027 (יום מפגש הפתיחה)");
+    expect(refundDeadlineText("2027-01-01")).toBe("יום 31.12.2026 (יום מפגש הפתיחה)");
+  });
+  it("falls back to the generic wording without a valid START_DATE", () => {
+    expect(refundDeadlineText(undefined)).toBe("יום מפגש הפתיחה");
+    expect(refundDeadlineText("2026-02-30")).toBe("יום מפגש הפתיחה");
+  });
+  it("the terms use the token, with no hard-coded cohort date left", () => {
+    const t = legal.terms.sections.flatMap((s) => s.body.flatMap(strings)).join("\n");
+    expect(t).toContain("עד סוף {refundDeadline}, עד חצות");
+    expect(t).not.toMatch(/\d{1,2}\.\d{1,2}\.20\d\d/);
+    expect(fillTokens(t, { refundDeadline: refundDeadlineText("2026-12-07") })).toContain("עד סוף יום 6.12.2026 (יום מפגש הפתיחה), עד חצות.");
   });
 });

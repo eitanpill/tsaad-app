@@ -7,7 +7,7 @@ import { verifySession } from "@/lib/auth/dal";
 import type { Schedule } from "@/lib/days";
 import { isAdminUsername } from "@/lib/stats/admin";
 import { serverNow } from "@/lib/today/clock";
-import { getSchedule } from "@/lib/today/schedule";
+import { getUserSchedule, userStartDate } from "@/lib/today/schedule";
 import { verifyPreviewCookie } from "./cookie";
 import { previewSchedule } from "./schedule";
 
@@ -35,16 +35,25 @@ export const activePreviewDay = cache(async (): Promise<number | null> => {
   }
 });
 
-export type AppClock = { now: Date; schedule: Schedule | null; previewDay: number | null };
+export type AppClock = {
+  now: Date;
+  schedule: Schedule | null;
+  previewDay: number | null;
+  /** תאריך תחילת המחזור האמיתי של המשתמש (גם בתצוגה מקדימה, שבה הלוח וירטואלי): למפתחות הגדרות לייב ולכותרות "מתחילים ב־". */
+  cohortStart: string | undefined;
+};
 
 /**
- * "עכשיו" והלוח של מסכי המשתמש. כרגיל: שעון השרת (serverNow, כולל הגנת שעון הבדיקות) ולוח START_DATE.
+ * "עכשיו" והלוח של מסכי המשתמש. כרגיל: שעון השרת (serverNow, כולל הגנת שעון הבדיקות) ולוח המחזור של המשתמש המחובר
+ * (users.start_date, ואם אין לו: START_DATE). בלי משתמש מחובר: לוח START_DATE.
  * עם תצוגה מקדימה פעילה של מנהל: לוח וירטואלי שבו היום הוא יום N. שעון הבדיקות לא נוגעים בו.
  */
 export async function getAppClock(): Promise<AppClock> {
   const now = await serverNow();
   const day = await activePreviewDay();
-  if (day === null) return { now, schedule: getSchedule(), previewDay: null };
+  const user = await verifySession();
+  const cohortStart = userStartDate(user);
+  if (day === null) return { now, schedule: getUserSchedule(user), previewDay: null, cohortStart };
   const cfg = getConfig();
-  return { now, schedule: previewSchedule(now, day, { timeZone: cfg.timeZone, unlockTime: cfg.unlockTime }), previewDay: day };
+  return { now, schedule: previewSchedule(now, day, { timeZone: cfg.timeZone, unlockTime: cfg.unlockTime }), previewDay: day, cohortStart };
 }
