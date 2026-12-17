@@ -99,7 +99,14 @@ export default async function DayPage({ params }: Props) {
       {isLiveDay(n) && !availableLong && !availableShort ? (
         <LiveDayTile />
       ) : (
-        <VideoTile day={n} availableLong={availableLong} availableShort={availableShort} title={fill(copy.day.videoTitle, { n })} forceChoice={previewDay !== null} />
+        <VideoTile
+          day={n}
+          availableLong={availableLong}
+          availableShort={availableShort}
+          title={fill(isLiveDay(n) ? copy.day.liveRecordingTitle : copy.day.videoTitle, { n })}
+          forceChoice={previewDay !== null}
+          liveRecording={isLiveDay(n)}
+        />
       )}
       {audioAvailable || meditationVideo || actionsForDay(n).includes("meditate") ? (
         <MeditationTile day={n} videoAvailable={meditationVideo} audioAvailable={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} />

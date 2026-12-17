@@ -152,4 +152,10 @@ describe("VideoTile length choice (long or short practice)", () => {
     fireEvent.click(screen.getByRole("button", { name: playName }));
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("live day recording: no length choice (even in admin preview) and the live-recording heading", () => {
+    const { container } = render(<VideoTile day={7} availableLong availableShort forceChoice liveRecording />);
+    expect(container.querySelector("fieldset.video-len")).toBeNull();
+    expect(screen.getByRole("heading", { name: copy.today.liveRecordingTitle })).toBeInTheDocument();
+  });
 });
