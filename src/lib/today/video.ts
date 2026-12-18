@@ -4,6 +4,7 @@ import { DAYS } from "@/content/days";
 import { buildBunnyEmbedUrl } from "@/lib/bunny/token";
 import type { Schedule } from "@/lib/days";
 import { isDayUnlocked } from "@/lib/days";
+import { cohortKey } from "@/lib/days/cohort";
 
 /** "long" ו־"short": שתי גרסאות התרגול. "meditation": סרטון המדיטציה של היום (נגן נפרד). */
 export type VideoLength = "long" | "short" | "meditation";
@@ -21,20 +22,50 @@ function idsFor(cfg: VideoConfig | null | undefined, length: VideoLength) {
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
 
+/** "none" בדריסת מחזור = אין סרטון ליום הזה (לא חוזרים לרשימה הכללית ולא ל־days.ts). */
+const NONE = "none";
+
+/** רשימת מזהים מופרדת בפסיקים; מקום ריק = undefined. */
+function parseList(v: unknown): (string | undefined)[] {
+  return (typeof v === "string" ? v : "").split(",").map((s) => s.trim() || undefined);
+}
+
+/**
+ * מזהה ליום i: רשומת הדריסה של המחזור (BUNNY_..._IDS_YYYYMMDD) אם אינה ריקה (none = אין סרטון); אחרת הרשומה הכללית; אחרת קובץ days.ts.
+ * שם הרשימה הכללית ושל המחזור נקבעים לפי `name` (VIDEO_IDS / SHORT_VIDEO_IDS / MEDITATION_VIDEO_IDS).
+ */
+function resolveIds(
+  env: Readonly<Record<string, unknown>>,
+  name: string,
+  cohortStart: string | undefined,
+  fileIds: readonly (string | undefined)[],
+): (string | undefined)[] {
+  const generic = parseList(env[`BUNNY_${name}`]);
+  const cohort = cohortStart ? parseList(env[`BUNNY_${name}_${cohortKey(cohortStart)}`]) : [];
+  return fileIds.map((fileId, i) => {
+    const c = cohort[i];
+    if (c === NONE) return undefined;
+    return c ?? generic[i] ?? fileId;
+  });
+}
+
+/**
+ * הגדרות הסרטונים של משתתף. cohortStart = תאריך תחילת המחזור שלו (users.start_date, מ־getAppClock): רשימות ה־BUNNY_*_IDS_YYYYMMDD
+ * שלו גוברות ברמת היום. בלי cohortStart: הרשימות הכלליות בלבד.
+ */
 export function getVideoConfig(
   env = getConfig().env,
   days: readonly { videoId?: string; shortVideoId?: string }[] = DAYS,
+  cohortStart?: string,
 ): VideoConfig | null {
   if (!env.BUNNY_LIBRARY_ID || !env.BUNNY_TOKEN_KEY) return null;
-  // המשתנה BUNNY_VIDEO_IDS גובר על days.ts ליום שהוגדר בו; יום שנשאר ריק בו מקבל את videoId מ־src/content/days.ts.
-  const fromEnv = (env.BUNNY_VIDEO_IDS ?? "").split(",").map((s) => s.trim() || undefined);
-  const ids = days.map((d, i) => fromEnv[i] ?? d.videoId);
-  // אותו כלל דריסה לגרסה הקצרה: BUNNY_SHORT_VIDEO_IDS גובר על shortVideoId מ־days.ts.
-  const shortFromEnv = (env.BUNNY_SHORT_VIDEO_IDS ?? "").split(",").map((s) => s.trim() || undefined);
-  const shortIds = days.map((d, i) => shortFromEnv[i] ?? d.shortVideoId);
+  const e = env as Readonly<Record<string, unknown>>;
+  // BUNNY_VIDEO_IDS גובר על days.ts ליום שהוגדר בו; יום ריק מקבל את videoId מ־src/content/days.ts.
+  const ids = resolveIds(e, "VIDEO_IDS", cohortStart, days.map((d) => d.videoId));
+  // אותו כלל לגרסה הקצרה.
+  const shortIds = resolveIds(e, "SHORT_VIDEO_IDS", cohortStart, days.map((d) => d.shortVideoId));
   // סרטוני המדיטציה: רק מהמשתנה (אין להם מקום ב־days.ts)
-  const medFromEnv = (env.BUNNY_MEDITATION_VIDEO_IDS ?? "").split(",").map((s) => s.trim() || undefined);
-  const meditationIds = days.map((_, i) => medFromEnv[i]);
+  const meditationIds = resolveIds(e, "MEDITATION_VIDEO_IDS", cohortStart, days.map(() => undefined));
   return { libraryId: env.BUNNY_LIBRARY_ID, tokenKey: env.BUNNY_TOKEN_KEY, ids, shortIds, meditationIds };
 }
 

@@ -250,7 +250,18 @@ export const COHORT_LIVE_KEY = /^LIVE_(TIME|URL)_DAY(0|7|14)_\d{8}$/;
 
 export type CohortLiveKey = `LIVE_${"TIME" | "URL"}_DAY${0 | 7 | 14}_${string}`;
 
-export type Env = z.infer<typeof envSchema> & { [K in CohortLiveKey]?: string };
+/**
+ * דריסות סרטונים לפי מחזור: BUNNY_VIDEO_IDS_20270111, BUNNY_SHORT_VIDEO_IDS_20270111, BUNNY_MEDITATION_VIDEO_IDS_20270111.
+ * אותו פורמט כמו הרשימות הכלליות (עד 14 מזהים מופרדים בפסיקים); המילה none במקום מזהה = "אין סרטון ביום הזה" למחזור (בלי חזרה לכללי).
+ * נסרקים מהסביבה ומאומתים כמו המפתחות הכלליים: ערך לא תקין זורק ב־parseEnv ונחשב "לא מוגדר" ב־parseEnvLenient.
+ */
+export const COHORT_VIDEO_KEY = /^BUNNY_(VIDEO|SHORT_VIDEO|MEDITATION_VIDEO)_IDS_\d{8}$/;
+
+export type CohortVideoKey = `BUNNY_${"VIDEO" | "SHORT_VIDEO" | "MEDITATION_VIDEO"}_IDS_${string}`;
+
+const cohortVideoList = z.string().regex(/^([A-Za-z0-9_-]*,){0,13}[A-Za-z0-9_-]*$/, "up to 14 comma-separated ids (or none)");
+
+export type Env = z.infer<typeof envSchema> & { [K in CohortLiveKey | CohortVideoKey]?: string };
 
 /** הסכמה הבסיסית, מורחבת במפתחות הלייב של מחזורים שנמצאו במקור הסביבה. */
 function schemaFor(source: Record<string, string | undefined>) {
@@ -258,6 +269,7 @@ function schemaFor(source: Record<string, string | undefined>) {
   for (const key of Object.keys(source)) {
     const m = COHORT_LIVE_KEY.exec(key);
     if (m) extra[key] = optional(m[1] === "TIME" ? hhmm : httpsUrl);
+    else if (COHORT_VIDEO_KEY.test(key)) extra[key] = optional(cohortVideoList);
   }
   return Object.keys(extra).length ? envSchema.extend(extra) : envSchema;
 }
