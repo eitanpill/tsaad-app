@@ -149,4 +149,34 @@ describe("stage 10 env", () => {
       expect(Object.keys(e).filter((k) => k.startsWith("LIVE_TIME_DAY3") || k.includes("2027011"))).toEqual([]);
     });
   });
+
+  describe("per-cohort video overrides (BUNNY_[SHORT_|MEDITATION_]VIDEO_IDS_YYYYMMDD)", () => {
+    it("are parsed in the same list format, and allow none", () => {
+      const e = parseEnv({
+        BUNNY_VIDEO_IDS_20270111: "a1,,none,d_4-",
+        BUNNY_SHORT_VIDEO_IDS_20270111: "s1",
+        BUNNY_MEDITATION_VIDEO_IDS_20270111: "none",
+      });
+      expect(e.BUNNY_VIDEO_IDS_20270111).toBe("a1,,none,d_4-");
+      expect(e.BUNNY_SHORT_VIDEO_IDS_20270111).toBe("s1");
+      expect(e.BUNNY_MEDITATION_VIDEO_IDS_20270111).toBe("none");
+      expect(parseEnv({ BUNNY_VIDEO_IDS_20270111: "" }).BUNNY_VIDEO_IDS_20270111).toBeUndefined();
+    });
+    it("an invalid list throws with the variable name only", () => {
+      expect(() => parseEnv({ BUNNY_VIDEO_IDS_20270111: "a/b" })).toThrow(/BUNNY_VIDEO_IDS_20270111/);
+      expect(() => parseEnv({ BUNNY_VIDEO_IDS_20270111: "a/b" })).not.toThrow(/a\/b/);
+      expect(() => parseEnv({ BUNNY_SHORT_VIDEO_IDS_20270111: Array(15).fill("a").join(",") })).toThrow();
+      expect(() => parseEnv({ BUNNY_MEDITATION_VIDEO_IDS_20270111: "a b" })).toThrow();
+    });
+    it("lenient parsing drops only the bad key and reports its name", () => {
+      const { env, dropped } = parseEnvLenient({ BUNNY_VIDEO_IDS_20270111: "bad/id", BUNNY_SHORT_VIDEO_IDS_20270111: "s1", BUNNY_VIDEO_IDS: "a1" });
+      expect(dropped).toEqual(["BUNNY_VIDEO_IDS_20270111"]);
+      expect(env.BUNNY_VIDEO_IDS_20270111).toBeUndefined();
+      expect(env.BUNNY_SHORT_VIDEO_IDS_20270111).toBe("s1");
+      expect(env.BUNNY_VIDEO_IDS).toBe("a1");
+    });
+    it("keys that do not match the strict pattern are not validated", () => {
+      expect(() => parseEnv({ BUNNY_VIDEO_IDS_2027011: "a/b", BUNNY_VIDEO_IDS_20270111x: "a/b", BUNNY_AUDIO_VIDEO_IDS_20270111: "a/b", BUNNY_VIDEO_IDS_x: "a/b" })).not.toThrow();
+    });
+  });
 });

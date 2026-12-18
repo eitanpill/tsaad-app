@@ -104,3 +104,49 @@ describe("short practice video", () => {
     expect(posterUrl(2, cfg, "vz-abc.b-cdn.net")).toBe("https://vz-abc.b-cdn.net/s2/thumbnail.jpg");
   });
 });
+
+describe("per-cohort overrides", () => {
+  const base = { BUNNY_LIBRARY_ID: "lib1", BUNNY_TOKEN_KEY: "key" };
+  const jan = "2027-01-11";
+  const days = Array.from({ length: 14 }, (_, i) => ({ videoId: i === 4 ? "file5" : undefined }));
+  const cfgFor = (extra: Record<string, string>, cohort?: string) => getVideoConfig({ ...base, ...extra } as never, days, cohort);
+
+  it("uses the cohort's entry when non-empty, for all three lists", () => {
+    const c = cfgFor(
+      { BUNNY_VIDEO_IDS: "g1,g2", BUNNY_VIDEO_IDS_20270111: "j1", BUNNY_SHORT_VIDEO_IDS: "gs1", BUNNY_SHORT_VIDEO_IDS_20270111: "js1", BUNNY_MEDITATION_VIDEO_IDS: "gm1", BUNNY_MEDITATION_VIDEO_IDS_20270111: "jm1" },
+      jan,
+    );
+    expect(c?.ids[0]).toBe("j1");
+    expect(c?.shortIds[0]).toBe("js1");
+    expect(c?.meditationIds[0]).toBe("jm1");
+  });
+  it("an empty cohort entry, or an absent cohort list, falls back to the generic entry (then days.ts)", () => {
+    const c = cfgFor({ BUNNY_VIDEO_IDS: "g1,g2", BUNNY_VIDEO_IDS_20270111: "j1,,j3" }, jan);
+    expect(c?.ids.slice(0, 3)).toEqual(["j1", "g2", "j3"]);
+    expect(c?.ids[4]).toBe("file5");
+    const noList = cfgFor({ BUNNY_VIDEO_IDS: "g1,g2", BUNNY_SHORT_VIDEO_IDS_20270111: "js1" }, jan);
+    expect(noList?.ids.slice(0, 2)).toEqual(["g1", "g2"]);
+  });
+  it("none means no video for that day: no fallback to the generic list or days.ts, and hasVideo/posterUrl/videoFor treat it as empty", () => {
+    const c = cfgFor({ BUNNY_VIDEO_IDS: "g1,g2,g3,g4,g5,g6,g7", BUNNY_VIDEO_IDS_20270111: ",,,,none,,none", BUNNY_SHORT_VIDEO_IDS: ",,,,,,gs7", BUNNY_SHORT_VIDEO_IDS_20270111: ",,,,,,none" }, jan);
+    expect(c?.ids[4]).toBeUndefined(); // days.ts file5 suppressed too
+    expect(c?.ids[6]).toBeUndefined();
+    expect(c?.ids[0]).toBe("g1");
+    expect(hasVideo(7, c)).toBe(false);
+    expect(hasVideo(7, c, "short")).toBe(false);
+    expect(hasVideo(1, c)).toBe(true);
+    expect(posterUrl(7, c, "vz-abc.b-cdn.net")).toBeNull();
+    const late = new Date("2027-01-20T14:00:00+02:00");
+    expect(videoFor(7, late, makeSchedule(jan), c)).toEqual({ status: "unavailable" });
+  });
+  it("another cohort, or no cohort, sees only the generic values (none and overrides do not leak)", () => {
+    const extra = { BUNNY_VIDEO_IDS: "g1,g2,g3,g4,g5,g6,g7", BUNNY_VIDEO_IDS_20270111: "j1,,,,,,none" };
+    expect(cfgFor(extra, "2026-12-07")?.ids[6]).toBe("g7");
+    expect(cfgFor(extra, "2026-12-07")?.ids[0]).toBe("g1");
+    expect(cfgFor(extra)?.ids[6]).toBe("g7");
+    expect(cfgFor(extra, jan)?.ids[6]).toBeUndefined();
+  });
+  it("whitespace around entries is ignored", () => {
+    expect(cfgFor({ BUNNY_VIDEO_IDS_20270111: " j1 , none " }, jan)?.ids.slice(0, 2)).toEqual(["j1", undefined]);
+  });
+});

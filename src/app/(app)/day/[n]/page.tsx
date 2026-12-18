@@ -79,10 +79,10 @@ export default async function DayPage({ params }: Props) {
   // יום פתוח (לא הנוכחי): התוכן שלו.
   const titles = dayTitles(n);
   const stateText = screen.markable ? copy.path.stone.yesterday : screen.counted ? copy.path.stone.counted : copy.path.stone.missed;
-  const availableLong = hasVideo(n, getVideoConfig(cfg.env));
-  const availableShort = hasVideo(n, getVideoConfig(cfg.env), "short");
+  const availableLong = hasVideo(n, getVideoConfig(cfg.env, undefined, cohortStart));
+  const availableShort = hasVideo(n, getVideoConfig(cfg.env, undefined, cohortStart), "short");
   const audioAvailable = hasAudio(n, getAudioConfig(cfg.env));
-  const meditationVideo = hasVideo(n, getVideoConfig(cfg.env), "meditation");
+  const meditationVideo = hasVideo(n, getVideoConfig(cfg.env, undefined, cohortStart), "meditation");
   // "ההרגלים שלי" של היום הזה (1..n; כולם כבר נפתחו). אתמול ניתן לעריכה עד חצות; ישן יותר לקריאה בלבד.
   const habitRows = getHabitList(n).map(({ habitDay, title }) => ({ habitDay, title }));
   const olderChecked = await listDayHabitChecks(getDb(), user.userId, n);

@@ -125,14 +125,14 @@ export default async function TodayPage() {
         titles={titles}
         habits={habits}
         olderChecked={olderChecked}
-        videoAvailableLong={day !== null && hasVideo(day, getVideoConfig(cfg.env))}
-        videoAvailableShort={day !== null && hasVideo(day, getVideoConfig(cfg.env), "short")}
+        videoAvailableLong={day !== null && hasVideo(day, getVideoConfig(cfg.env, undefined, cohortStart))}
+        videoAvailableShort={day !== null && hasVideo(day, getVideoConfig(cfg.env, undefined, cohortStart), "short")}
         audioAvailable={day !== null && hasAudio(day, getAudioConfig(cfg.env))}
         audioTranscript={day !== null ? MEDITATION_TRANSCRIPTS[day]?.lines : undefined}
-        meditationVideoAvailable={day !== null && hasVideo(day, getVideoConfig(cfg.env), "meditation")}
-        meditationPoster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST, "meditation") : null}
+        meditationVideoAvailable={day !== null && hasVideo(day, getVideoConfig(cfg.env, undefined, cohortStart), "meditation")}
+        meditationPoster={day !== null ? posterUrl(day, getVideoConfig(cfg.env, undefined, cohortStart), cfg.env.BUNNY_CDN_HOST, "meditation") : null}
         previewing={previewDay !== null}
-        poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env), cfg.env.BUNNY_CDN_HOST) : null}
+        poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env, undefined, cohortStart), cfg.env.BUNNY_CDN_HOST) : null}
         offerOpen={offerOpen}
         nextChangeIso={next ? next.toISOString() : null}
       >

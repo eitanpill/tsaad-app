@@ -7,7 +7,7 @@ const healthAccess = vi.hoisted(() => ({ ok: true }));
 vi.mock("@/lib/health/gate", () => ({ hasParticipantAccess: async () => healthAccess.ok }));
 vi.mock("@/lib/auth/dal", () => ({ verifySession: () => verifySession() }));
 vi.mock("@/lib/preview/context", () => ({
-  getAppClock: async () => ({ now: new Date("2026-12-04T14:00:00+02:00"), schedule: makeSchedule("2026-12-01") }),
+  getAppClock: async () => ({ now: new Date("2026-12-04T14:00:00+02:00"), schedule: makeSchedule("2026-12-01"), cohortStart: "2026-12-01" }),
 }));
 vi.mock("@/lib/today/video", async (orig) => {
   const real = await orig<typeof import("@/lib/today/video")>();
