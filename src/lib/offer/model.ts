@@ -85,7 +85,7 @@ export function formatDeadline(at: Date, tz: string): string {
 
 /**
  * מי רשאי לעבור עכשיו מ־/go/[offer] לדף התשלום. null = מותר; אחרת נתיב פנימי להפניה במקומו.
- * challenge: רק כשההרשמה פתוחה (אחרת לדף המכירה). session/bundle: משתתף מחובר בחלון ההצעה של יום 14.
+ * challenge: רק כשההרשמה פתוחה (אחרת לדף המכירה). session/bundle: הוסרו (19.12.2026), תמיד חזרה ל־/offer.
  * yesodot: משתתף מחובר, עד סוף אותו חלון. כך המחיר המוזל לא זמין למי שאינו משתתף, ולא אחרי שההצעה פגה.
  */
 export function offerGate(
@@ -95,5 +95,6 @@ export function offerGate(
   if (offer === "challenge") return ctx.registrationClosed ? "/tsaad" : null;
   if (!ctx.loggedIn) return "/login";
   if (offer === "yesodot") return yesodotValidity(ctx.now, ctx.schedule, ctx.inputs).kind === "expired" ? "/yesodot" : null;
-  return offerState(ctx.now, ctx.schedule, ctx.inputs).state === "open" ? null : "/offer";
+  // 19.12.2026 (פית): הפגישה האישית והבאנדל כבר לא מוצעים. הקישורים שלהם תמיד חוזרים ל־/offer.
+  return "/offer";
 }

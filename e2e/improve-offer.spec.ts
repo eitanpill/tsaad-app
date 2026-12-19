@@ -29,9 +29,10 @@ test("after day 14 with the offer open: summary, path, share, and the offers inl
   await expect(page.locator(".t-sum-cups")).toContainText("כוס מלאה");
   await expect(page.locator(".t-map")).toBeVisible();
   await expect(page.getByRole("button", { name: "שתפו" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "פגישת זום אישית" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "יסודות היוגה" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "פגישת זום אישית" })).toHaveCount(0); // removed 19.12.2026
   await expect(page.getByRole("heading", { level: 2, name: "ההמשך אחרי 14 הימים" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "לצפייה בהצעות" })).toHaveAttribute("href", "/offer");
+  await expect(page.getByRole("link", { name: "להצעה להמשך" })).toHaveAttribute("href", "/offer");
   await axe(page);
   await expectReflowAndTargets(page);
   await ctx.close();
@@ -42,7 +43,7 @@ test("not completed: summary without the share button; offer expired falls back 
   const { ctx, page } = await open(browser, s, EXPIRED, "/today");
   await expect(page.getByRole("button", { name: "שתפו" })).toHaveCount(0);
   await expect(page.locator(".t-sum-days")).toContainText("1, 2");
-  await expect(page.getByRole("heading", { level: 2, name: "פגישת זום אישית" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "יסודות היוגה" })).toHaveCount(0);
   await axe(page);
   await ctx.close();
 });

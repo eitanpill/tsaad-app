@@ -145,11 +145,11 @@ test.describe("server B (day 14 live at 20:00, 48h window)", () => {
     await ctx.close();
   });
 
-  test("offer open: 'three options' and three cards", async ({ browser }) => {
+  test("offer open: only the Yesodot card (19.12.2026)", async ({ browser }) => {
     await seed([]);
     const { ctx, page } = await open(browser, s, "2026-12-15T10:00:00+02:00", "/offer");
-    await expect(page.getByText("שלוש אפשרויות. אפשר לבחור אחת, או לא לבחור.")).toBeVisible();
-    await expect(page.locator("section.t-ofr")).toHaveCount(3);
+    await expect(page.getByText("למי שרוצה להמשיך איתי: מסלול יסודות היוגה, במחיר מיוחד למשתתפי האתגר.")).toBeVisible();
+    await expect(page.locator("section.t-ofr")).toHaveCount(1);
     await full(page, "after-offer-open");
     await ctx.close();
   });

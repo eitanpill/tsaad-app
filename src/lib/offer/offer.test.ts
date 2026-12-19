@@ -108,9 +108,10 @@ describe("offerGate (/go/[offer])", () => {
     expect(offerGate("challenge", { ...base, now: open, loggedIn: false })).toBeNull();
     expect(offerGate("challenge", { ...base, now: open, registrationClosed: true })).toBe("/tsaad");
   });
-  it("session and bundle need a login and the open day-14 window", () => {
+  it("session and bundle are no longer offered (19.12.2026): always back to /offer, even in the window", () => {
     expect(offerGate("session", { ...base, now: open, loggedIn: false })).toBe("/login");
-    expect(offerGate("session", { ...base, now: open })).toBeNull();
+    expect(offerGate("session", { ...base, now: open })).toBe("/offer");
+    expect(offerGate("bundle", { ...base, now: open })).toBe("/offer");
     expect(offerGate("bundle", { ...base, now: at("2026-12-10T10:00:00+02:00") })).toBe("/offer");
     expect(offerGate("bundle", { ...base, now: at("2026-12-17T10:00:00+02:00") })).toBe("/offer");
   });
