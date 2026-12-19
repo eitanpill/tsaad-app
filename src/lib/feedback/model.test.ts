@@ -75,6 +75,8 @@ describe("parseFeedbackForm", () => {
   it("trims text, treats blank as null and enforces the length limits", () => {
     expect(parse({ hard: "  קשה  " })).toMatchObject({ answers: { hard: "קשה" } });
     expect(parse({ hard: "   " })).toMatchObject({ answers: { hard: null } });
+    expect(parse({ hard: "a\u0000b" })).toMatchObject({ answers: { hard: "ab" } });
+    expect(parse({ hard: "\u0000 " })).toMatchObject({ answers: { hard: null } });
     expect(parse({ hard: "א".repeat(2000) }).ok).toBe(true);
     expect(parse({ hard: "א".repeat(2001) }).ok).toBe(false);
     expect(parse({ takeaway: "א".repeat(2001) }).ok).toBe(false);

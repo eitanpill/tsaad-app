@@ -214,7 +214,7 @@ export function FeedbackForm({ initial }: { initial: FeedbackAnswers | null }) {
         </p>
       </div>
 
-      <fieldset className="fb-group">
+      <fieldset className="fb-group" aria-describedby={`${uid}-nps-ends`}>
         <legend>
           {Q.recommend.legend} <span className="fb-opt">{copy.feedback.optional}</span>
         </legend>
@@ -226,9 +226,9 @@ export function FeedbackForm({ initial }: { initial: FeedbackAnswers | null }) {
             </label>
           ))}
         </div>
-        <p className="fb-ends" aria-hidden="true">
-          <span>{Q.recommend.low}</span>
-          <span>{Q.recommend.high}</span>
+        <p className="fb-ends" id={`${uid}-nps-ends`}>
+          <span>{`0 = ${Q.recommend.low}`}</span>
+          <span>{`10 = ${Q.recommend.high}`}</span>
         </p>
       </fieldset>
 

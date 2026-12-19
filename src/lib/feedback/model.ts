@@ -72,7 +72,11 @@ const intIn = (min: number, max: number) =>
 
 const text = (max: number) =>
   z.preprocess(
-    (v) => (blank(v) ? null : typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : v),
+    // NUL is dropped: Postgres text rejects it, and the whole save would fail.
+    (v) => {
+      const s = typeof v === "string" ? v.replace(/\r\n/g, "\n").replace(/\u0000/g, "").trim() : v;
+      return blank(s) ? null : s;
+    },
     z.string().max(max).nullable(),
   );
 

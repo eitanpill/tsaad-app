@@ -49,7 +49,9 @@ export async function saveFeedbackAction(_prev: FeedbackState, formData: FormDat
     await saveFeedback(db, user.userId, parsed.answers);
     logger.info("feedback saved", { userId: user.userId });
   } catch (e) {
-    logger.error("saveFeedbackAction failed", { error: e });
+    // DrizzleQueryError's message carries the query params (the free-text answers): log only the driver error under it.
+    const error = e instanceof Error && "params" in e ? (e.cause ?? { name: e.name }) : e;
+    logger.error("saveFeedbackAction failed", { error });
     return { error: "generic" };
   }
   return { done: true };
