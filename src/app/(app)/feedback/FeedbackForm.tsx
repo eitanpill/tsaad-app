@@ -9,6 +9,7 @@ import {
   FEEDBACK_FIELDS as F,
   FEEDBACK_HELPED,
   FEEDBACK_LIMITS,
+  FEEDBACK_CLUB_INTEREST,
   FEEDBACK_NEXT_STEPS,
   type FeedbackAnswers,
 } from "@/lib/feedback/model";
@@ -28,6 +29,7 @@ type Values = {
   takeaway: string;
   recommend: string;
   nextStep: string;
+  clubInterest: string;
   testimonial: string;
   consent: boolean;
 };
@@ -40,6 +42,7 @@ const toValues = (a: FeedbackAnswers | null): Values => ({
   takeaway: a?.takeaway ?? "",
   recommend: a?.recommend != null ? String(a.recommend) : "",
   nextStep: a?.nextStep ?? "",
+  clubInterest: a?.clubInterest ?? "",
   testimonial: a?.testimonial ?? "",
   consent: a?.testimonialConsent ?? false,
 });
@@ -241,6 +244,20 @@ export function FeedbackForm({ initial }: { initial: FeedbackAnswers | null }) {
             <label key={k} className="fb-chip">
               <input type="radio" name={F.nextStep} value={k} checked={v.nextStep === k} onChange={() => set("nextStep", k)} />
               <span>{Q.nextStep.options[k]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="fb-group">
+        <legend>
+          {Q.clubInterest.legend} <span className="fb-opt">{copy.feedback.optional}</span>
+        </legend>
+        <div className="fb-chips fb-chips--col">
+          {FEEDBACK_CLUB_INTEREST.map((k) => (
+            <label key={k} className="fb-chip">
+              <input type="radio" name={F.clubInterest} value={k} checked={v.clubInterest === k} onChange={() => set("clubInterest", k)} />
+              <span>{Q.clubInterest.options[k]}</span>
             </label>
           ))}
         </div>

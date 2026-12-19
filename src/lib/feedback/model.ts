@@ -20,6 +20,9 @@ export type FeedbackHelped = (typeof FEEDBACK_HELPED)[number];
 export const FEEDBACK_NEXT_STEPS = ["yesodot", "another_challenge", "not_sure"] as const;
 export type FeedbackNextStep = (typeof FEEDBACK_NEXT_STEPS)[number];
 
+export const FEEDBACK_CLUB_INTEREST = ["yes", "maybe", "no"] as const;
+export type FeedbackClubInterest = (typeof FEEDBACK_CLUB_INTEREST)[number];
+
 export const FEEDBACK_LIMITS = { hard: 2000, takeaway: 2000, testimonial: 1000 } as const;
 
 /** שמות השדות בטופס. */
@@ -31,6 +34,7 @@ export const FEEDBACK_FIELDS = {
   takeaway: "takeaway",
   recommend: "recommend",
   nextStep: "nextStep",
+  clubInterest: "clubInterest",
   testimonial: "testimonial",
   consent: "testimonialConsent",
 } as const;
@@ -45,6 +49,7 @@ export type FeedbackAnswers = {
   takeaway: string | null;
   recommend: number | null;
   nextStep: FeedbackNextStep | null;
+  clubInterest: FeedbackClubInterest | null;
   testimonial: string | null;
   testimonialConsent: boolean;
 };
@@ -57,6 +62,7 @@ export type FeedbackInput = {
   takeaway: unknown;
   recommend: unknown;
   nextStep: unknown;
+  clubInterest: unknown;
   testimonial: unknown;
   testimonialConsent: unknown;
 };
@@ -88,6 +94,7 @@ const schema = z.object({
   takeaway: text(FEEDBACK_LIMITS.takeaway),
   recommend: intIn(0, 10),
   nextStep: z.preprocess((v) => (blank(v) ? null : v), z.enum(FEEDBACK_NEXT_STEPS).nullable()),
+  clubInterest: z.preprocess((v) => (blank(v) ? null : v), z.enum(FEEDBACK_CLUB_INTEREST).nullable()),
   testimonial: text(FEEDBACK_LIMITS.testimonial),
   testimonialConsent: z.preprocess((v) => v === "on", z.boolean()),
 });
@@ -115,6 +122,7 @@ export function parseFeedbackForm(
       takeaway: d.takeaway,
       recommend: d.recommend,
       nextStep: d.nextStep,
+      clubInterest: d.clubInterest,
       testimonial: d.testimonial,
       testimonialConsent: d.testimonial !== null && d.testimonialConsent,
     },
@@ -134,6 +142,7 @@ export type FeedbackRow = {
   appEase: number | null;
   recommend: number | null;
   nextStep: string | null;
+  clubInterest: string | null;
 };
 
 export type FeedbackSummary = {
@@ -144,6 +153,7 @@ export type FeedbackSummary = {
   nps: { score: number; promoters: number; passives: number; detractors: number; answered: number } | null;
   helped: Record<FeedbackHelped, number>;
   nextStep: Record<FeedbackNextStep, number>;
+  clubInterest: Record<FeedbackClubInterest, number>;
 };
 
 const avg = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -151,10 +161,12 @@ const avg = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a 
 export function summarize(rows: readonly FeedbackRow[]): FeedbackSummary {
   const helped = Object.fromEntries(FEEDBACK_HELPED.map((k) => [k, 0])) as Record<FeedbackHelped, number>;
   const nextStep = Object.fromEntries(FEEDBACK_NEXT_STEPS.map((k) => [k, 0])) as Record<FeedbackNextStep, number>;
+  const clubInterest = Object.fromEntries(FEEDBACK_CLUB_INTEREST.map((k) => [k, 0])) as Record<FeedbackClubInterest, number>;
   const recs: number[] = [];
   for (const r of rows) {
     for (const k of new Set(r.helped)) if (k in helped) helped[k as FeedbackHelped]++;
     if (r.nextStep && r.nextStep in nextStep) nextStep[r.nextStep as FeedbackNextStep]++;
+    if (r.clubInterest && r.clubInterest in clubInterest) clubInterest[r.clubInterest as FeedbackClubInterest]++;
     if (r.recommend !== null) recs.push(r.recommend);
   }
   const promoters = recs.filter((n) => n >= 9).length;
@@ -174,6 +186,7 @@ export function summarize(rows: readonly FeedbackRow[]): FeedbackSummary {
       : null,
     helped,
     nextStep,
+    clubInterest,
   };
 }
 
@@ -205,6 +218,7 @@ export function feedbackCsv(
     takeaway: string | null;
     recommend: number | null;
     nextStep: string | null;
+    clubInterest: string | null;
     testimonial: string | null;
     testimonialConsent: boolean;
   }>,
@@ -212,6 +226,7 @@ export function feedbackCsv(
     headers: readonly string[];
     helped: Record<string, string>;
     nextStep: Record<string, string>;
+    clubInterest: Record<string, string>;
     yes: string;
     no: string;
   },
@@ -232,6 +247,7 @@ export function feedbackCsv(
         e.takeaway,
         e.recommend,
         e.nextStep ? (labels.nextStep[e.nextStep] ?? e.nextStep) : null,
+        e.clubInterest ? (labels.clubInterest[e.clubInterest] ?? e.clubInterest) : null,
         e.testimonial,
         e.testimonial ? (e.testimonialConsent ? labels.yes : labels.no) : null,
       ]),

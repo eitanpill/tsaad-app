@@ -442,6 +442,7 @@ export const copy = {
       },
       helped: { heading: "מה הכי עזר", caption: "בחירה מרובה" },
       nextStep: { heading: "מה רוצים בהמשך" },
+      clubInterest: { heading: "מועדון יוגיט: הייתם מצטרפים?" },
       item: {
         col: "פריט",
         n: "כמה",
@@ -456,6 +457,7 @@ export const copy = {
         takeaway: "ייקחו הלאה",
         recommend: "המלצה (0–10)",
         nextStep: "בהמשך",
+        clubInterest: "מועדון",
         testimonial: "ציטוט",
         consent: "הסכמה לשיתוף",
         date: "תאריך",
@@ -840,6 +842,15 @@ export const copy = {
           yesodot: "יסודות",
           another_challenge: "עוד אתגר כזה",
           not_sure: "עוד לא יודעים",
+        },
+      },
+      clubInterest: {
+        legend:
+          "אם היה מועדון של יוגיט, עם 2–3 תרגולים בשבוע של 15–20 דקות, וגם טיפים, הסברים ומפגשים חיים, בעלות של כ־90 ₪ לחודש, הייתם מצטרפים?",
+        options: {
+          yes: "כן, בשמחה",
+          maybe: "אולי, תלוי בפרטים",
+          no: "לא כרגע",
         },
       },
       testimonial: {

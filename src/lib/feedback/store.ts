@@ -3,9 +3,11 @@ import { eq } from "drizzle-orm";
 import { feedbackResponses } from "@/db/schema";
 import type { Db } from "@/db";
 import {
+  FEEDBACK_CLUB_INTEREST,
   FEEDBACK_HELPED,
   FEEDBACK_NEXT_STEPS,
   type FeedbackAnswers,
+  type FeedbackClubInterest,
   type FeedbackHelped,
   type FeedbackNextStep,
 } from "./model";
@@ -23,6 +25,9 @@ export async function getFeedback(db: Pick<Db, "select">, userId: string): Promi
     takeaway: r.takeaway,
     recommend: r.recommend,
     nextStep: (FEEDBACK_NEXT_STEPS as readonly string[]).includes(r.nextStep ?? "") ? (r.nextStep as FeedbackNextStep) : null,
+    clubInterest: (FEEDBACK_CLUB_INTEREST as readonly string[]).includes(r.clubInterest ?? "")
+      ? (r.clubInterest as FeedbackClubInterest)
+      : null,
     testimonial: r.testimonial,
     testimonialConsent: r.testimonialConsent,
   };
@@ -47,6 +52,7 @@ export async function saveFeedback(db: Pick<Db, "insert">, userId: string, a: Fe
     takeaway: a.takeaway,
     recommend: a.recommend,
     nextStep: a.nextStep,
+    clubInterest: a.clubInterest,
     testimonial: a.testimonial,
     testimonialConsent: a.testimonialConsent,
   };

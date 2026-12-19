@@ -6,7 +6,7 @@ import { getDb } from "@/db";
 import { verifySession } from "@/lib/auth/dal";
 import { loadFeedbackEntries, type FeedbackEntry } from "@/lib/admin/feedback";
 import { mailtoHref, telHref, whatsappHref } from "@/lib/admin/progress-model";
-import { FEEDBACK_HELPED, FEEDBACK_NEXT_STEPS, summarize } from "@/lib/feedback/model";
+import { FEEDBACK_CLUB_INTEREST, FEEDBACK_HELPED, FEEDBACK_NEXT_STEPS, summarize } from "@/lib/feedback/model";
 import { fill } from "@/lib/format";
 import { isAdminUsername } from "@/lib/stats/admin";
 import "../stats/stats.css";
@@ -120,6 +120,26 @@ export default async function AdminFeedbackPage({ searchParams }: Props) {
         </table>
       </section>
 
+      <section aria-labelledby="fbk-club-h">
+        <h2 id="fbk-club-h">{G.clubInterest.heading}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{G.item.col}</th>
+              <th scope="col">{G.item.n}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FEEDBACK_CLUB_INTEREST.map((k) => (
+              <tr key={k}>
+                <th scope="row">{Q.clubInterest.options[k]}</th>
+                <td>{sum.clubInterest[k]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
       <section aria-labelledby="fbk-list-h">
         <h2 id="fbk-list-h">{G.list.heading}</h2>
         <p className="adm-lead" role="status">
@@ -163,6 +183,8 @@ function Response({ e, fmt }: { e: FeedbackEntry; fmt: Intl.DateTimeFormat }) {
         <dd>{e.recommend === null ? none : e.recommend}</dd>
         <dt>{G.cols.nextStep}</dt>
         <dd>{e.nextStep ? (Q.nextStep.options[e.nextStep as keyof typeof Q.nextStep.options] ?? e.nextStep) : none}</dd>
+        <dt>{G.cols.clubInterest}</dt>
+        <dd>{e.clubInterest ? (Q.clubInterest.options[e.clubInterest as keyof typeof Q.clubInterest.options] ?? e.clubInterest) : none}</dd>
         <dt>{G.cols.hard}</dt>
         <dd className="fbk-q">{e.hard ?? none}</dd>
         <dt>{G.cols.takeaway}</dt>
