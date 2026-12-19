@@ -7,6 +7,7 @@ import { rowsOf } from "@/lib/auth/sql";
 import { dayDate, dayStatusAt, isDayUnlocked, makeSchedule } from "@/lib/days";
 import { inCohort, listCohortStarts, openCohortStart, runPerCohort, type CohortFilter } from "@/lib/cohort";
 import { liveInputsFor } from "@/lib/live/config";
+import type { LiveDay } from "@/lib/live/model";
 import { localDate, localMinutes } from "@/lib/time/zone";
 import { logger, type Logger } from "@/lib/logger";
 import { getGhlConfig, type GhlConfig } from "@/lib/ghl/config";
@@ -122,7 +123,7 @@ const MORNING_LIVE_BEFORE = "12:00";
 export function hasMorningLive(day: number, config: Pick<AppConfig, "env">, cohortStart?: string): boolean {
   if (!(LIVE.sessionDays as readonly number[]).includes(day)) return false;
   // שעת הלייב של המחזור (LIVE_TIME_DAYn_YYYYMMDD, אחרת הכללית).
-  const time = liveInputsFor(config.env, cohortStart)[day as 0 | 7 | 14].time;
+  const time = liveInputsFor(config.env, cohortStart)[day as LiveDay].time;
   return !!time && time < MORNING_LIVE_BEFORE;
 }
 

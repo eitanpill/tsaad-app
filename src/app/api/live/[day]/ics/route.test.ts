@@ -15,6 +15,7 @@ vi.mock("@/config", () => ({
     env: {
       APP_ORIGIN: "https://app.example.test",
       LIVE_TIME_DAY14: "20:00",
+      LIVE_TIME_DAY7: "07:30",
       LIVE_TIME_DAY0: "19:00",
       LIVE_TIME_DAY0_20270111: "18:00",
     },
@@ -32,11 +33,15 @@ describe("GET /api/live/[day]/ics with per-participant cohorts", () => {
   it("requires a session", async () => {
     expect((await get("14")).status).toBe(401);
   });
-  it("a December participant gets December's day-14 date even though START_DATE is January", async () => {
+  it("a December participant gets December's day-7 date even though START_DATE is January", async () => {
     h.user = { userId: "u1", startDate: "2026-12-07" };
-    const r = await get("14");
+    const r = await get("7");
     expect(r.status).toBe(200);
-    expect(await r.text()).toContain("DTSTART:20261220T180000Z"); // 20:00 Israel (UTC+2) on 20.12.2026
+    expect(await r.text()).toContain("DTSTART:20261213T053000Z"); // 07:30 Israel (UTC+2) on 13.12.2026
+  });
+  it("day 14 has no live since 19.12.2026: 404 even when LIVE_TIME_DAY14 is set", async () => {
+    h.user = { userId: "u1", startDate: "2026-12-07" };
+    expect((await get("14")).status).toBe(404);
   });
   it("a January participant gets January's day 0 with the cohort's own time (18:00 override)", async () => {
     h.user = { userId: "u2", startDate: "2027-01-11" };

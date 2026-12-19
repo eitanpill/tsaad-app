@@ -106,10 +106,10 @@ test.describe("server A", () => {
     await ctx.close();
   });
 
-  test("day 14 morning: the offer tile says it opens after the closing live", async ({ browser }) => {
+  test("day 14 morning without offer settings: the offer tile says it appears on day 14", async ({ browser }) => {
     await seed(habits([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]));
     const { ctx, page } = await open(browser, s, TT.day14Morning, "/today");
-    await expect(page.locator(".t-entry h2")).toHaveText("ההצעה תופיע כאן אחרי מפגש הסיום");
+    await expect(page.locator(".t-entry h2")).toHaveText("ההצעה תופיע כאן ביום 14");
     await expect(page.getByText("ביום 14", { exact: false }).first()).toBeVisible();
     // last day: no "you can continue until day 14"
     await expect(page.locator(".t-progress-note")).toHaveCount(0);
@@ -134,8 +134,8 @@ test.describe("server B (day 14 live at 20:00, 48h window)", () => {
     s = await createUser(browser, "polb");
   });
 
-  test("day 14 after the live: greeting instead of 'there is a live today', no invite, no 'continue until day 14'", async ({ browser }) => {
-    await seed([...habits([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14]), [14, "live"]]);
+  test("day 14 evening (recorded day): greeting, no 'there is a live today', no invite, no 'continue until day 14'", async ({ browser }) => {
+    await seed(habits([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14]));
     const { ctx, page } = await open(browser, s, TT.day14Late, "/today");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ערב טוב, בדיקה");
     await expect(page.getByText("היום יש מפגש לייב עם אביטל")).toHaveCount(0);

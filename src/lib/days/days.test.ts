@@ -124,8 +124,12 @@ describe("cup", () => {
     expect(stepsFor(3, ["habit", "move"])).toBe(2);
     expect(stepsFor(3, ["habit", "move", "meditate"])).toBe(3);
   });
-  it("live days (7, 14): habit + live, live counts as two", () => {
-    for (const d of [7, 14]) {
+  it("day 14 is a recorded day (19.12.2026): habit, move and meditate, no live", () => {
+    expect(actionsForDay(14)).toEqual(["habit", "move", "meditate"]);
+    expect(stepsFor(14, ["live"])).toBe(0);
+  });
+  it("live day 7: habit + live, live counts as two", () => {
+    for (const d of [7]) {
       expect(actionsForDay(d)).toEqual(["habit", "live"]);
       expect(stepsFor(d, ["live"])).toBe(2);
       expect(stepsFor(d, ["habit"])).toBe(1);

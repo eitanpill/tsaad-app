@@ -115,38 +115,46 @@ describe.skipIf(!runIntegration)("per-participant cohorts (integration)", () => 
       expect(r).toMatchObject({ mode: "live", day: 11, claimed: 1 });
     });
 
-    it("a cohort whose live is in the morning replaces only its own morning reminder (cohort-specific LIVE_TIME_DAY14)", async () => {
-      // 2026-12-20 is day 14 for the December cohort; its live is at 09:00 (override), the generic one is in the evening
+    it("a cohort whose live is in the morning replaces only its own morning reminder (cohort-specific LIVE_TIME_DAY7)", async () => {
+      // 2026-12-13 is day 7 for the December cohort; its live is at 07:30 (override), the generic one is in the evening
       const dec = await mkUser(DEC);
-      const dec14 = await mkUser("2026-12-13"); // day 8 on the same date, not a live day
+      const other = await mkUser("2026-12-10"); // day 4 on the same date, not a live day
       const { sender } = capture();
-      const config = buildConfig({ START_DATE: JAN, REMINDERS_ENABLED: "true", LIVE_TIME_DAY14: "20:00", [`LIVE_TIME_DAY14_${DEC.replaceAll("-", "")}`]: "09:00" });
-      const r = await runReminders({ db, config, sender, now: d("2026-12-20T07:45:00+02:00") });
-      expect(r).toMatchObject({ mode: "live", day: 8, claimed: 1 });
+      const config = buildConfig({ START_DATE: JAN, REMINDERS_ENABLED: "true", LIVE_TIME_DAY7: "20:00", [`LIVE_TIME_DAY7_${DEC.replaceAll("-", "")}`]: "07:30" });
+      const r = await runReminders({ db, config, sender, now: d("2026-12-13T07:45:00+02:00") });
+      expect(r).toMatchObject({ mode: "live", day: 4, claimed: 1 });
       expect(await logRows(dec.id)).toEqual([]); // morning live day: the live reminder replaces the daily one
-      expect((await logRows(dec14.id)).map((x) => x.channel)).toEqual(["push"]);
+      expect((await logRows(other.id)).map((x) => x.channel)).toEqual(["push"]);
+    });
+    it("day 14 is recorded since 19.12.2026: a morning LIVE_TIME_DAY14 no longer replaces its morning reminder", async () => {
+      const dec = await mkUser(DEC);
+      const { sender } = capture();
+      const config = buildConfig({ START_DATE: JAN, REMINDERS_ENABLED: "true", LIVE_TIME_DAY14: "07:30" });
+      const r = await runReminders({ db, config, sender, now: d("2026-12-20T07:45:00+02:00") });
+      expect(r).toMatchObject({ mode: "live", day: 14, claimed: 1 });
+      expect((await logRows(dec.id)).map((x) => x.channel)).toEqual(["push"]);
     });
   });
 
   describe("live reminders: each cohort has its own live times", () => {
-    const ENV = { START_DATE: JAN, REMINDERS_ENABLED: "true", LIVE_TIME_DAY14: "20:00", LIVE_TIME_DAY0_20270111: "19:00" };
+    const ENV = { START_DATE: JAN, REMINDERS_ENABLED: "true", LIVE_TIME_DAY7: "20:00", LIVE_TIME_DAY0_20270111: "19:00" };
 
-    it("December day 14 and January day 0 are reminded on their own dates, never each other", async () => {
+    it("December day 7 and January day 0 are reminded on their own dates, never each other", async () => {
       const dec = await mkUser(DEC);
       const jan = await mkUser(JAN);
       const config = buildConfig(ENV);
 
       const a = capture();
-      const decRun = await runLiveReminders({ db, config, sender: a.sender, now: d("2026-12-20T19:20:00+02:00") });
-      expect(decRun).toMatchObject({ mode: "live", day: 14, claimed: 1, sent: 1 });
+      const decRun = await runLiveReminders({ db, config, sender: a.sender, now: d("2026-12-13T19:20:00+02:00") });
+      expect(decRun).toMatchObject({ mode: "live", day: 7, claimed: 1, sent: 1 });
       expect(await logRows(jan.id)).toEqual([]);
-      expect(await logRows(dec.id)).toEqual([{ channel: "live_push", date: "2026-12-20", status: "sent" }]);
+      expect(await logRows(dec.id)).toEqual([{ channel: "live_push", date: "2026-12-13", status: "sent" }]);
 
       const b = capture();
       const janRun = await runLiveReminders({ db, config, sender: b.sender, now: d("2027-01-10T18:20:00+02:00") });
       expect(janRun).toMatchObject({ mode: "live", day: 0, claimed: 1, sent: 1 });
       expect(await logRows(jan.id)).toEqual([{ channel: "live_push", date: "2027-01-10", status: "sent" }]);
-      expect((await logRows(dec.id)).map((x) => x.date)).toEqual(["2026-12-20"]);
+      expect((await logRows(dec.id)).map((x) => x.date)).toEqual(["2026-12-13"]);
 
       // no double send on the next cron run
       const c = capture();
@@ -156,15 +164,15 @@ describe.skipIf(!runIntegration)("per-participant cohorts (integration)", () => 
 
     it("the cohort override decides the time: with the generic 20:00 the window is not open at 19:20, with the December override 19:30 it is", async () => {
       const dec = await mkUser(DEC);
-      const generic = await runLiveReminders({ db, config: buildConfig({ ...ENV, LIVE_TIME_DAY14: "21:00" }), sender: capture().sender, now: d("2026-12-20T19:20:00+02:00") });
+      const generic = await runLiveReminders({ db, config: buildConfig({ ...ENV, LIVE_TIME_DAY7: "21:00" }), sender: capture().sender, now: d("2026-12-13T19:20:00+02:00") });
       expect(generic).toMatchObject({ mode: "skipped", skipped: "no_live_in_window" });
       const over = await runLiveReminders({
         db,
-        config: buildConfig({ ...ENV, LIVE_TIME_DAY14: "21:00", LIVE_TIME_DAY14_20261207: "20:00" }),
+        config: buildConfig({ ...ENV, LIVE_TIME_DAY7: "21:00", LIVE_TIME_DAY7_20261207: "20:00" }),
         sender: capture().sender,
-        now: d("2026-12-20T19:20:00+02:00"),
+        now: d("2026-12-13T19:20:00+02:00"),
       });
-      expect(over).toMatchObject({ mode: "live", day: 14, claimed: 1 });
+      expect(over).toMatchObject({ mode: "live", day: 7, claimed: 1 });
       expect((await logRows(dec.id)).map((x) => x.channel)).toEqual(["live_push"]);
     });
   });

@@ -48,7 +48,6 @@ describe("liveSession without a time (nothing is invented)", () => {
   it("passes only once its day is over (the next day opened)", () => {
     expect(liveSession(7, at("2026-12-08T04:59:00+02:00"), schedule, {}).state).toBe("before");
     expect(liveSession(7, at("2026-12-08T05:00:00+02:00"), schedule, {}).state).toBe("passed");
-    expect(liveSession(14, at("2026-12-15T05:00:00+02:00"), schedule, {}).state).toBe("passed");
   });
   it("without a schedule everything is before", () => {
     expect(liveSession(7, at("2026-12-07T19:30:00+02:00"), null, IN)).toMatchObject({ state: "before", startsAt: null, joinUrl: null });
@@ -63,8 +62,8 @@ describe("focus and next change", () => {
   const inputs = { 0: {}, 7: IN, 14: { time: "19:30" } };
   it("focuses the first session that has not passed, else the last", () => {
     expect(focusSession(liveSessions(at("2026-12-03T10:00:00+02:00"), schedule, inputs)).day).toBe(7);
-    expect(focusSession(liveSessions(at("2026-12-09T10:00:00+02:00"), schedule, inputs)).day).toBe(14);
-    expect(focusSession(liveSessions(at("2026-12-20T10:00:00+02:00"), schedule, inputs)).day).toBe(14);
+    expect(focusSession(liveSessions(at("2026-12-09T10:00:00+02:00"), schedule, inputs)).day).toBe(7);
+    expect(focusSession(liveSessions(at("2026-12-20T10:00:00+02:00"), schedule, inputs)).day).toBe(7);
   });
   it("reports the earliest upcoming boundary", () => {
     const s = liveSessions(at("2026-12-07T10:00:00+02:00"), schedule, inputs);
@@ -94,8 +93,6 @@ describe("time zone: Asia/Jerusalem is DST-aware", () => {
     const s = makeSchedule("2026-10-20");
     // day 7 = 2026-10-26, after the change (+02:00)
     expect(liveSession(7, at("2026-10-20T10:00:00+03:00"), s, IN).startsAt?.toISOString()).toBe("2026-10-26T18:00:00.000Z");
-    // day 14 = 2026-11-02, also after the change
-    expect(liveSession(14, at("2026-10-20T10:00:00+03:00"), s, { time: "19:30" }).startsAt?.toISOString()).toBe("2026-11-02T17:30:00.000Z");
   });
 });
 
@@ -130,8 +127,8 @@ describe("ics", () => {
 });
 
 describe("day 0: the opening session (the calendar day before START_DATE)", () => {
-  it("lists the three sessions in order, and the cup live days stay 7 and 14", () => {
-    expect([...LIVE_DAYS]).toEqual([0, 7, 14]);
+  it("lists the sessions in order (day 14 is recorded since 19.12.2026)", () => {
+    expect([...LIVE_DAYS]).toEqual([0, 7]);
   });
   it("derives its date from START_DATE: the day before", () => {
     expect(liveDate(0, schedule)).toBe("2026-11-30");

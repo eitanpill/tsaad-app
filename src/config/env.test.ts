@@ -101,7 +101,7 @@ describe("buildConfig", () => {
     expect(Object.isFrozen(c.env)).toBe(true);
     expect(c.challenge.totalDays).toBe(14);
     expect(c.challenge.daysToComplete).toBe(12);
-    expect([...c.challenge.liveDays]).toEqual([7, 14]);
+    expect([...c.challenge.liveDays]).toEqual([7]);
     expect(c.unlockTime).toBe("05:00");
     expect(c.reminderTime).toBe("07:30");
     expect(c.startDate).toBe("2026-12-01");

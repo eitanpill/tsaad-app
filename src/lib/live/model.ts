@@ -3,8 +3,8 @@ import { dayDate, dayStatusAt, type Schedule } from "@/lib/days";
 import { addDays, zonedTimeToInstant } from "@/lib/time/zone";
 
 /** ללא server-only: מודל טהור שנבדק עם שעון מדומה. הקישור והשעה מגיעים מהתצורה (lib/live/config.ts); אין ערכי ברירת מחדל. */
-export type LiveDay = 0 | 7 | 14;
-/** שלושת המפגשים לפי הסדר: 0 (פתיחה, היום שלפני START_DATE), 7, 14. ימי הלייב שנספרים בכוס הם רק CHALLENGE.liveDays. */
+export type LiveDay = 0 | 7;
+/** המפגשים לפי הסדר: 0 (פתיחה, היום שלפני START_DATE), 7. יום 14 מוקלט (19.12.2026). ימי הלייב שנספרים בכוס הם רק CHALLENGE.liveDays. */
 export const LIVE_DAYS = LIVE.sessionDays as readonly LiveDay[];
 export const OPENING_DAY = 0 satisfies LiveDay;
 

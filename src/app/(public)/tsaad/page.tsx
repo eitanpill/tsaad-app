@@ -106,7 +106,7 @@ export default async function LandingPage() {
     schedule && day0 && now.getTime() < zonedTimeToInstant(addDays(day0, 1), "00:00", schedule.timeZone).getTime()
       ? fill(L.price.refund, { day0Date: formatHeDate(day0, { weekday: true }) })
       : null;
-  const lives = [L.lives.day0, L.lives.day7, L.lives.day14] as const;
+  const lives = [L.lives.day0, L.lives.day7] as const;
   const links = socialLinks();
   const times = timeTokens();
   // פיקסל מטא: רק כשהוגדר META_PIXEL_ID תקין (ה־CSP של הדף הזה נפתח למטא באותו תנאי, ב־src/proxy.ts).

@@ -166,15 +166,15 @@ describe.skipIf(!runIntegration)("live reminders (integration)", () => {
       expect((await runLiveReminders({ db, config, sender, now: d("2026-12-07T19:00:00+02:00") })).sent).toBe(1);
     });
 
-    it("day 14 uses its own time and its own date row", async () => {
+    it("day 14 has no live since 19.12.2026: no reminder even with LIVE_TIME_DAY14 set", async () => {
       await mkUser({ subs: 1 });
       const { sender, sent } = fakeSender();
       const config = buildConfig({ ...LIVE_ENV, REMINDERS_ENABLED: "true" });
       await runLiveReminders({ db, config, sender, now: IN_WINDOW });
       const r = await runLiveReminders({ db, config, sender, now: d("2026-12-14T18:45:00+02:00") });
-      expect(r).toMatchObject({ day: 14, sent: 1 });
-      expect(sent.map((s) => JSON.parse(s.payload).tag)).toEqual(["live-7", "live-14"]);
-      expect(await count("reminder_log", sql`channel = 'live_push' and date = '2026-12-14'`)).toBe(1);
+      expect(r).toMatchObject({ mode: "skipped", skipped: "no_live_in_window" });
+      expect(sent.map((s) => JSON.parse(s.payload).tag)).toEqual(["live-7"]);
+      expect(await count("reminder_log", sql`channel = 'live_push' and date = '2026-12-14'`)).toBe(0);
     });
 
     it("sends nothing when the live time is not configured", async () => {
@@ -334,15 +334,15 @@ describe.skipIf(!runIntegration)("live reminders (integration)", () => {
       expect(await count("reminder_log")).toBe(0);
     });
 
-    it("does not collide with day 7 or day 14: three separate rows, three sends", async () => {
+    it("does not collide with day 7: separate rows and sends (day 14 has no live since 19.12.2026)", async () => {
       await mkUser({ subs: 1 });
       const { sender, sent } = fakeSender();
       const config = buildConfig({ ...DAY0_ENV, REMINDERS_ENABLED: "true" });
       await runLiveReminders({ db, config, sender, now: DAY0_WINDOW });
       await runLiveReminders({ db, config, sender, now: IN_WINDOW });
       await runLiveReminders({ db, config, sender, now: d("2026-12-14T18:45:00+02:00") });
-      expect(sent.map((x) => JSON.parse(x.payload).tag)).toEqual(["live-0", "live-7", "live-14"]);
-      expect(await count("reminder_log", sql`channel = 'live_push'`)).toBe(3);
+      expect(sent.map((x) => JSON.parse(x.payload).tag)).toEqual(["live-0", "live-7"]);
+      expect(await count("reminder_log", sql`channel = 'live_push'`)).toBe(2);
       expect(await count("reminder_log", sql`channel = 'live_push' and date = '2026-11-30'`)).toBe(1);
     });
 

@@ -10,21 +10,21 @@ const inputs = { liveTime: "20:00", windowHours: 48 };
 const at = (s: string) => new Date(s);
 
 describe("offerState (server clock)", () => {
-  it("is not yet before the day-14 live ends, with the opening time as the next change", () => {
-    const s = offerState(at("2026-12-14T20:30:00+02:00"), schedule, inputs);
+  it("is not yet before day 14 opens, with the day-14 unlock as the next change", () => {
+    const s = offerState(at("2026-12-14T04:30:00+02:00"), schedule, inputs);
     expect(s).toMatchObject({ state: "notYet" });
-    expect(s.nextChange?.toISOString()).toBe("2026-12-14T19:00:00.000Z");
+    expect(s.nextChange?.toISOString()).toBe("2026-12-14T03:00:00.000Z");
     expect(offerState(at("2026-12-01T10:00:00+02:00"), schedule, inputs).state).toBe("notYet");
   });
-  it("opens exactly when the live ends and closes OFFER_WINDOW_HOURS later (no countdown, only a deadline)", () => {
+  it("opens when day 14 opens (recorded day, 19.12.2026) and closes OFFER_WINDOW_HOURS after the LIVE_TIME_DAY14 anchor (unchanged deadline)", () => {
     const open = offerState(at("2026-12-14T21:00:00+02:00"), schedule, inputs);
     expect(open.state).toBe("open");
     if (open.state !== "open") throw new Error();
-    expect(open.opensAt.toISOString()).toBe("2026-12-14T19:00:00.000Z");
+    expect(open.opensAt.toISOString()).toBe("2026-12-14T03:00:00.000Z");
     expect(open.deadline.toISOString()).toBe("2026-12-16T19:00:00.000Z");
     expect(open.hours).toBe(48);
-    expect(offerState(new Date("2026-12-14T18:59:59.999Z"), schedule, inputs).state).toBe("notYet");
-    expect(offerState(new Date("2026-12-14T19:00:00.000Z"), schedule, inputs).state).toBe("open");
+    expect(offerState(new Date("2026-12-14T02:59:59.999Z"), schedule, inputs).state).toBe("notYet");
+    expect(offerState(new Date("2026-12-14T03:00:00.000Z"), schedule, inputs).state).toBe("open");
     expect(offerState(new Date("2026-12-16T18:59:59.999Z"), schedule, inputs).state).toBe("open");
     expect(offerState(new Date("2026-12-16T19:00:00.000Z"), schedule, inputs).state).toBe("expired");
     expect(offerState(at("2027-01-30T10:00:00+02:00"), schedule, inputs)).toMatchObject({ state: "expired" });

@@ -6,8 +6,8 @@ export const CHALLENGE = Object.freeze({
   totalDays: 14,
   /** מספר הימים הנדרש להשלמת האתגר. */
   daysToComplete: 12,
-  /** ימים עם מפגש לייב. */
-  liveDays: Object.freeze([7, 14] as const),
+  /** ימים עם מפגש לייב. יום 14 הוא יום מוקלט כמו שאר הימים (החלטת פית ואביטל, 19.12.2026). */
+  liveDays: Object.freeze([7] as const),
   /** שעת פתיחת יום חדש, שעון מקומי. */
   unlockTime: "05:00",
   /** שעת תזכורת, שעון מקומי. */
@@ -57,7 +57,7 @@ export const LIVE = Object.freeze({
    * ימי המפגשים לפי הסדר. יום 0 הוא מפגש הפתיחה: היום הקלנדרי שלפני START_DATE (לפני שיום 1 נפתח).
    * הוא אינו יום של האתגר: אין לו כוס, אין סימון נוכחות והוא לא חלק מ־12 מתוך 14. ימי הלייב שנספרים בכוס הם CHALLENGE.liveDays.
    */
-  sessionDays: Object.freeze([0, 7, 14] as const),
+  sessionDays: Object.freeze([0, 7] as const),
   /** הקישור נפתח שעה לפני המפגש (כמו ב־copy.live.linkOpensLater). */
   linkOpensBeforeMinutes: 60,
   /** הקישור נשאר גלוי עד 120 דקות אחרי תחילת המפגש (מפגש של כ־60 דקות לפי פית, 2026-11-10, + גרייס 60). */

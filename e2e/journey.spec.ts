@@ -5,7 +5,7 @@ import { clock, createUser, pool, type Session } from "./helpers";
 /**
  * שלב 11: מסע מלא של 14 ימים עם שעון הבדיקות (START_DATE=2026-12-01, יום N נפתח ב־05:00 ב־2026-12-N, +02:00).
  * מסמנים כל יום חוץ מ־3 ו־9 (12 מתוך 14 = הושלם); יום 5 מסומן רק למחרת ב־23:59 ("אתמול עד חצות");
- * ימי הלייב (7, 14) מסומנים בהרגל ובלייב (2 צעדים); בין 00:00 ל־05:00 רק היום הנוכחי פתוח.
+ * יום הלייב (7) מסומן בהרגל ובלייב (2 צעדים); יום 14 מוקלט (19.12.2026) ומסומן כמו יום רגיל; בין 00:00 ל־05:00 רק היום הנוכחי פתוח.
  * גם: תוכן כל יום (src/content/days.ts) מופיע במסך היום ובדף היום, ותזכורת יומית רצה ב־dry-run דרך ה־cron.
  */
 
@@ -63,7 +63,7 @@ test("14 days with the test clock: boundaries, yesterday until midnight, night h
       const r = await page.request.get(`/api/video/${day + 1}`, { headers: clock(at(day, "05:00")) });
       expect(r.status()).toBe(403);
     }
-    if (day === 7 || day === 14) {
+    if (day === 7) {
       await mark(page, `${day}:habit`);
       await mark(page, `${day}:live`);
     } else if (day !== 3 && day !== 5 && day !== 9) {

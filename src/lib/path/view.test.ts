@@ -55,9 +55,9 @@ describe("stone state", () => {
     expect(m.completed).toBe(false);
   });
 
-  it("live days are flagged (7 and 14) and fill follows steps", () => {
+  it("only day 7 is flagged live (day 14 is recorded since 19.12.2026) and fill follows steps", () => {
     const m = pathModel(at("2026-12-07T10:00:00+02:00"), s, { 7: 3, 6: 2, 5: 1 });
-    expect(m.stones.filter((x) => x.live).map((x) => x.day)).toEqual([7, 14]);
+    expect(m.stones.filter((x) => x.live).map((x) => x.day)).toEqual([7]);
     expect(m.stones[6].fill).toBe(1);
     expect(m.stones[5].fill).toBe(0.75);
     expect(m.stones[4].fill).toBe(0.5);

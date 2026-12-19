@@ -18,15 +18,14 @@ describe("liveInputsFor (per-cohort live settings)", () => {
       expect(liveInputsFor(ENV, start)).toEqual({
         0: { time: "19:00", url: "https://z.example/0" },
         7: { time: "20:00", url: undefined },
-        14: { time: "20:30", url: "https://z.example/14" },
-      });
+      }); // day 14 is recorded since 19.12.2026: its LIVE_*_DAY14 keys are not live inputs
+
     }
   });
   it("a suffixed key wins over the generic one, key by key (time and url separately)", () => {
     expect(liveInputsFor(ENV, "2027-01-11")).toEqual({
       0: { time: "18:00", url: "https://z.example/0" }, // time overridden, url generic
       7: { time: "20:00", url: undefined },
-      14: { time: "21:15", url: "https://z.example/jan14" },
     });
   });
   it("an override for another cohort or a malformed suffix is ignored", () => {

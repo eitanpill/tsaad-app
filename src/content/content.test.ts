@@ -25,7 +25,6 @@ const ALLOWED_PLACEHOLDERS = new Set([
   "[START_DATE]",
   "[LIVE_DAY0_TIME]",
   "[LIVE_DAY7_TIME]",
-  "[LIVE_DAY14_TIME]",
   "[ZOOM_LINK]",
   "[YESODOT_EMAIL_TIMING]",
   "[MEDIA_*]",
@@ -123,9 +122,9 @@ describe("days", () => {
     });
   });
 
-  it("marks days 7 and 14 as live, with the title לייב for movement and meditation", () => {
+  it("marks only day 7 as live (day 14 is recorded since 19.12.2026), with the title לייב for movement and meditation", () => {
     const live = DAYS.filter((d) => d.live).map((d) => d.day);
-    expect(live).toEqual([7, 14]);
+    expect(live).toEqual([7]);
     for (const d of DAYS.filter((x) => x.live)) {
       expect(d.movement.title).toBe("לייב");
       expect(d.meditation.title).toBe("לייב");
@@ -146,7 +145,8 @@ describe("days", () => {
   });
 
   it("gives day N a meditation of N minutes (at least 3) on non-live days, with no detail lines", () => {
-    for (const d of DAYS.filter((x) => !x.live)) {
+    // יום 14: סרטון מסכם אחד ומדיטציה מסכמת בשם משלה.
+    for (const d of DAYS.filter((x) => !x.live && x.day !== 14)) {
       expect(d.meditation.title.startsWith(`${Math.max(3, d.day)} דקות`), d.meditation.title).toBe(true);
     }
     const withDetail = DAYS.flatMap((d) => [d.habit, d.movement, d.meditation]).filter((a) => a.detail);
