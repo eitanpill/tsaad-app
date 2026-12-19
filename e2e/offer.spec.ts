@@ -32,7 +32,7 @@ test("offer is not yet open before day 14 opens (05:00), and no price or link is
   await ctx.close();
 });
 
-test("open: window text with the server deadline, session and bundle cards, Yesodot separate; UTM links; bundle disabled", async ({ browser }) => {
+test("open: window text with the server deadline, only the Yesodot card (session and bundle removed 19.12.2026)", async ({ browser }) => {
   const { ctx, page } = await open(browser, s, TT.open, "/offer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ההמשך אחרי 14 הימים");
   await expect(page.getByText(/ההצעה פתוחה עד .*21:00\./)).toBeVisible();
@@ -40,19 +40,10 @@ test("open: window text with the server deadline, session and bundle cards, Yeso
   // (the hidden announcer of an automatic refresh is the only live region, and it holds no time)
   expect(await page.locator("main [aria-live]:not([data-refresh-announcer]), main time").count()).toBe(0);
 
-  const session = page.getByRole("link", { name: "לקביעת פגישת הזום האישית" });
-  // the button points at the counting redirect, which sends on to the configured URL (checked in the /go test below)
-  await expect(session).toHaveAttribute("href", "/go/session");
-  await expect(session).toHaveAttribute("rel", "noopener noreferrer");
-
-  await expect(page.getByRole("heading", { level: 2, name: "פגישת זום אישית" })).toBeVisible();
-  await expect(page.getByText("271 ₪")).toBeVisible();
-  await expect(page.getByText("45 דקות עם אביטל. שיחה אישית והכוונה להמשך.")).toBeVisible();
-  await expect(page.getByText("5 מקומות.")).toBeVisible(); // SESSION_SPOTS is set on this server only
-  await expect(page.getByText("139 ₪")).toBeVisible();
-  const bundle = page.getByRole("button", { name: "לפרטים ולהזמנה של הבאנדל" });
-  await expect(bundle).toHaveAttribute("aria-disabled", "true");
-  await expect(page.locator("#ofr-bundle-note")).toHaveText("הכפתור יהיה פעיל כשהקישור יהיה מוכן.");
+  await expect(page.getByText("למי שרוצה להמשיך איתי: מסלול יסודות היוגה, במחיר מיוחד למשתתפי האתגר.")).toBeVisible();
+  const html = await page.content();
+  for (const x of ["271 ₪", "139 ₪", "/go/session", "/go/bundle"]) expect(html).not.toContain(x);
+  await expect(page.locator("section.t-ofr")).toHaveCount(1);
 
   const yes = page.getByRole("heading", { level: 2, name: "יסודות היוגה" });
   await expect(yes).toBeVisible();
@@ -82,7 +73,7 @@ test("open offer at 200% browser zoom on a 390px phone (CSS viewport 195px): no 
 
 test("open until the last minute, then expired (server clock), Yesodot card hidden too", async ({ browser }) => {
   let o = await open(browser, s, TT.lastMinute, "/offer");
-  await expect(o.page.getByRole("link", { name: "לקביעת פגישת הזום האישית" })).toBeVisible();
+  await expect(o.page.getByRole("heading", { level: 2, name: "יסודות היוגה" })).toBeVisible();
   await o.ctx.close();
   o = await open(browser, s, TT.expired, "/offer");
   await expect(o.page.getByText("ההצעה הסתיימה.")).toBeVisible();
@@ -150,38 +141,38 @@ test("legal pages show the configured contacts as links", async ({ page }) => {
 test("/go/[offer] counts a click and redirects only to the configured https URL (never to user input)", async ({ browser, playwright }) => {
   const count = async (offer: string) =>
     Number((await pool.query("select coalesce(sum(clicks), 0)::int as n from offer_clicks where offer = $1", [offer])).rows[0].n);
-  // a signed-in participant inside the day-14 window
+  // a signed-in participant inside the day-14 window (19.12.2026: only Yesodot is offered; session/bundle always go back to /offer)
   const ctx = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(TT.open) });
   const request = ctx.request;
-  const before = await count("session");
-  const r = await request.get("/go/session?to=https://evil.example.test&next=//evil.example.test", { maxRedirects: 0 });
+  const before = await count("yesodot");
+  const r = await request.get("/go/yesodot?to=https://evil.example.test&next=//evil.example.test", { maxRedirects: 0 });
   expect(r.status()).toBe(302);
   const loc = new URL(r.headers()["location"]);
-  expect(loc.origin + loc.pathname).toBe("https://pay.example.test/session271");
-  expect(loc.searchParams.get("ref")).toBe("app");
+  expect(loc.origin + loc.pathname).toBe("https://pay.example.test/yesodot1265");
   expect(loc.searchParams.get("utm_source")).toBe("tsaad_app");
   expect(loc.searchParams.get("utm_medium")).toBe("app");
-  expect(loc.searchParams.get("utm_campaign")).toBe("session271");
+  expect(loc.searchParams.get("utm_campaign")).toBe("yesodot1265");
   expect(loc.searchParams.has("to")).toBe(false);
-  expect(await count("session")).toBe(before + 1);
+  expect(await count("yesodot")).toBe(before + 1);
 
   // a HEAD, a browser prefetch and a link-preview bot get the same redirect but are not counted
-  const head = await request.head("/go/session", { maxRedirects: 0 });
+  const head = await request.head("/go/yesodot", { maxRedirects: 0 });
   expect(head.status()).toBe(302);
-  const pre = await request.get("/go/session", { maxRedirects: 0, headers: { "sec-purpose": "prefetch" } });
+  const pre = await request.get("/go/yesodot", { maxRedirects: 0, headers: { "sec-purpose": "prefetch" } });
   expect(pre.status()).toBe(302);
-  const bot = await request.get("/go/session", { maxRedirects: 0, headers: { "user-agent": "WhatsApp/2.23.20" } });
+  const bot = await request.get("/go/yesodot", { maxRedirects: 0, headers: { "user-agent": "WhatsApp/2.23.20" } });
   expect(bot.status()).toBe(302);
-  expect(await count("session")).toBe(before + 1);
+  expect(await count("yesodot")).toBe(before + 1);
 
-  // the participant price is not a public link: outside the window or signed out, back to the app (not counted)
-  const early = await request.get("/go/session", { maxRedirects: 0, headers: clock(TT.beforeDay14) });
-  expect(early.headers()["location"]).toBe("/offer");
+  // the personal session is no longer offered: even inside the window it goes back to /offer (not counted)
+  const sessionBefore = await count("session");
+  expect((await request.get("/go/session", { maxRedirects: 0 })).headers()["location"]).toBe("/offer");
   const late = await request.get("/go/yesodot", { maxRedirects: 0, headers: clock(TT.yesodotExpired) });
   expect(late.headers()["location"]).toBe("/yesodot");
   const anon = await playwright.request.newContext({ baseURL: "http://localhost:3101", extraHTTPHeaders: clock(TT.open) });
-  expect((await anon.get("/go/session", { maxRedirects: 0 })).headers()["location"]).toBe("/login");
-  expect(await count("session")).toBe(before + 1);
+  expect((await anon.get("/go/yesodot", { maxRedirects: 0 })).headers()["location"]).toBe("/login");
+  expect(await count("session")).toBe(sessionBefore);
+  expect(await count("yesodot")).toBe(before + 1);
 
   // registration for the challenge closes at the start of day 3: the sign-up link then goes to the sales page
   const c = await anon.get("/go/challenge", { maxRedirects: 0, headers: clock("2026-12-02T10:00:00+02:00") });
