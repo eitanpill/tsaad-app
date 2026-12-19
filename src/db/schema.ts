@@ -235,6 +235,43 @@ export const healthDeclarations = pgTable(
   ],
 );
 
+/**
+ * שאלון המשוב בסוף האתגר (/feedback): שורה אחת למשתתף/ת, ושליחה חוזרת דורסת (אפשר לערוך).
+ * helped: מפתחות מתוך FEEDBACK_HELPED (נאכף בשרת, zod). testimonial_consent נשמר false כשאין ציטוט.
+ * מכיל טקסט חופשי, ולכן נמחק יחד עם החשבון (cascade).
+ */
+export const feedbackResponses = pgTable(
+  "feedback_responses",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    bodyFeel: smallint("body_feel").notNull(),
+    helped: text("helped").array(),
+    appEase: smallint("app_ease"),
+    hard: text("hard"),
+    takeaway: text("takeaway"),
+    recommend: smallint("recommend"),
+    nextStep: text("next_step"),
+    testimonial: text("testimonial"),
+    testimonialConsent: boolean("testimonial_consent").notNull().default(false),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    check("feedback_responses_body_feel", sql`${t.bodyFeel} between 1 and 5`),
+    check("feedback_responses_app_ease", sql`${t.appEase} is null or ${t.appEase} between 1 and 5`),
+    check("feedback_responses_recommend", sql`${t.recommend} is null or ${t.recommend} between 0 and 10`),
+    check("feedback_responses_hard", sql`${t.hard} is null or char_length(${t.hard}) <= 2000`),
+    check("feedback_responses_takeaway", sql`${t.takeaway} is null or char_length(${t.takeaway}) <= 2000`),
+    check("feedback_responses_testimonial", sql`${t.testimonial} is null or char_length(${t.testimonial}) <= 1000`),
+    check(
+      "feedback_responses_next_step",
+      sql`${t.nextStep} is null or ${t.nextStep} in ('yesodot', 'another_challenge', 'not_sure')`,
+    ),
+  ],
+);
+
 export const pushSubscriptions = pgTable(
   "push_subscriptions",
   {

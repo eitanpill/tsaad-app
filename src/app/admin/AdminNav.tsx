@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** קישורים בין דפי הבעלים. הדף הנוכחי מסומן ב־aria-current. */
-export function AdminNav(p: { label: string; stats: string; participants: string; progress: string }) {
+export function AdminNav(p: { label: string; stats: string; participants: string; progress: string; feedback: string }) {
   const path = usePathname();
   return (
     <nav className="adm-nav" aria-label={p.label}>
@@ -16,6 +16,9 @@ export function AdminNav(p: { label: string; stats: string; participants: string
       </Link>
       <Link href="/admin/progress" aria-current={path.startsWith("/admin/progress") ? "page" : undefined}>
         {p.progress}
+      </Link>
+      <Link href="/admin/feedback" aria-current={path.startsWith("/admin/feedback") ? "page" : undefined}>
+        {p.feedback}
       </Link>
     </nav>
   );
