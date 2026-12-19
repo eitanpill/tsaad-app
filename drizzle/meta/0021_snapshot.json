@@ -381,7 +381,7 @@
         },
         "feedback_responses_next_step": {
           "name": "feedback_responses_next_step",
-          "value": "\"feedback_responses\".\"next_step\" is null or \"feedback_responses\".\"next_step\" in ('yesodot', 'personal', 'another_challenge', 'not_sure')"
+          "value": "\"feedback_responses\".\"next_step\" is null or \"feedback_responses\".\"next_step\" in ('yesodot', 'another_challenge', 'not_sure')"
         }
       },
       "isRLSEnabled": false

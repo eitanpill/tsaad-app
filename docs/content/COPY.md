@@ -697,7 +697,6 @@
 | `feedback.q.recommend.high` | סביר מאוד |  |
 | `feedback.q.nextStep.legend` | מה הייתם רוצים בהמשך? |  |
 | `feedback.q.nextStep.options.yesodot` | יסודות |  |
-| `feedback.q.nextStep.options.personal` | מפגש אישי |  |
 | `feedback.q.nextStep.options.another_challenge` | עוד אתגר כזה |  |
 | `feedback.q.nextStep.options.not_sure` | עוד לא יודעים |  |
 | `feedback.q.testimonial.legend` | רוצים לכתוב כמה מילים שנוכל לשתף? |  |
@@ -1299,4 +1298,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1119 מחרוזות.
+סך הכול 1118 מחרוזות.

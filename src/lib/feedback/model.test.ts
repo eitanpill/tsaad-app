@@ -148,7 +148,7 @@ describe("summarize", () => {
     expect(s.helped.habits).toBe(2);
     expect(s.helped.group).toBe(1);
     expect(s.helped.meditation).toBe(0);
-    expect(s.nextStep).toEqual({ yesodot: 1, personal: 0, another_challenge: 0, not_sure: 1 });
+    expect(s.nextStep).toEqual({ yesodot: 1, another_challenge: 0, not_sure: 1 });
   });
 });
 

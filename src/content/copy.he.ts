@@ -838,7 +838,6 @@ export const copy = {
         legend: "מה הייתם רוצים בהמשך?",
         options: {
           yesodot: "יסודות",
-          personal: "מפגש אישי",
           another_challenge: "עוד אתגר כזה",
           not_sure: "עוד לא יודעים",
         },

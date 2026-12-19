@@ -177,7 +177,7 @@ test("/admin/feedback: summary, list with consent, test accounts hidden, CSV wit
   };
   const other = await mk(`fbk-o-${Date.now().toString(36)}`, "דנה כהן");
   await pool.query(
-    `insert into feedback_responses (user_id, body_feel, helped, app_ease, recommend, next_step, testimonial, testimonial_consent) values ($1, 5, '{meditation}', 5, 10, 'personal', 'לא לפרסום', false)`,
+    `insert into feedback_responses (user_id, body_feel, helped, app_ease, recommend, next_step, testimonial, testimonial_consent) values ($1, 5, '{meditation}', 5, 10, 'not_sure', 'לא לפרסום', false)`,
     [other],
   );
   const test = await mk(`fbk-test-${Date.now().toString(36)}`, "חשבון בדיקה");

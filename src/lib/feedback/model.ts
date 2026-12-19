@@ -17,7 +17,7 @@ export const FEEDBACK_HELPED = [
 ] as const;
 export type FeedbackHelped = (typeof FEEDBACK_HELPED)[number];
 
-export const FEEDBACK_NEXT_STEPS = ["yesodot", "personal", "another_challenge", "not_sure"] as const;
+export const FEEDBACK_NEXT_STEPS = ["yesodot", "another_challenge", "not_sure"] as const;
 export type FeedbackNextStep = (typeof FEEDBACK_NEXT_STEPS)[number];
 
 export const FEEDBACK_LIMITS = { hard: 2000, takeaway: 2000, testimonial: 1000 } as const;

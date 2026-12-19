@@ -267,7 +267,7 @@ export const feedbackResponses = pgTable(
     check("feedback_responses_testimonial", sql`${t.testimonial} is null or char_length(${t.testimonial}) <= 1000`),
     check(
       "feedback_responses_next_step",
-      sql`${t.nextStep} is null or ${t.nextStep} in ('yesodot', 'personal', 'another_challenge', 'not_sure')`,
+      sql`${t.nextStep} is null or ${t.nextStep} in ('yesodot', 'another_challenge', 'not_sure')`,
     ),
   ],
 );

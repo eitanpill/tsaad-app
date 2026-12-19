@@ -17,7 +17,7 @@ CREATE TABLE "feedback_responses" (
 	CONSTRAINT "feedback_responses_hard" CHECK ("feedback_responses"."hard" is null or char_length("feedback_responses"."hard") <= 2000),
 	CONSTRAINT "feedback_responses_takeaway" CHECK ("feedback_responses"."takeaway" is null or char_length("feedback_responses"."takeaway") <= 2000),
 	CONSTRAINT "feedback_responses_testimonial" CHECK ("feedback_responses"."testimonial" is null or char_length("feedback_responses"."testimonial") <= 1000),
-	CONSTRAINT "feedback_responses_next_step" CHECK ("feedback_responses"."next_step" is null or "feedback_responses"."next_step" in ('yesodot', 'personal', 'another_challenge', 'not_sure'))
+	CONSTRAINT "feedback_responses_next_step" CHECK ("feedback_responses"."next_step" is null or "feedback_responses"."next_step" in ('yesodot', 'another_challenge', 'not_sure'))
 );
 --> statement-breakpoint
 ALTER TABLE "feedback_responses" ADD CONSTRAINT "feedback_responses_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
