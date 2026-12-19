@@ -253,6 +253,7 @@ export const feedbackResponses = pgTable(
     takeaway: text("takeaway"),
     recommend: smallint("recommend"),
     nextStep: text("next_step"),
+    clubInterest: text("club_interest"),
     testimonial: text("testimonial"),
     testimonialConsent: boolean("testimonial_consent").notNull().default(false),
     createdAt: ts("created_at").notNull().defaultNow(),
@@ -269,6 +270,7 @@ export const feedbackResponses = pgTable(
       "feedback_responses_next_step",
       sql`${t.nextStep} is null or ${t.nextStep} in ('yesodot', 'another_challenge', 'not_sure')`,
     ),
+    check("feedback_responses_club_interest", sql`${t.clubInterest} is null or ${t.clubInterest} in ('yes', 'maybe', 'no')`),
   ],
 );
 

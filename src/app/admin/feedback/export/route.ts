@@ -33,11 +33,13 @@ export async function GET(req: Request) {
       G.cols.takeaway,
       G.cols.recommend,
       G.cols.nextStep,
+      G.cols.clubInterest,
       G.cols.testimonial,
       G.cols.consent,
     ],
     helped: copy.feedback.q.helped.options,
     nextStep: copy.feedback.q.nextStep.options,
+    clubInterest: copy.feedback.q.clubInterest.options,
     yes: G.csv.yes,
     no: G.csv.no,
   });

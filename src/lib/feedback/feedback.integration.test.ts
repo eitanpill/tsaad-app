@@ -17,6 +17,7 @@ const answers = (over: Partial<FeedbackAnswers> = {}): FeedbackAnswers => ({
   takeaway: "הנשימה",
   recommend: 9,
   nextStep: "yesodot",
+  clubInterest: "maybe",
   testimonial: "תודה",
   testimonialConsent: true,
   ...over,
@@ -66,6 +67,7 @@ describe.skipIf(!runIntegration)("feedback responses (integration)", () => {
     await expect(bad({ appEase: 6 })).rejects.toThrow();
     await expect(bad({ recommend: 11 })).rejects.toThrow();
     await expect(bad({ nextStep: "x" })).rejects.toThrow();
+    await expect(bad({ clubInterest: "x" })).rejects.toThrow();
     await expect(bad({ hard: "א".repeat(2001) })).rejects.toThrow();
     await expect(bad({ testimonial: "א".repeat(1001) })).rejects.toThrow();
     await expect(bad({ recommend: 0 })).resolves.toBeDefined();
@@ -83,7 +85,7 @@ describe.skipIf(!runIntegration)("feedback responses (integration)", () => {
     const id = await mkUser();
     const p = parseFeedbackForm({
       bodyFeel: "5", helped: ["lives"], appEase: "", hard: "", takeaway: "x", recommend: "0",
-      nextStep: "not_sure", testimonial: "", testimonialConsent: "on",
+      nextStep: "not_sure", clubInterest: "no", testimonial: "", testimonialConsent: "on",
     });
     if (!p.ok) throw new Error("parse");
     await saveFeedback(db, id, p.answers);

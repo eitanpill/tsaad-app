@@ -72,7 +72,7 @@ for (const width of [390, 320]) {
     await shotTo(page, "form-empty", width);
 
     // every question is a fieldset with a legend, or a real label
-    await expect(page.getByRole("group")).toHaveCount(6);
+    await expect(page.getByRole("group")).toHaveCount(7);
     await expect(page.getByRole("textbox")).toHaveCount(3);
 
     // radios and checkboxes are at least 44px tall tap targets
@@ -105,6 +105,7 @@ for (const width of [390, 320]) {
       await page.getByLabel("איזה הרגל או תרגול תיקחו איתכם הלאה?").fill("הנשימה");
       await page.getByRole("radio", { name: "9", exact: true }).check();
       await page.getByRole("radio", { name: "יסודות" }).check();
+      await page.getByRole("radio", { name: "אולי, תלוי בפרטים" }).check();
       // consent without a testimonial is stored as false
       await page.getByRole("checkbox", { name: /מסכימים שנשתף/ }).check();
       await shotTo(page, "form-filled", width);
@@ -122,6 +123,7 @@ for (const width of [390, 320]) {
       expect(row.app_ease).toBe(4);
       expect(row.recommend).toBe(9);
       expect(row.next_step).toBe("yesodot");
+      expect(row.club_interest).toBe("maybe");
       expect(row.testimonial).toBeNull();
       expect(row.testimonial_consent).toBe(false);
 
