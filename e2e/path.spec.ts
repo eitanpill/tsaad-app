@@ -118,10 +118,10 @@ test.describe("path: states", () => {
     const names = await stoneNames(page);
     expect(names[0]).toBe("יום 1, עוד לא נפתח");
     expect(names[6]).toBe("יום 7, לייב, עוד לא נפתח");
-    expect(names[13]).toBe("יום 14, לייב, עוד לא נפתח");
+    expect(names[13]).toBe("יום 14, עוד לא נפתח");
     expect(names.every((n) => n.endsWith("עוד לא נפתח"))).toBe(true);
     expect((await stoneLinks(page)).every((h) => h === null)).toBe(true);
-    await expect(page.locator("ol.stones")).toHaveAttribute("aria-label", "14 ימים, 0 ימים של תרגול. מפגשי לייב ביום 7 וביום 14");
+    await expect(page.locator("ol.stones")).toHaveAttribute("aria-label", "14 ימים, 0 ימים של תרגול. מפגש לייב ביום 7");
     // day 0 (the opening session): a neutral, non-interactive marker outside the list of 14, not filled
     const opening = page.locator('[data-day="0"]');
     await expect(opening).toHaveAttribute("role", "img");
@@ -144,7 +144,7 @@ test.describe("path: states", () => {
     expect(links.slice(0, 6)).toEqual(["/day/1", "/day/2", "/day/3", "/today", "/day/5", null]);
     await expect(page.locator(".stone-tag")).toHaveText("היום");
     await expect(page.locator("ol.stones .stone-num").nth(6)).toHaveText("7 · לייב");
-    await expect(page.locator("ol.stones .stone-num").nth(13)).toHaveText("14 · לייב");
+    await expect(page.locator("ol.stones .stone-num").nth(13)).toHaveText("14");
     const legend = page.locator(".t-legend li");
     // as in AppPath: only the states that are on the path (no missed day yet)
     await expect(legend).toHaveText(["בוצע", "היום", "עוד לא נפתח", "מפגש לייב"]);
@@ -197,7 +197,7 @@ test.describe("path: states", () => {
     const names = await stoneNames(page);
     expect(names[11]).toBe("יום 12, בוצע");
     expect(names[12]).toBe("יום 13, היום");
-    expect(names[13]).toBe("יום 14, לייב, עוד לא נפתח");
+    expect(names[13]).toBe("יום 14, עוד לא נפתח");
     await axe(page);
     await shot(page, "path-completed");
     await ctx.close();
@@ -207,7 +207,7 @@ test.describe("path: states", () => {
     await seed(habits([1, 2, 3, 4, 5, 6, 7, 8]));
     let { ctx, page } = await open(browser, T.day14Late, "/path");
     let names = await stoneNames(page);
-    expect(names[13]).toBe("יום 14, לייב, אפשר לסמן עד חצות");
+    expect(names[13]).toBe("יום 14, אפשר לסמן עד חצות");
     expect(names[8]).toBe("יום 9, לצפייה בלבד");
     expect(names.some((n) => n.endsWith("עוד לא נפתח") || n.endsWith("היום"))).toBe(false);
     // the legend lists only states that can still occur: no "today", no "not open yet"
@@ -217,7 +217,7 @@ test.describe("path: states", () => {
     await ctx.close();
     ({ ctx, page } = await open(browser, T.ended, "/path"));
     names = await stoneNames(page);
-    expect(names[13]).toBe("יום 14, לייב, לצפייה בלבד");
+    expect(names[13]).toBe("יום 14, לצפייה בלבד");
     await expect(page.locator(".t-legend li")).toHaveText(["בוצע", "לצפייה בלבד", "מפגש לייב"]);
     await ctx.close();
   });

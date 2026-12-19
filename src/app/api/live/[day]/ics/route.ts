@@ -10,7 +10,7 @@ import { getUserSchedule, userStartDate } from "@/lib/today/schedule";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 /**
- * GET /api/live/[day]/ics: קובץ יומן למפגש של יום 0 (מפגש הפתיחה), 7 או 14, למשתמש מחובר בלבד.
+ * GET /api/live/[day]/ics: קובץ יומן למפגש של יום 0 (מפגש הפתיחה) או 7, למשתמש מחובר בלבד.
  * נוצר רק כשהתאריך (תחילת המחזור של המשתמש) והשעה (LIVE_TIME_DAYn) ידועים; אחרת 404 (אין ערך מומצא).
  * הקישור למפגש אינו נכלל בקובץ: הוא מוצג באפליקציה רק בחלון שלו (שעה לפני).
  */
@@ -29,7 +29,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ day: string }>
   const cfg = getConfig();
   const origin = cfg.env.APP_ORIGIN;
   const host = origin ? new URL(origin).host : "localhost";
-  const g = day === 0 ? copy.live.day0 : day === 7 ? copy.live.day7 : copy.live.day14;
+  const g = day === 0 ? copy.live.day0 : copy.live.day7;
   const body = buildIcs({
     uid: `live-day${day}@${host}`,
     startsAt: live.startsAt,

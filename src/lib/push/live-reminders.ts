@@ -69,7 +69,6 @@ async function runCohortLive(args: RunLiveArgs, cohort: CohortFilter): Promise<L
   const due = dueLiveReminders(now, schedule, {
     0: { time: live[0].time },
     7: { time: live[7].time },
-    14: { time: live[14].time },
   })[0];
   if (!due) return { ...base, skipped: "no_live_in_window" };
 

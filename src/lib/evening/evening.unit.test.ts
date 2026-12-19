@@ -26,8 +26,11 @@ describe("eveningContent", () => {
     expect(eveningContent(6, false)).toEqual({ variant: "open", habit: DAYS[6].habit.title, practice: copy.evening.liveTomorrowPractice });
     expect(eveningContent(6, true)).toMatchObject({ variant: "done", practice: copy.evening.liveTomorrowPractice });
   });
-  it("day 13: tomorrow is live day 14", () => {
-    expect(eveningContent(13, false)).toEqual({ variant: "open", habit: DAYS[13].habit.title, practice: copy.evening.liveTomorrowPractice });
+  it("day 13: tomorrow is recorded day 14 (no live since 19.12.2026), so the practice is its movement title", () => {
+    expect(eveningContent(13, false)).toEqual({ variant: "open", habit: DAYS[13].habit.title, practice: DAYS[13].movement.title });
+  });
+  it("day 6: tomorrow is live day 7", () => {
+    expect(eveningContent(6, false)).toEqual({ variant: "open", habit: DAYS[6].habit.title, practice: copy.evening.liveTomorrowPractice });
   });
   it("day 14: last when not completed (no tomorrow part), nothing when completed", () => {
     expect(eveningContent(14, false)).toEqual({ variant: "last" });
@@ -66,8 +69,11 @@ describe("eveningDueMinutes / eveningDueNow", () => {
     // a non-live day ignores a live time
     expect(eveningDueMinutes({ eveningTime: "20:30", day: 3, liveTime: "20:00" })).toBe(hm(20, 30));
   });
-  it("on a live day (0, 7, 14) inside [start - 60, start + 60) it moves to the live end", () => {
-    for (const day of [0, 7, 14]) {
+  it("day 14 is no longer a live day: a stray LIVE_TIME_DAY14 does not move the reminder", () => {
+    expect(eveningDueMinutes({ eveningTime: "20:30", day: 14, liveTime: "20:00" })).toBe(hm(20, 30));
+  });
+  it("on a live day (0, 7) inside [start - 60, start + 60) it moves to the live end", () => {
+    for (const day of [0, 7]) {
       expect(eveningDueMinutes({ eveningTime: "20:30", day, liveTime: "20:00" })).toBe(hm(21));
       expect(eveningDueMinutes({ eveningTime: "20:30", day, liveTime: "21:00" })).toBe(hm(22)); 
     }

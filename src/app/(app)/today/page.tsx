@@ -71,7 +71,7 @@ export default async function TodayPage() {
   // הכותרת היא הברכה (בשם הפרטי כשיש); שם ההרגל כבר בשורת הפתיחה ובכפתור, ולא חוזר בכותרת. ביום לייב: ההודעה על המפגש.
   // מספר היום כבר בתג שבכותרת העליונה ובשורת הפתיחה ("יום 4. ההרגל של היום: ..."), ולכן אין שורה קטנה נוספת ביום רגיל.
   // ביום לייב: "היום יש מפגש לייב" רק עד שהמפגש הסתיים (סוף חלון הקישור). אחריו, הברכה הרגילה.
-  const todayLive = model.live && day !== null ? liveSession(day as 7 | 14, now, schedule, getLiveInputs(cfg.env, cohortStart)[day as 7 | 14]) : null;
+  const todayLive = model.live && day !== null ? liveSession(day as 7, now, schedule, getLiveInputs(cfg.env, cohortStart)[day as 7]) : null;
   const liveAhead = todayLive !== null && todayLive.state !== "passed";
   let eyebrow: string | null = copy.today.ended;
   let hero: string = greetText;

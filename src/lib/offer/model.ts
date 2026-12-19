@@ -1,19 +1,22 @@
 import { OFFER } from "@/config/constants";
-import { sessionStart, type LiveDay } from "@/lib/live/model";
-import type { Schedule } from "@/lib/days";
+import { dayDate, unlockInstant, type Schedule } from "@/lib/days";
+import { zonedTimeToInstant } from "@/lib/time/zone";
 
 /** ללא server-only: מודל טהור שנבדק עם שעון מדומה. כל החלטה לפי שעון השרת; אין ספירה לאחור ואין ערכים מומצאים. */
 
 export type OfferInputs = {
-  /** "HH:MM" של הלייב ביום 14 (LIVE_TIME_DAY14). */
+  /**
+   * "HH:MM" ביום 14 (LIVE_TIME_DAY14). מאז 19.12.2026 יום 14 מוקלט ואין בו לייב; השעה נשארת רק כעוגן לסוף ההצעה,
+   * כדי שהמועד שכבר פורסם (48 שעות מ־08:30 של יום 14) לא ישתנה.
+   */
   liveTime: string | undefined;
   /** OFFER_WINDOW_HOURS. */
   windowHours: number | undefined;
 };
 
 /**
- * notYet: עוד לפני סוף הלייב של יום 14, או שחסר נתון בתצורה (לא ממציאים מועד).
- * open: מסוף הלייב ועד opensAt + windowHours.
+ * notYet: עוד לפני שיום 14 נפתח, או שחסר נתון בתצורה (לא ממציאים מועד).
+ * open: מפתיחת יום 14 ועד העוגן (LIVE_TIME_DAY14 + משך) + windowHours.
  * expired: חלון ההצעה הסתיים.
  */
 export type OfferState =
@@ -23,20 +26,27 @@ export type OfferState =
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
-const LAST_DAY: LiveDay = 14;
+const LAST_DAY = 14;
 
-/** סוף הלייב של יום 14, או null אם אי אפשר לדעת (אין תאריך התחלה או שעת לייב). */
+/** העוגן של סוף ההצעה: יום 14 בשעה LIVE_TIME_DAY14 + משך (כמו סוף הלייב שהיה), או null אם אי אפשר לדעת. */
 export function liveEndsAt(schedule: Schedule | null, liveTime: string | undefined): Date | null {
-  const start = sessionStart(LAST_DAY, schedule, liveTime);
-  return start ? new Date(start.getTime() + OFFER.liveEndsAfterStartMinutes * MIN) : null;
+  if (!schedule || !liveTime) return null;
+  const start = zonedTimeToInstant(dayDate(LAST_DAY, schedule), liveTime, schedule.timeZone);
+  return new Date(start.getTime() + OFFER.liveEndsAfterStartMinutes * MIN);
 }
 
-/** חלון ההצעה של יום 14: מסוף הלייב ועד OFFER_WINDOW_HOURS אחריו, או null אם חסר נתון (לא ממציאים מועד). מקור יחיד גם ל־offerState וגם ל־"יסודות היוגה". */
+/**
+ * חלון ההצעה של יום 14: נפתח כשיום 14 נפתח (יום מוקלט, הסרטון המסכם זמין מהבוקר) ונסגר OFFER_WINDOW_HOURS אחרי העוגן,
+ * או null אם חסר נתון (לא ממציאים מועד). מקור יחיד גם ל־offerState וגם ל־"יסודות היוגה".
+ */
 export function offerWindow(schedule: Schedule | null, inputs: OfferInputs): { opensAt: Date; deadline: Date; hours: number } | null {
-  const opensAt = liveEndsAt(schedule, inputs.liveTime);
+  const anchor = liveEndsAt(schedule, inputs.liveTime);
   const hours = inputs.windowHours;
-  if (!opensAt || !hours || !Number.isInteger(hours) || hours <= 0) return null;
-  return { opensAt, deadline: new Date(opensAt.getTime() + hours * HOUR), hours };
+  if (!schedule || !anchor || !hours || !Number.isInteger(hours) || hours <= 0) return null;
+  const deadline = new Date(anchor.getTime() + hours * HOUR);
+  const unlock = unlockInstant(LAST_DAY, schedule);
+  const opensAt = unlock.getTime() < anchor.getTime() ? unlock : anchor;
+  return { opensAt, deadline, hours };
 }
 
 export function offerState(now: Date, schedule: Schedule | null, inputs: OfferInputs): OfferState {

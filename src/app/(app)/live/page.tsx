@@ -24,10 +24,10 @@ import { AttendanceToggle } from "./AttendanceToggle";
 
 export const metadata: Metadata = { title: `${copy.nav.live} | ${copy.brand.name}` };
 
-const textFor = (day: LiveDay) => (day === 0 ? copy.live.day0 : day === 7 ? copy.live.day7 : copy.live.day14);
+const textFor = (day: LiveDay) => (day === 0 ? copy.live.day0 : copy.live.day7);
 const calLabel = (day: LiveDay) =>
-  day === 0 ? copy.a11y.live.addToCalendar0 : day === 7 ? copy.a11y.live.addToCalendar7 : copy.a11y.live.addToCalendar14;
-const joinLabel = (day: LiveDay) => (day === 0 ? copy.a11y.live.join0 : day === 7 ? copy.a11y.live.join7 : copy.a11y.live.join14);
+  day === 0 ? copy.a11y.live.addToCalendar0 : copy.a11y.live.addToCalendar7;
+const joinLabel = (day: LiveDay) => (day === 0 ? copy.a11y.live.join0 : copy.a11y.live.join7);
 
 /**
  * שעה (ותאריך כשידוע) כ־<time>. כשאין שעה מוגדרת לא ממציאים אחת, ולא מציגים למשתתפים את מציין המקום

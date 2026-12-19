@@ -1,9 +1,10 @@
 import "server-only";
 import { getConfig } from "@/config";
+import { LIVE } from "@/config/constants";
 import { cohortKey } from "@/lib/days/cohort";
 import type { LiveDay, LiveInput } from "./model";
 
-const DAYS: readonly LiveDay[] = [0, 7, 14];
+const DAYS = LIVE.sessionDays as readonly LiveDay[];
 type LiveEnv = Readonly<Record<string, unknown>>;
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 
