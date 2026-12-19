@@ -701,7 +701,7 @@
 | `feedback.q.nextStep.options.yesodot` | יסודות |  |
 | `feedback.q.nextStep.options.another_challenge` | עוד אתגר כזה |  |
 | `feedback.q.nextStep.options.not_sure` | עוד לא יודעים |  |
-| `feedback.q.clubInterest.legend` | אם היה מועדון של יוגיט, עם 2–3 תרגולים בשבוע של 15–20 דקות, וגם טיפים, הסברים ומפגשים חיים, בעלות של כ־90 ₪ לחודש, הייתם מצטרפים? |  |
+| `feedback.q.clubInterest.legend` | אם היה מועדון של יוגיט, עם תרגולים פעמיים או שלוש בשבוע, של 15 עד 20 דקות, וגם טיפים, הסברים ומפגשים חיים, בעלות של כ־90 ₪ לחודש, הייתם מצטרפים? |  |
 | `feedback.q.clubInterest.options.yes` | כן, בשמחה |  |
 | `feedback.q.clubInterest.options.maybe` | אולי, תלוי בפרטים |  |
 | `feedback.q.clubInterest.options.no` | לא כרגע |  |
