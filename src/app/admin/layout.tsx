@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user || !isAdminUsername(user.username, getConfig().env.ADMIN_USERNAMES)) notFound();
   return (
     <>
-      <AdminNav label={copy.admin.nav.label} stats={copy.admin.nav.stats} participants={copy.admin.nav.participants} progress={copy.admin.nav.progress} />
+      <AdminNav label={copy.admin.nav.label} stats={copy.admin.nav.stats} participants={copy.admin.nav.participants} progress={copy.admin.nav.progress} feedback={copy.admin.nav.feedback} />
       {children}
     </>
   );

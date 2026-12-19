@@ -360,6 +360,57 @@
 | `admin.nav.stats` | סטטיסטיקה |  |
 | `admin.nav.participants` | משתתפים |  |
 | `admin.nav.progress` | התקדמות |  |
+| `admin.nav.feedback` | משוב |  |
+| `admin.feedback.title` | משוב מהמשתתפים |  |
+| `admin.feedback.lead` | תשובות לשאלון הסיום (נפתח ביום 14). קריאה בלבד. |  |
+| `admin.feedback.count` | {n} תשובות |  |
+| `admin.feedback.none` | עוד לא התקבלו תשובות. |  |
+| `admin.feedback.summary.heading` | בקצרה |  |
+| `admin.feedback.summary.responses` | תשובות |  |
+| `admin.feedback.summary.avgBodyFeel` | איך הגוף מרגיש (ממוצע, 1–5) |  |
+| `admin.feedback.summary.avgAppEase` | קלות השימוש באפליקציה (ממוצע, 1–5) |  |
+| `admin.feedback.summary.nps` | NPS (ממליצים פחות מבקרים) |  |
+| `admin.feedback.summary.npsPromoters` | ממליצים (9–10): {n} |  |
+| `admin.feedback.summary.npsPassives` | נייטרליים (7–8): {n} |  |
+| `admin.feedback.summary.npsDetractors` | מבקרים (0–6): {n} |  |
+| `admin.feedback.summary.npsAnswered` | ענו על השאלה: {n} |  |
+| `admin.feedback.summary.npsNone` | אין עדיין תשובות |  |
+| `admin.feedback.helped.heading` | מה הכי עזר |  |
+| `admin.feedback.helped.caption` | בחירה מרובה |  |
+| `admin.feedback.nextStep.heading` | מה רוצים בהמשך |  |
+| `admin.feedback.item.col` | פריט |  |
+| `admin.feedback.item.n` | כמה |  |
+| `admin.feedback.item.none` | לא נענתה |  |
+| `admin.feedback.list.heading` | כל התשובות |  |
+| `admin.feedback.cols.bodyFeel` | איך הגוף מרגיש |  |
+| `admin.feedback.cols.helped` | מה עזר |  |
+| `admin.feedback.cols.appEase` | קלות האפליקציה |  |
+| `admin.feedback.cols.hard` | קשה או חסר |  |
+| `admin.feedback.cols.takeaway` | ייקחו הלאה |  |
+| `admin.feedback.cols.recommend` | המלצה (0–10) |  |
+| `admin.feedback.cols.nextStep` | בהמשך |  |
+| `admin.feedback.cols.testimonial` | ציטוט |  |
+| `admin.feedback.cols.consent` | הסכמה לשיתוף |  |
+| `admin.feedback.cols.date` | תאריך |  |
+| `admin.feedback.consent.yes` | מסכימים לשיתוף עם שם פרטי |  |
+| `admin.feedback.consent.no` | לא הסכימו לשיתוף |  |
+| `admin.feedback.noAnswer` | לא נענתה |  |
+| `admin.feedback.csv.name` | שם |  |
+| `admin.feedback.csv.username` | שם משתמש |  |
+| `admin.feedback.csv.email` | מייל |  |
+| `admin.feedback.csv.phone` | טלפון |  |
+| `admin.feedback.csv.yes` | כן |  |
+| `admin.feedback.csv.no` | לא |  |
+| `admin.feedback.export` | הורדת CSV |  |
+| `admin.feedback.exportNote` | הקובץ כולל שמות ופרטי קשר ומיועד לבעלים בלבד. |  |
+| `admin.feedback.hideTests` | להסתיר חשבונות בדיקה ומושבתים |  |
+| `admin.feedback.showTests` | להציג גם חשבונות בדיקה ומושבתים |  |
+| `admin.feedback.contact.whatsapp` | וואטסאפ |  |
+| `admin.feedback.contact.email` | מייל |  |
+| `admin.feedback.contact.call` | שיחה |  |
+| `admin.feedback.contact.whatsappFor` | וואטסאפ ל{name} (נפתח בחלון חדש) |  |
+| `admin.feedback.contact.emailFor` | מייל ל{name} |  |
+| `admin.feedback.contact.callFor` | שיחה ל{name} |  |
 | `admin.progress.title` | התקדמות המשתתפים |  |
 | `admin.progress.lead` | מה כל אחד ואחת סימנו, ומי צריך מילה טובה. ההודעות נפתחות בוואטסאפ או במייל שלכם, ושום דבר לא נשלח מכאן. |  |
 | `admin.progress.today.before` | האתגר עוד לא התחיל. |  |
@@ -604,6 +655,72 @@
 | `health.submitting` | שומרים… |  |
 | `health.errors.confirmRequired` | כדי להמשיך יש לסמן את ההצהרה. |  |
 | `health.errors.generic` | משהו לא עבד. אפשר לנסות שוב בעוד רגע. |  |
+
+## שאלון משוב בסוף האתגר (/feedback, מיום 14)
+
+| מפתח | טקסט | הערות |
+|---|---|---|
+| `feedback.title` | ספרו לי איך היה |  |
+| `feedback.lead` | סיימנו 14 ימים יחד. חשוב לי לשמוע מכם איך היה, כדי שהסבב הבא יהיה עוד יותר טוב. זה לוקח 2–3 דקות. |  |
+| `feedback.notYet.heading` | השאלון ייפתח ביום 14 |  |
+| `feedback.notYet.body` | ביום האחרון של האתגר אשמח לשמוע מכם איך היה. עד אז, ממשיכים בצעד הקטן של היום. |  |
+| `feedback.notYet.back` | חזרה להיום |  |
+| `feedback.required` | שאלה חובה |  |
+| `feedback.optional` | לא חובה |  |
+| `feedback.privacy` | התשובות נשמרות אצלנו ונמחקות יחד עם החשבון. |  |
+| `feedback.privacyLink` | מדיניות הפרטיות |  |
+| `feedback.q.bodyFeel.legend` | איך הגוף שלכם מרגיש היום, לעומת לפני האתגר? |  |
+| `feedback.q.bodyFeel.options.1` | הרבה פחות טוב |  |
+| `feedback.q.bodyFeel.options.2` | קצת פחות טוב |  |
+| `feedback.q.bodyFeel.options.3` | אותו דבר |  |
+| `feedback.q.bodyFeel.options.4` | קצת יותר טוב |  |
+| `feedback.q.bodyFeel.options.5` | הרבה יותר טוב |  |
+| `feedback.q.helped.legend` | מה הכי עזר לכם? |  |
+| `feedback.q.helped.hint` | אפשר לסמן כמה |  |
+| `feedback.q.helped.options.long_practice` | התרגול של 15 הדקות |  |
+| `feedback.q.helped.options.short_practice` | התרגול הקצר |  |
+| `feedback.q.helped.options.meditation` | המדיטציה |  |
+| `feedback.q.helped.options.habits` | ההרגלים הקטנים |  |
+| `feedback.q.helped.options.reminders` | התזכורות |  |
+| `feedback.q.helped.options.lives` | המפגשים החיים |  |
+| `feedback.q.helped.options.group` | קבוצת הוואטסאפ |  |
+| `feedback.q.appEase.legend` | איך היה להשתמש באפליקציה? |  |
+| `feedback.q.appEase.options.1` | קשה מאוד |  |
+| `feedback.q.appEase.options.2` | די קשה |  |
+| `feedback.q.appEase.options.3` | בסדר |  |
+| `feedback.q.appEase.options.4` | די קל |  |
+| `feedback.q.appEase.options.5` | קל מאוד |  |
+| `feedback.q.hard.label` | מה היה קשה או חסר לכם? |  |
+| `feedback.q.takeaway.label` | איזה הרגל או תרגול תיקחו איתכם הלאה? |  |
+| `feedback.q.recommend.legend` | כמה סביר שתמליצו על האתגר לחברה או לחבר? |  |
+| `feedback.q.recommend.low` | בכלל לא סביר |  |
+| `feedback.q.recommend.high` | סביר מאוד |  |
+| `feedback.q.nextStep.legend` | מה הייתם רוצים בהמשך? |  |
+| `feedback.q.nextStep.options.yesodot` | יסודות |  |
+| `feedback.q.nextStep.options.personal` | מפגש אישי |  |
+| `feedback.q.nextStep.options.another_challenge` | עוד אתגר כזה |  |
+| `feedback.q.nextStep.options.not_sure` | עוד לא יודעים |  |
+| `feedback.q.testimonial.legend` | רוצים לכתוב כמה מילים שנוכל לשתף? |  |
+| `feedback.q.testimonial.label` | כמה מילים משלכם |  |
+| `feedback.q.testimonial.consent` | מסכימים שנשתף את המילים האלה עם השם הפרטי שלי |  |
+| `feedback.charsLeft` | אפשר להוסיף עוד {n} תווים |  |
+| `feedback.submit` | שליחה |  |
+| `feedback.submitting` | שולחים… |  |
+| `feedback.errors.bodyFeelRequired` | כדי לשלוח צריך לענות על השאלה הראשונה. |  |
+| `feedback.errors.invalid` | משהו בתשובות לא תקין. אפשר לבדוק ולנסות שוב. |  |
+| `feedback.errors.generic` | משהו לא עבד. אפשר לנסות שוב בעוד רגע. |  |
+| `feedback.thanks.heading` | תודה רבה |  |
+| `feedback.thanks.body` | קראתי כל מילה. מה שכתבתם עוזר לי לבנות את הסבב הבא. |  |
+| `feedback.thanks.editNote` | אפשר לחזור ולערוך את התשובות בכל זמן. |  |
+| `feedback.thanks.edit` | לעריכת התשובות |  |
+| `feedback.thanks.back` | חזרה להיום |  |
+| `feedback.edited` | התשובות שלכם שמורות. אפשר לערוך ולשלוח שוב. |  |
+| `feedback.tile.heading` | ספרו לי איך היה |  |
+| `feedback.tile.body` | כמה שאלות קצרות על 14 הימים, ב־2–3 דקות. |  |
+| `feedback.tile.cta` | לשאלון |  |
+| `feedback.tile.doneHeading` | תודה שסיפרתם |  |
+| `feedback.tile.doneBody` | התשובות שלכם אצלי. |  |
+| `feedback.tile.doneCta` | לעריכת התשובות |  |
 
 ## intro
 
@@ -1027,11 +1144,12 @@
 | `legal.privacy.sections.1.body.1.list.3` | קישורי הפעלה ואיפוס סיסמה: נשמר רק גיבוב של הקישור, סוגו ותוקפו. |
 | `legal.privacy.sections.1.body.1.list.4` | התקדמות באתגר: אילו פעולות סומנו (הרגל, תנועה, מדיטציה, לייב), באיזה יום ובאיזו שעה. |
 | `legal.privacy.sections.1.body.1.list.5` | הצהרת בריאות (שלב חובה לפני הכניסה לאתגר): שסימנתם את ההצהרה, גרסת הנוסח ומועד האישור. לא נשמרים אבחנות, תרופות או כל פרט רפואי אחר. רק בעלי האפליקציה יכולים לראות את הנתון, והוא משמש רק כדי לתעד שההצהרה אושרה. |
-| `legal.privacy.sections.1.body.1.list.6` | התראות בטלפון (רק למי שהפעילו): כתובת המנוי של הדפדפן והמפתחות הנדרשים לשליחה אליו, ויומן תזכורות עם התאריך והסטטוס. |
-| `legal.privacy.sections.1.body.1.list.7` | שעת התזכורת היומית שבחרתם (ברירת המחדל {reminderTime}), אחת להתראה ולוואטסאפ. אפשר לשנות בדף ״תזכורות״. |
-| `legal.privacy.sections.1.body.1.list.8` | אבטחה והגבלת קצב: ניסיונות כניסה כושלים ופעולות רגישות נרשמים כגיבוב של המזהה ושל כתובת ה־IP, בלי הערכים עצמם. |
-| `legal.privacy.sections.1.body.1.list.9` | ספירות שימוש מצטברות, בלי קשר לאדם מסוים: כמה לחיצות נרשמו על כפתורי ההצעות (לפי הצעה ולפי יום). מספרים כלליים על האתגר (כמה נרשמו, הפעילו חשבון וסימנו בכל יום) נגזרים מהמידע שלמעלה, ומוצגים לבעלי האפליקציה רק כסיכום, בלי שמות. |
-| `legal.privacy.sections.1.body.1.list.10` | נתונים טכניים של שירות האירוח: כתובת IP וכותרות בקשה, ביומני הפעלה זמניים. |
+| `legal.privacy.sections.1.body.1.list.6` | שאלון משוב בסוף האתגר (לא חובה): התשובות שבחרתם ומה שכתבתם בחופשיות, והסכמתכם לשתף ציטוט, אם סימנתם. הציטוט משותף רק בהסכמתכם, ועם השם הפרטי בלבד. התשובות נשמרות עד מחיקת החשבון, ואפשר לערוך אותן. |
+| `legal.privacy.sections.1.body.1.list.7` | התראות בטלפון (רק למי שהפעילו): כתובת המנוי של הדפדפן והמפתחות הנדרשים לשליחה אליו, ויומן תזכורות עם התאריך והסטטוס. |
+| `legal.privacy.sections.1.body.1.list.8` | שעת התזכורת היומית שבחרתם (ברירת המחדל {reminderTime}), אחת להתראה ולוואטסאפ. אפשר לשנות בדף ״תזכורות״. |
+| `legal.privacy.sections.1.body.1.list.9` | אבטחה והגבלת קצב: ניסיונות כניסה כושלים ופעולות רגישות נרשמים כגיבוב של המזהה ושל כתובת ה־IP, בלי הערכים עצמם. |
+| `legal.privacy.sections.1.body.1.list.10` | ספירות שימוש מצטברות, בלי קשר לאדם מסוים: כמה לחיצות נרשמו על כפתורי ההצעות (לפי הצעה ולפי יום). מספרים כלליים על האתגר (כמה נרשמו, הפעילו חשבון וסימנו בכל יום) נגזרים מהמידע שלמעלה, ומוצגים לבעלי האפליקציה רק כסיכום, בלי שמות. |
+| `legal.privacy.sections.1.body.1.list.11` | נתונים טכניים של שירות האירוח: כתובת IP וכותרות בקשה, ביומני הפעלה זמניים. |
 | `legal.privacy.sections.2.id` | p-not |
 | `legal.privacy.sections.2.heading` | מה האפליקציה לא עושה |
 | `legal.privacy.sections.2.body.0.list.0` | היא לא מבקשת ולא שומרת פרטים רפואיים, כמו אבחנות, תרופות או תיאור של מצב בריאותי. מהצהרת הבריאות נשמר רק מה שמתואר למעלה. |
@@ -1074,7 +1192,7 @@
 | `legal.privacy.sections.6.body.0` | חלק מהשירותים שמפורטים למעלה פועלים מחוץ לישראל. מסד הנתונים נמצא באירופה (גרמניה). אנחנו מעבירות מידע אל מחוץ לישראל רק לשירותים הדרושים להפעלת האפליקציה, ולמטא ול־Microsoft דרך כלי המדידה בדף המכירה ודרך הודעת הרכישה מהשרת (כשהם פועלים), ובהתאם לדין. |
 | `legal.privacy.sections.7.id` | p-retention |
 | `legal.privacy.sections.7.heading` | לכמה זמן שומרים |
-| `legal.privacy.sections.7.body.0.list.0` | חשבון, התקדמות והצהרת הבריאות: נשמרים עד שמוחקים את החשבון. אפשר למחוק בכל זמן (ראו ״הזכויות שלכם״). |
+| `legal.privacy.sections.7.body.0.list.0` | חשבון, התקדמות, הצהרת הבריאות ותשובות שאלון המשוב: נשמרים עד שמוחקים את החשבון. אפשר למחוק בכל זמן (ראו ״הזכויות שלכם״). |
 | `legal.privacy.sections.7.body.0.list.1` | התחברות: עד {sessionAbsoluteDays} ימים מרגע הכניסה, או עד {sessionIdleDays} ימים בלי שימוש. אחר כך היא נמחקת. |
 | `legal.privacy.sections.7.body.0.list.2` | קישורי הפעלה ואיפוס: נמחקים 7 ימים אחרי שפג תוקפם או שנעשה בהם שימוש. |
 | `legal.privacy.sections.7.body.0.list.3` | ניסיונות כניסה והגבלת קצב: נמחקים אחרי יום. |
@@ -1181,4 +1299,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1006 מחרוזות.
+סך הכול 1119 מחרוזות.

@@ -23,6 +23,10 @@ import { getLiveInputs } from "@/lib/live/config";
 import { liveDate, liveSession, nextLiveChange } from "@/lib/live/model";
 import { getOfferModel } from "@/lib/offer/config";
 import { OfferEntry } from "./OfferEntry";
+import { FeedbackEntry } from "./FeedbackEntry";
+import { feedbackOpen } from "@/lib/feedback/model";
+import { hasFeedback } from "@/lib/feedback/store";
+import { logger } from "@/lib/logger";
 import { OfferTiles } from "../offer/OfferTiles";
 
 export const metadata: Metadata = { title: `${copy.nav.today} | ${copy.brand.name}` };
@@ -108,6 +112,17 @@ export default async function TodayPage() {
     <OfferEntry offer={offerModel.offer} />
   );
 
+  // שאלון המשוב: אריח מיום 14 ואילך (ובתצוגה מקדימה של יום 14). שגיאת מסד לא מפילה את המסך: האריח פשוט לא מוצג.
+  let feedbackDone: boolean | null = null;
+  if (feedbackOpen(model)) {
+    try {
+      feedbackDone = await hasFeedback(db, user.userId);
+    } catch (e) {
+      logger.error("today: feedback status failed", { error: e });
+    }
+  }
+  const feedbackEntry = feedbackDone === null ? null : <FeedbackEntry done={feedbackDone} />;
+
   return (
     <>
       <TodayBoard
@@ -136,6 +151,7 @@ export default async function TodayPage() {
         offerOpen={offerOpen}
         nextChangeIso={next ? next.toISOString() : null}
       >
+        {feedbackEntry}
         {offerEntry}
       </TodayBoard>
     </>

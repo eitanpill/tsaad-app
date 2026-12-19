@@ -1,0 +1,12 @@
+.fbk-cards { margin-top: 10px; }
+.fbk-sub { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.fbk-toggle { margin: 10px 0 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fbk-toggle a { display: inline-flex; align-items: center; min-height: 44px; color: var(--terracotta-text); font-weight: 700; }
+.fbk-item { grid-template-columns: minmax(0, 1fr); }
+.fbk-item h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fbk-item .adm-tag { margin-inline-start: 0; }
+.fbk-q { white-space: pre-line; overflow-wrap: anywhere; }
+.fbk-quote { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sky); white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
+.fbk-yes { color: var(--forest); font-weight: 700; }
+.fbk-no { color: var(--terracotta-text); font-weight: 700; }
+.fbk-item a.adm-btn { display: inline-flex; align-items: center; text-decoration: none; }

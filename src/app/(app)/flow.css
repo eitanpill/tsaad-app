@@ -33,7 +33,7 @@ h1 { letter-spacing: -0.01em; }
 .t h1 { font-weight: 800; }
 
 /* Heroes: the coloured wash runs under the header and off both edges, with a wavy lower edge. */
-.t-hero, .t-path-hero, .t-rem-hero, .t-ofr-hero, .t-in-hero, .t-live-hero, .t-lockhero {
+.t-hero, .t-path-hero, .t-rem-hero, .t-ofr-hero, .t-fb-hero, .t-in-hero, .t-live-hero, .t-lockhero {
   margin-top: -64px;
   margin-inline: -14px;
   padding: 90px 26px 46px;
