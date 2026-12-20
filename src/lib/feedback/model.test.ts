@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FEEDBACK_HELPED,
+  FEEDBACK_CLUB_INTEREST,
   FEEDBACK_NEXT_STEPS,
   csvCell,
   feedbackCsv,
@@ -18,6 +19,7 @@ const base: FeedbackInput = {
   takeaway: null,
   recommend: null,
   nextStep: null,
+  clubInterest: null,
   testimonial: null,
   testimonialConsent: null,
 };
@@ -35,6 +37,7 @@ describe("parseFeedbackForm", () => {
         takeaway: null,
         recommend: null,
         nextStep: null,
+        clubInterest: null,
         testimonial: null,
         testimonialConsent: false,
       },
@@ -56,6 +59,7 @@ describe("parseFeedbackForm", () => {
     expect(parse({ recommend: "11" }).ok).toBe(false);
     expect(parse({ recommend: "-1" }).ok).toBe(false);
     expect(parse({ nextStep: "hack" }).ok).toBe(false);
+    expect(parse({ clubInterest: "hack" }).ok).toBe(false);
     expect(parse({ helped: ["nope"] }).ok).toBe(false);
   });
 
@@ -70,6 +74,8 @@ describe("parseFeedbackForm", () => {
     expect(r).toMatchObject({ ok: true, answers: { helped: ["long_practice", "habits", "group"] } });
     for (const k of FEEDBACK_HELPED) expect(parse({ helped: [k] }).ok).toBe(true);
     for (const k of FEEDBACK_NEXT_STEPS) expect(parse({ nextStep: k })).toMatchObject({ ok: true, answers: { nextStep: k } });
+    for (const k of FEEDBACK_CLUB_INTEREST) expect(parse({ clubInterest: k })).toMatchObject({ ok: true, answers: { clubInterest: k } });
+    expect(parse({ clubInterest: "" })).toMatchObject({ ok: true, answers: { clubInterest: null } });
   });
 
   it("trims text, treats blank as null and enforces the length limits", () => {
@@ -121,9 +127,9 @@ describe("summarize", () => {
 
   it("averages ignoring unanswered optional questions", () => {
     const s = summarize([
-      { bodyFeel: 5, helped: [], appEase: 4, recommend: null, nextStep: null },
-      { bodyFeel: 3, helped: [], appEase: null, recommend: null, nextStep: null },
-      { bodyFeel: 4, helped: [], appEase: 2, recommend: null, nextStep: null },
+      { bodyFeel: 5, helped: [], appEase: 4, recommend: null, nextStep: null, clubInterest: null },
+      { bodyFeel: 3, helped: [], appEase: null, recommend: null, nextStep: null, clubInterest: null },
+      { bodyFeel: 4, helped: [], appEase: 2, recommend: null, nextStep: null, clubInterest: null },
     ]);
     expect(s.avgBodyFeel).toBe(4);
     expect(s.avgAppEase).toBe(3);
@@ -131,7 +137,7 @@ describe("summarize", () => {
   });
 
   it("computes NPS as promoters (9-10) minus detractors (0-6) over those who answered", () => {
-    const rec = (recommend: number | null) => ({ bodyFeel: 3, helped: [], appEase: null, recommend, nextStep: null });
+    const rec = (recommend: number | null) => ({ bodyFeel: 3, helped: [], appEase: null, recommend, nextStep: null, clubInterest: null });
     // 3 promoters (9,10,10), 1 passive (7), 2 detractors (6,0), one unanswered
     const s = summarize([rec(9), rec(10), rec(10), rec(7), rec(6), rec(0), rec(null)]);
     expect(s.nps).toEqual({ score: 17, promoters: 3, passives: 1, detractors: 2, answered: 6 });
@@ -143,14 +149,15 @@ describe("summarize", () => {
 
   it("counts helped items and next steps, ignoring unknown keys and duplicates", () => {
     const s = summarize([
-      { bodyFeel: 3, helped: ["habits", "group", "habits"], appEase: null, recommend: null, nextStep: "yesodot" },
-      { bodyFeel: 3, helped: ["habits", "bogus"], appEase: null, recommend: null, nextStep: "not_sure" },
-      { bodyFeel: 3, helped: [], appEase: null, recommend: null, nextStep: null },
+      { bodyFeel: 3, helped: ["habits", "group", "habits"], appEase: null, recommend: null, nextStep: "yesodot", clubInterest: "yes" },
+      { bodyFeel: 3, helped: ["habits", "bogus"], appEase: null, recommend: null, nextStep: "not_sure", clubInterest: "bogus" },
+      { bodyFeel: 3, helped: [], appEase: null, recommend: null, nextStep: null, clubInterest: null },
     ]);
     expect(s.helped.habits).toBe(2);
     expect(s.helped.group).toBe(1);
     expect(s.helped.meditation).toBe(0);
     expect(s.nextStep).toEqual({ yesodot: 1, another_challenge: 0, not_sure: 1 });
+    expect(s.clubInterest).toEqual({ yes: 1, maybe: 0, no: 0 });
   });
 });
 
@@ -187,14 +194,15 @@ describe("csv", () => {
           takeaway: null,
           recommend: 10,
           nextStep: "yesodot",
+          clubInterest: "maybe",
           testimonial: "מעולה",
           testimonialConsent: true,
         },
       ],
-      { headers: ["a", "b"], helped: { habits: "הרגלים", group: "קבוצה" }, nextStep: { yesodot: "יסודות" }, yes: "כן", no: "לא" },
+      { headers: ["a", "b"], helped: { habits: "הרגלים", group: "קבוצה" }, nextStep: { yesodot: "יסודות" }, clubInterest: { maybe: "אולי" }, yes: "כן", no: "לא" },
     );
     const lines = csv.split("\r\n");
     expect(lines[0]).toBe("a,b");
-    expect(lines[1]).toBe(`'=evil(),u1,,'+972501234567,2026-12-20,5,הרגלים; קבוצה,4,"שורה\nשנייה",,10,יסודות,מעולה,כן`);
+    expect(lines[1]).toBe(`'=evil(),u1,,'+972501234567,2026-12-20,5,הרגלים; קבוצה,4,"שורה\nשנייה",,10,יסודות,אולי,מעולה,כן`);
   });
 });

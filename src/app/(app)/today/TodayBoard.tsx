@@ -69,6 +69,8 @@ export type BoardProps = {
   offerOpen: boolean;
   /** תוכן שנקבע בשרת ומוצג בסוף המסך (אחרי יום 14: ההצעות). */
   children?: React.ReactNode;
+  /** תוכן שמוצג מיד מתחת לכותרת (למשל אריח שאלון המשוב לפני שנשלח). */
+  top?: React.ReactNode;
   /** "ההרגלים שלי": ההרגלים 1..day (כותרות של ימים שנפתחו בלבד), ומספרי ההרגלים הישנים שסומנו היום (habit_checks). */
   habits: HabitRow[];
   olderChecked: number[];
@@ -233,6 +235,8 @@ export function TodayBoard(p: BoardProps) {
         ) : null}
         {p.opening ? <HabitWhy why={p.opening.why} /> : null}
       </section>
+
+      {p.top}
 
       <GroupJoin />
 

@@ -378,6 +378,7 @@
 | `admin.feedback.helped.heading` | מה הכי עזר |  |
 | `admin.feedback.helped.caption` | בחירה מרובה |  |
 | `admin.feedback.nextStep.heading` | מה רוצים בהמשך |  |
+| `admin.feedback.clubInterest.heading` | מועדון יוגיט: הייתם מצטרפים? |  |
 | `admin.feedback.item.col` | פריט |  |
 | `admin.feedback.item.n` | כמה |  |
 | `admin.feedback.item.none` | לא נענתה |  |
@@ -389,6 +390,7 @@
 | `admin.feedback.cols.takeaway` | ייקחו הלאה |  |
 | `admin.feedback.cols.recommend` | המלצה (0–10) |  |
 | `admin.feedback.cols.nextStep` | בהמשך |  |
+| `admin.feedback.cols.clubInterest` | מועדון |  |
 | `admin.feedback.cols.testimonial` | ציטוט |  |
 | `admin.feedback.cols.consent` | הסכמה לשיתוף |  |
 | `admin.feedback.cols.date` | תאריך |  |
@@ -699,6 +701,10 @@
 | `feedback.q.nextStep.options.yesodot` | יסודות |  |
 | `feedback.q.nextStep.options.another_challenge` | עוד אתגר כזה |  |
 | `feedback.q.nextStep.options.not_sure` | עוד לא יודעים |  |
+| `feedback.q.clubInterest.legend` | אם היה מועדון של יוגיט, עם תרגולים פעמיים או שלוש בשבוע, של 15 עד 20 דקות, וגם טיפים, הסברים ומפגשים חיים, בעלות של כ־90 ₪ לחודש, הייתם מצטרפים? |  |
+| `feedback.q.clubInterest.options.yes` | כן, בשמחה |  |
+| `feedback.q.clubInterest.options.maybe` | אולי, תלוי בפרטים |  |
+| `feedback.q.clubInterest.options.no` | לא כרגע |  |
 | `feedback.q.testimonial.legend` | רוצים לכתוב כמה מילים שנוכל לשתף? |  |
 | `feedback.q.testimonial.label` | כמה מילים משלכם |  |
 | `feedback.q.testimonial.consent` | מסכימים שנשתף את המילים האלה עם השם הפרטי שלי |  |
@@ -720,6 +726,11 @@
 | `feedback.tile.doneHeading` | תודה שסיפרתם |  |
 | `feedback.tile.doneBody` | התשובות שלכם אצלי. |  |
 | `feedback.tile.doneCta` | לעריכת התשובות |  |
+| `feedback.popup.eyebrow` | 14 ימים של צעדים קטנים |  |
+| `feedback.popup.heading` | איזה כיף שהייתם איתי |  |
+| `feedback.popup.body` | לפני שממשיכים, חשוב לי מאוד לשמוע איך היה לכם. זה לוקח 2–3 דקות, וזה עוזר לי לבנות את הסבב הבא. |  |
+| `feedback.popup.cta` | למלא את השאלון |  |
+| `feedback.popup.later` | אחר כך |  |
 
 ## intro
 
@@ -1298,4 +1309,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1118 מחרוזות.
+סך הכול 1129 מחרוזות.

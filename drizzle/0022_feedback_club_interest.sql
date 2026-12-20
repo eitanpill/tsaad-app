@@ -1,0 +1,2 @@
+ALTER TABLE "feedback_responses" ADD COLUMN "club_interest" text;--> statement-breakpoint
+ALTER TABLE "feedback_responses" ADD CONSTRAINT "feedback_responses_club_interest" CHECK ("feedback_responses"."club_interest" is null or "feedback_responses"."club_interest" in ('yes', 'maybe', 'no'));

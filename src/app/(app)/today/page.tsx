@@ -24,6 +24,7 @@ import { liveDate, liveSession, nextLiveChange } from "@/lib/live/model";
 import { getOfferModel } from "@/lib/offer/config";
 import { OfferEntry } from "./OfferEntry";
 import { FeedbackEntry } from "./FeedbackEntry";
+import { FeedbackPopup } from "./FeedbackPopup";
 import { feedbackOpen } from "@/lib/feedback/model";
 import { hasFeedback } from "@/lib/feedback/store";
 import { logger } from "@/lib/logger";
@@ -122,6 +123,7 @@ export default async function TodayPage() {
     }
   }
   const feedbackEntry = feedbackDone === null ? null : <FeedbackEntry done={feedbackDone} />;
+  // עד שהשאלון נשלח: חלון ברכה שקופץ בכל כניסה, והאריח עולה לראש המסך (מתחת לכותרת).
 
   return (
     <>
@@ -150,10 +152,12 @@ export default async function TodayPage() {
         poster={day !== null ? posterUrl(day, getVideoConfig(cfg.env, undefined, cohortStart), cfg.env.BUNNY_CDN_HOST) : null}
         offerOpen={offerOpen}
         nextChangeIso={next ? next.toISOString() : null}
+        top={feedbackDone === false ? feedbackEntry : null}
       >
-        {feedbackEntry}
+        {feedbackDone === true ? feedbackEntry : null}
         {offerEntry}
       </TodayBoard>
+      {feedbackDone === false ? <FeedbackPopup /> : null}
     </>
   );
 }

@@ -22,6 +22,7 @@ export type FeedbackEntry = {
   takeaway: string | null;
   recommend: number | null;
   nextStep: string | null;
+  clubInterest: string | null;
   testimonial: string | null;
   testimonialConsent: boolean;
   createdAt: Date;
@@ -37,7 +38,7 @@ export async function loadFeedbackEntries(
     db.execute(sql`select id, username, display_name, email, phone, (disabled_at is not null) as disabled from users`),
     db.execute(
       sql`select user_id, body_feel::int as body_feel, helped, app_ease::int as app_ease, hard, takeaway,
-                 recommend::int as recommend, next_step, testimonial, testimonial_consent, created_at, updated_at
+                 recommend::int as recommend, next_step, club_interest, testimonial, testimonial_consent, created_at, updated_at
             from feedback_responses
            order by updated_at desc, user_id`,
     ),
@@ -80,6 +81,7 @@ export async function loadFeedbackEntries(
     takeaway: string | null;
     recommend: number | null;
     next_step: string | null;
+    club_interest: string | null;
     testimonial: string | null;
     testimonial_consent: boolean;
     created_at: unknown;
@@ -103,6 +105,7 @@ export async function loadFeedbackEntries(
       takeaway: r.takeaway,
       recommend: r.recommend === null ? null : Number(r.recommend),
       nextStep: r.next_step,
+      clubInterest: r.club_interest,
       testimonial: r.testimonial,
       testimonialConsent: r.testimonial_consent === true,
       createdAt: new Date(r.created_at as string),

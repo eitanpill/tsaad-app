@@ -36,6 +36,7 @@ export async function saveFeedbackAction(_prev: FeedbackState, formData: FormDat
     takeaway: formData.get(F.takeaway),
     recommend: formData.get(F.recommend),
     nextStep: formData.get(F.nextStep),
+    clubInterest: formData.get(F.clubInterest),
     testimonial: formData.get(F.testimonial),
     testimonialConsent: formData.get(F.consent),
   });
