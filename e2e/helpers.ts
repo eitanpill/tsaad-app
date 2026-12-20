@@ -78,7 +78,7 @@ export async function open(
     reducedMotion: opts.reducedMotion ? "reduce" : "no-preference",
     locale: "he-IL",
   });
-  if (!opts.feedbackPopup) await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1"));
+  if (!opts.feedbackPopup) await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1"));
   if (opts.init) await ctx.addInitScript(opts.init as never, opts.initArg);
   const page = await ctx.newPage();
   await page.goto(url);
