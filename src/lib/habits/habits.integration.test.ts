@@ -54,6 +54,17 @@ describe.skipIf(!runIntegration)("habit checklist (integration)", () => {
       await ins(3, 2);
       await ins(14, 13);
     });
+    it("action_completions: day 14 is a recorded day (19.12.2026): move and meditate allowed, live only on day 7", async () => {
+      const u = await mkUser();
+      const ins = (day: number, action: string) => db.insert(schema.actionCompletions).values({ userId: u, day, action } as never);
+      await ins(14, "move");
+      await ins(14, "meditate");
+      await ins(14, "habit");
+      await expect(ins(14, "live")).rejects.toThrow();
+      await ins(7, "live");
+      await expect(ins(7, "move")).rejects.toThrow();
+      await expect(ins(3, "live")).rejects.toThrow();
+    });
     it("is unique per user, day and habit", async () => {
       const u = await mkUser();
       await db.insert(schema.habitChecks).values({ userId: u, day: 3, habitDay: 1 });

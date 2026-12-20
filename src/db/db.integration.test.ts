@@ -65,10 +65,11 @@ describe.skipIf(!runIntegration)("database (integration)", () => {
     await db.insert(c).values({ userId: u.id, day: 1, action: "move" });
     await expect(db.insert(c).values({ userId: u.id, day: 15, action: "habit" })).rejects.toThrow();
     await expect(db.insert(c).values({ userId: u.id, day: 0, action: "habit" })).rejects.toThrow();
-    // action must fit the day: live only on 7/14, move/meditate never on 7/14
+    // action must fit the day: live only on day 7, move/meditate never on day 7 (day 14 is recorded since 19.12.2026)
     await expect(db.insert(c).values({ userId: u.id, day: 3, action: "live" })).rejects.toThrow();
     await expect(db.insert(c).values({ userId: u.id, day: 7, action: "move" })).rejects.toThrow();
-    await expect(db.insert(c).values({ userId: u.id, day: 14, action: "meditate" })).rejects.toThrow();
+    await expect(db.insert(c).values({ userId: u.id, day: 14, action: "live" })).rejects.toThrow();
+    await db.insert(c).values({ userId: u.id, day: 14, action: "meditate" });
     await db.insert(c).values({ userId: u.id, day: 7, action: "live" });
     await db.insert(c).values({ userId: u.id, day: 7, action: "habit" });
 

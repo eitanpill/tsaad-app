@@ -687,13 +687,13 @@ describe.skipIf(!runIntegration)("background layer (integration)", () => {
       );
     });
 
-    it("live attendance comes from action_completions only: day 14 true, unmarked stays null, un-marking returns to null", async () => {
+    it("live attendance comes from action_completions only: day 7 true, unmarked stays null, un-marking returns to null (day 14 has no live since 19.12.2026)", async () => {
       const u = await mkUser();
-      await db.execute(sql`insert into action_completions (user_id, day, action) values (${u.id}, 14, 'live')`);
-      await enqueueTrackerSync(db, { userId: u.id, day: 14 });
-      expect((await rowsOut())[0].payload).toMatchObject({ live_attendance: { day7: null, day14: true } });
+      await db.execute(sql`insert into action_completions (user_id, day, action) values (${u.id}, 7, 'live')`);
+      await enqueueTrackerSync(db, { userId: u.id, day: 7 });
+      expect((await rowsOut())[0].payload).toMatchObject({ live_attendance: { day7: true, day14: null } });
       await db.execute(sql`delete from action_completions where user_id = ${u.id} and action = 'live'`);
-      await enqueueTrackerSync(db, { userId: u.id, day: 14 });
+      await enqueueTrackerSync(db, { userId: u.id, day: 7 });
       expect((await rowsOut())[0].payload).toMatchObject({ live_attendance: { day7: null, day14: null } });
     });
 

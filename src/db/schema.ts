@@ -182,7 +182,7 @@ export const actionCompletions = pgTable(
     // הגנה בשכבת המסד: לייב רק בימי לייב, תנועה/מדיטציה רק בימים רגילים.
     check(
       "action_completions_action_day",
-      sql`${t.action} = 'habit' or (${t.action} = 'live') = (${t.day} in (7, 14))`,
+      sql`${t.action} = 'habit' or (${t.action} = 'live') = (${t.day} = 7)`,
     ),
     index("action_completions_user_day_idx").on(t.userId, t.day),
   ],

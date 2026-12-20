@@ -15,7 +15,7 @@ describe("pendingMigrations", () => {
 
   it("names the migrations that were not applied, in order", () => {
     // הבאג של 2026-11-16: הקוד של "ההרגלים שלי" עלה בלי 0016, ו־/path נפל ("משהו לא עבד").
-    expect(pendingMigrations(journal, all.slice(0, -1))).toEqual(["0022_feedback_club_interest"]);
+    expect(pendingMigrations(journal, all.slice(0, -1))).toEqual(["0023_day14_recorded"]);
     expect(pendingMigrations(journal, all.slice(0, 14))).toEqual([
       "0014_users_reminder_time",
       "0015_reminder_log_live_channels",
@@ -26,6 +26,7 @@ describe("pendingMigrations", () => {
       "0020_users_start_date",
       "0021_feedback_responses",
       "0022_feedback_club_interest",
+      "0023_day14_recorded",
     ]);
   });
 
