@@ -103,7 +103,7 @@ async function zoom200(browser: Browser, url: string, now: string, auth: boolean
     deviceScaleFactor: 2,
     locale: "he-IL",
   });
-  await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+  await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
   const page = await ctx.newPage();
   await page.goto(url);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -193,7 +193,7 @@ test.describe("every screen: axe, structure, targets, 200% zoom (195px)", () => 
         deviceScaleFactor: 1,
         locale: "he-IL",
       });
-      await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+      await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
       const page = await ctx.newPage();
       const res = await page.goto(sc.url);
       expect(res?.status()).toBe(sc.label === "not-found" || sc.label === "day-invalid" ? 404 : 200);
@@ -209,7 +209,7 @@ test.describe("every screen: axe, structure, targets, 200% zoom (195px)", () => 
 
   test("error states: login error, forgot sent, activate form, deletion error", async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "he-IL" });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     await page.goto("/login");
     await page.getByLabel("שם משתמש, טלפון או מייל").fill("nobody");
@@ -237,7 +237,7 @@ test.describe("every screen: axe, structure, targets, 200% zoom (195px)", () => 
     await ctx.close();
 
     const a = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(T.day4), locale: "he-IL" });
-    await a.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await a.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const p2 = await a.newPage();
     await p2.goto("/account");
     await p2.getByRole("button", { name: "מחיקת החשבון" }).click();
@@ -250,7 +250,7 @@ test.describe("every screen: axe, structure, targets, 200% zoom (195px)", () => 
 
   test("offline page: lang, dir, one h1, no script, reflows at 195px", async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 195, height: 422 }, deviceScaleFactor: 2, locale: "he-IL" });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     await page.goto("/offline.html");
     await axe(page);
@@ -270,7 +270,7 @@ test.describe("screen reader semantics", () => {
   test("today: the cup and the ring are announced as text, the video button is named, toasts are polite", async ({ browser }) => {
     await seed([[4, "habit"], [1, "habit"], [1, "move"], [1, "meditate"]]);
     const ctx = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(T.day4), locale: "he-IL" });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     await page.goto("/today");
     const snap = await page.locator("main").ariaSnapshot();
@@ -285,7 +285,7 @@ test.describe("screen reader semantics", () => {
   test("path: the map is a list with a summary label and each stone states its state", async ({ browser }) => {
     await seed([[1, "habit"]]);
     const ctx = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(T.day4), locale: "he-IL" });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     await page.goto("/path");
     const list = page.getByRole("list").first();
@@ -298,7 +298,7 @@ test.describe("screen reader semantics", () => {
 test("keyboard only: login, mark, undo, yesterday, path, day, live, reminders, account delete", async ({ browser }) => {
   const u = await createUser(browser, "qakb");
   const ctx = await browser.newContext({ extraHTTPHeaders: clock(T.day4), viewport: { width: 390, height: 844 }, locale: "he-IL" });
-  await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+  await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
   const page = await ctx.newPage();
   const focusVisible = async () => {
     const r = await page.evaluate(() => {

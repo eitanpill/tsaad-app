@@ -50,7 +50,7 @@ async function activate(browser: Browser, username: string) {
     [id, sha(token)],
   );
   const ctx = await browser.newContext();
-  await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+  await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
   const page = await ctx.newPage();
   await page.goto(`/activate?token=${token}`);
   await page.getByLabel("בחירת סיסמה", { exact: true }).fill("today-pass-12");
@@ -86,7 +86,7 @@ async function open(browser: Browser, now: string, opts: { width?: number; reduc
     reducedMotion: opts.reducedMotion ? "reduce" : "no-preference",
     locale: "he-IL",
   });
-  await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+  await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
   const page = await ctx.newPage();
   await page.goto("/today");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -451,7 +451,7 @@ test.describe("shell, motion, video, CSP", () => {
     await ctx.close();
 
     const anon = await browser.newContext();
-    await anon.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await anon.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     expect((await anon.request.get("/api/video/1")).status()).toBe(401);
     await anon.close();
   });
@@ -459,7 +459,7 @@ test.describe("shell, motion, video, CSP", () => {
   test("CSP: per-request nonce, no unsafe-inline scripts, no violations, hydrated", async ({ browser }) => {
     await seed([]);
     const ctx = await browser.newContext({ storageState, extraHTTPHeaders: clock(T.day1Morning) });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     const problems: string[] = [];
     page.on("console", (m) => /content security policy|refused to/i.test(m.text()) && problems.push(m.text()));
@@ -485,7 +485,7 @@ test.describe("shell, motion, video, CSP", () => {
     await seed([]);
     // The server's env clock is day 4 (TSAAD_TEST_NOW). A bare header asking for day 13 must change nothing.
     const ctx = await browser.newContext({ storageState, extraHTTPHeaders: { [HDR]: T.day13 } });
-    await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await ctx.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const page = await ctx.newPage();
     await page.goto("/today");
     await expect(page.locator(".chip")).toHaveText("יום 4 מתוך 14");
@@ -504,7 +504,7 @@ test.describe("shell, motion, video, CSP", () => {
 
   test("root redirects: signed out to the landing page /tsaad, signed in to /today; logout works", async ({ browser }) => {
     const anon = await browser.newContext();
-    await anon.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
+    await anon.addInitScript(() => localStorage.setItem("fb-pop-later", "1")); // feedback popup: covered in feedback.spec
     const p0 = await anon.newPage();
     await p0.goto("/");
     await p0.waitForURL("**/tsaad");

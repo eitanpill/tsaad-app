@@ -68,7 +68,7 @@ for (const width of [390, 320]) {
     await shotTo(page, "popup", width);
     await dlg.getByRole("button", { name: "אחר כך" }).click();
     await expect(dlg).toBeHidden();
-    // "later" holds for this visit: back on Today, it does not open again
+    // once closed it never opens again (even in a new visit)
     await page.reload();
     await expect(page.getByRole("dialog")).toBeHidden();
     const tile = page.locator("section.t-fb-entry");
@@ -159,8 +159,8 @@ for (const width of [390, 320]) {
       await expect(page.getByRole("radio", { name: "קצת יותר טוב" })).toBeChecked();
       await expect(page.getByLabel("מה היה קשה או חסר לכם?")).toHaveValue(/^=HYPERLINK/);
       await expect(page.getByText("התשובות שלכם שמורות.")).toBeVisible();
-      // once sent, the popup is gone for good (even in a new visit)
-      await page.evaluate(() => sessionStorage.clear());
+      // once sent, the popup is not rendered at all (even with the "closed" flag cleared)
+      await page.evaluate(() => localStorage.clear());
       await page.goto("/today");
       await expect(page.locator("section.t-fb-entry").getByRole("heading", { name: "תודה שסיפרתם" })).toBeVisible();
       await expect(page.locator("dialog.fb-pop")).toHaveCount(0);
