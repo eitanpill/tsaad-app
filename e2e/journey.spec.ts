@@ -24,6 +24,8 @@ test.beforeAll(async ({ browser }) => {
 
 async function openAt(browser: Browser, now: string, url: string): Promise<{ page: Page; close: () => Promise<void> }> {
   const ctx = await browser.newContext({ storageState: s.storageState, extraHTTPHeaders: clock(now), locale: "he-IL", serviceWorkers: "block" });
+  // the feedback-survey popup (day 14 on) is covered in feedback.spec; here it would sit over the day's buttons
+  await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1"));
   const page = await ctx.newPage();
   await page.goto(url);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -66,6 +66,8 @@ export async function open(
     reducedMotion?: boolean;
     init?: string | ((arg: unknown) => void);
     initArg?: unknown;
+    /** true: חלון ההזמנה לשאלון המשוב (יום 14 ואחריו) לא נפתח, כמו אחרי "אחר כך". ברירת מחדל: מוסתר, כדי שלא יחסום בדיקות אחרות. */
+    feedbackPopup?: boolean;
   } = {},
 ): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await browser.newContext({
@@ -76,6 +78,7 @@ export async function open(
     reducedMotion: opts.reducedMotion ? "reduce" : "no-preference",
     locale: "he-IL",
   });
+  if (!opts.feedbackPopup) await ctx.addInitScript(() => sessionStorage.setItem("fb-pop-later", "1"));
   if (opts.init) await ctx.addInitScript(opts.init as never, opts.initArg);
   const page = await ctx.newPage();
   await page.goto(url);

@@ -57,7 +57,20 @@ for (const width of [390, 320]) {
   test(`day 14 at ${width}px: tile, empty form, required error, thank-you, edit`, async ({ browser }) => {
     // each width has its own participant (the 320px one is deleted at the end, so the admin counts stay exact)
     const u = width === 390 ? user : await createUser(browser, "fbk320");
-    const { ctx, page } = await open(browser, u, T.day14Noon, "/today", { width });
+    const { ctx, page } = await open(browser, u, T.day14Noon, "/today", { width, feedbackPopup: true });
+    // the congratulations popup opens first, as a modal dialog with focus on the CTA
+    const dlg = page.getByRole("dialog", { name: "איזה כיף שהייתם איתי" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByRole("link", { name: "למלא את השאלון" })).toBeFocused();
+    // the fade-in is mid-opacity for a moment; check contrast once it has settled
+    await dlg.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await axe(page);
+    await shotTo(page, "popup", width);
+    await dlg.getByRole("button", { name: "אחר כך" }).click();
+    await expect(dlg).toBeHidden();
+    // "later" holds for this visit: back on Today, it does not open again
+    await page.reload();
+    await expect(page.getByRole("dialog")).toBeHidden();
     const tile = page.locator("section.t-fb-entry");
     await expect(tile.getByRole("heading", { name: "ספרו לי איך היה" })).toBeVisible();
     await tile.scrollIntoViewIfNeeded();
@@ -146,8 +159,11 @@ for (const width of [390, 320]) {
       await expect(page.getByRole("radio", { name: "קצת יותר טוב" })).toBeChecked();
       await expect(page.getByLabel("מה היה קשה או חסר לכם?")).toHaveValue(/^=HYPERLINK/);
       await expect(page.getByText("התשובות שלכם שמורות.")).toBeVisible();
+      // once sent, the popup is gone for good (even in a new visit)
+      await page.evaluate(() => sessionStorage.clear());
       await page.goto("/today");
       await expect(page.locator("section.t-fb-entry").getByRole("heading", { name: "תודה שסיפרתם" })).toBeVisible();
+      await expect(page.locator("dialog.fb-pop")).toHaveCount(0);
       await expect(page.locator("section.t-fb-entry").getByRole("link", { name: "לעריכת התשובות" })).toHaveAttribute("href", "/feedback");
       await page.locator("section.t-fb-entry").scrollIntoViewIfNeeded();
       await shotTo(page, "today-tile-done", width);

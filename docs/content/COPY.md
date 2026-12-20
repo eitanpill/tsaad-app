@@ -726,6 +726,11 @@
 | `feedback.tile.doneHeading` | תודה שסיפרתם |  |
 | `feedback.tile.doneBody` | התשובות שלכם אצלי. |  |
 | `feedback.tile.doneCta` | לעריכת התשובות |  |
+| `feedback.popup.eyebrow` | 14 ימים של צעדים קטנים |  |
+| `feedback.popup.heading` | איזה כיף שהייתם איתי |  |
+| `feedback.popup.body` | לפני שממשיכים, חשוב לי מאוד לשמוע איך היה לכם. זה לוקח 2–3 דקות, וזה עוזר לי לבנות את הסבב הבא. |  |
+| `feedback.popup.cta` | למלא את השאלון |  |
+| `feedback.popup.later` | אחר כך |  |
 
 ## intro
 
@@ -1304,4 +1309,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1124 מחרוזות.
+סך הכול 1129 מחרוזות.
