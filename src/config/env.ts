@@ -261,7 +261,19 @@ export type CohortVideoKey = `BUNNY_${"VIDEO" | "SHORT_VIDEO" | "MEDITATION_VIDE
 
 const cohortVideoList = z.string().regex(/^([A-Za-z0-9_-]*,){0,13}[A-Za-z0-9_-]*$/, "up to 14 comma-separated ids (or none)");
 
-export type Env = z.infer<typeof envSchema> & { [K in CohortLiveKey | CohortVideoKey]?: string };
+/**
+ * קישור קבוצת הווטסאפ לפי מחזור: COMMUNITY_GROUP_URL_20270111 (הסיומת = תאריך התחלת המחזור YYYYMMDD).
+ * רק https://chat.whatsapp.com/... ; ערך אחר זורק ב־parseEnv ונחשב "לא מוגדר" ב־parseEnvLenient (ואז הכפתור מוסתר).
+ */
+export const COHORT_GROUP_KEY = /^COMMUNITY_GROUP_URL_\d{8}$/;
+
+export type CohortGroupKey = `COMMUNITY_GROUP_URL_${string}`;
+
+const whatsappGroupUrl = z
+  .url()
+  .refine((u) => /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+(\?[A-Za-z0-9=_&-]*)?$/.test(u), "expected https://chat.whatsapp.com/ invite URL");
+
+export type Env = z.infer<typeof envSchema> & { [K in CohortLiveKey | CohortVideoKey | CohortGroupKey]?: string };
 
 /** הסכמה הבסיסית, מורחבת במפתחות הלייב של מחזורים שנמצאו במקור הסביבה. */
 function schemaFor(source: Record<string, string | undefined>) {
@@ -270,6 +282,7 @@ function schemaFor(source: Record<string, string | undefined>) {
     const m = COHORT_LIVE_KEY.exec(key);
     if (m) extra[key] = optional(m[1] === "TIME" ? hhmm : httpsUrl);
     else if (COHORT_VIDEO_KEY.test(key)) extra[key] = optional(cohortVideoList);
+    else if (COHORT_GROUP_KEY.test(key)) extra[key] = optional(whatsappGroupUrl);
   }
   return Object.keys(extra).length ? envSchema.extend(extra) : envSchema;
 }

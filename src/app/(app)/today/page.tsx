@@ -20,6 +20,7 @@ import { actionKey, greetingKey, nextBoundary, todayModel } from "@/lib/today/vi
 import { stepsFor, unlockInstant } from "@/lib/days";
 import { diffDays, localDate } from "@/lib/time/zone";
 import { getLiveInputs } from "@/lib/live/config";
+import { groupUrlFor } from "@/lib/group/config";
 import { liveDate, liveSession, nextLiveChange } from "@/lib/live/model";
 import { getOfferModel } from "@/lib/offer/config";
 import { OfferEntry } from "./OfferEntry";
@@ -55,6 +56,7 @@ export default async function TodayPage() {
         opening={opening}
         openingIsToday={openingIsToday}
         timeZone={cfg.timeZone}
+        groupUrl={groupUrlFor(cfg.env, cohortStart)}
       />
     );
   }
@@ -129,6 +131,7 @@ export default async function TodayPage() {
     <>
       <TodayBoard
         schedule={schedule}
+        groupUrl={groupUrlFor(cfg.env, cohortStart)}
         nowIso={now.toISOString()}
         completions={completions}
         phase={model.phase}
