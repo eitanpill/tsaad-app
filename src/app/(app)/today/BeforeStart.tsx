@@ -31,6 +31,7 @@ export function BeforeStart({
   opening,
   openingIsToday,
   timeZone,
+  groupUrl,
 }: {
   startDate: string | undefined;
   daysUntil: number | null;
@@ -40,6 +41,8 @@ export function BeforeStart({
   /** היום הקלנדרי הוא יום המפגש: הכרטיס מודגש ועולה מיד אחרי הכותרת. */
   openingIsToday: boolean;
   timeZone: string;
+  /** קבוצת הווטסאפ של המחזור; null = אין, והאריח לא מוצג. */
+  groupUrl: string | null;
 }) {
   const B = copy.before;
   const times = timeTokens();
@@ -120,7 +123,7 @@ export function BeforeStart({
 
       {openingIsToday ? liveCard : null}
 
-      <GroupJoin />
+      <GroupJoin url={groupUrl} />
 
       {count ? (
         <section className="t t--half t-count ar-cup" aria-label={daysUntil !== null && daysUntil > 1 ? `${daysUntil} ${B.days}` : undefined}>

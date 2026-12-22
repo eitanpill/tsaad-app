@@ -1,5 +1,4 @@
 import { copy } from "@/content/copy.he";
-import { COMMUNITY_GROUP_URL } from "@/content/social";
 
 /** בועת שיחה בקו של שאר האייקונים (לא הלוגו של ווטסאפ). */
 const ChatIcon = () => (
@@ -12,14 +11,16 @@ const ChatIcon = () => (
 /**
  * אריח ההצטרפות לקבוצת הווטסאפ של האתגר. מוצג לכל משתתף רשום בכל שלב (לפני ההתחלה, בזמן האתגר ואחריו).
  * הקישור נפתח בחלון חדש; ההודעה על כך נקראת בשם הנגיש של הכפתור.
+ * url הוא הקבוצה של המחזור של המשתמש (groupUrlFor); null = למחזור אין קבוצה, והאריח לא מוצג.
  */
-export function GroupJoin() {
+export function GroupJoin({ url }: { url: string | null }) {
+  if (!url) return null;
   const G = copy.group;
   return (
     <section className="t t-group ar-group" aria-labelledby="group-h" data-testid="group-join">
       <h2 id="group-h">{G.title}</h2>
       <p>{G.body}</p>
-      <a className="btn-group" href={COMMUNITY_GROUP_URL} target="_blank" rel="noopener noreferrer">
+      <a className="btn-group" href={url} target="_blank" rel="noopener noreferrer">
         <ChatIcon />
         <span>
           {G.cta}

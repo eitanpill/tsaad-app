@@ -36,6 +36,8 @@ import { HabitWhy } from "../_components/HabitWhy";
 
 export type BoardProps = {
   schedule: Schedule;
+  /** קבוצת הווטסאפ של המחזור; null = אין, והאריח לא מוצג. */
+  groupUrl: string | null;
   nowIso: string;
   /** "יום:פעולה" לכל מה שסומן. */
   completions: string[];
@@ -238,7 +240,7 @@ export function TodayBoard(p: BoardProps) {
 
       {p.top}
 
-      <GroupJoin />
+      <GroupJoin url={p.groupUrl} />
 
       {finished || ended ? (
         <div className="finish-wrap">
