@@ -26,8 +26,9 @@ describe.skipIf(!runIntegration)("toggleActionCore (integration)", () => {
       .returning();
     return u.id;
   };
-  const toggle = (userId: string, day: unknown, action: unknown, now = NOON4, desired?: boolean) =>
-    toggleActionCore(db, { userId, day, action, now, schedule, desired });
+  // the test cohort starts 2026-12-01: the December 2026 live-day structure (live counts two steps)
+  const toggle = (userId: string, day: unknown, action: unknown, now = NOON4, desired?: boolean, cohortStart: string | null = "2026-12-01") =>
+    toggleActionCore(db, { userId, day, action, now, schedule, desired, cohortStart });
   const outbox = async () =>
     rowsOf<{ n: number }>(await db.execute(sql`select count(*)::int as n from sync_outbox`))[0].n;
 
@@ -109,6 +110,16 @@ describe.skipIf(!runIntegration)("toggleActionCore (integration)", () => {
       expect(await toggle(u, 0, action, at("2026-11-30T19:30:00+02:00"))).toEqual({ ok: false, error: "invalid" });
     }
     expect(await listCompletions(db, u)).toEqual([{ day: 7, action: "live" }, { day: 7, action: "habit" }].map((x) => expect.objectContaining(x)));
+  });
+
+  it("from January 2027 the live day is habit + recorded movement + live, one step each; meditate is refused", async () => {
+    const u = await mkUser();
+    const d7 = at("2026-12-07T10:00:00+02:00");
+    const jan = "2027-01-11";
+    expect(await toggle(u, 7, "live", d7, undefined, jan)).toMatchObject({ ok: true, steps: 1 });
+    expect(await toggle(u, 7, "move", d7, undefined, jan)).toMatchObject({ ok: true, steps: 2 });
+    expect(await toggle(u, 7, "habit", d7, undefined, jan)).toMatchObject({ ok: true, steps: 3 });
+    expect(await toggle(u, 7, "meditate", d7, undefined, jan)).toEqual({ ok: false, error: "invalid" });
   });
 
   it("rejects malformed input", async () => {

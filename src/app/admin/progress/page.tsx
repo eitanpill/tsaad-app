@@ -263,7 +263,7 @@ function DayTable({ r, openDays }: { r: ProgressRow; openDays: number }) {
         </thead>
         <tbody>
           {days.map((d) => {
-            const valid = actionsForDay(d.day);
+            const valid = actionsForDay(d.day, r.startDate);
             return (
               <tr key={d.day}>
                 <th scope="row">{d.day}</th>

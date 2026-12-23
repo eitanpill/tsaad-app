@@ -62,7 +62,8 @@ describe.skipIf(!runIntegration)("habit checklist (integration)", () => {
       await ins(14, "habit");
       await expect(ins(14, "live")).rejects.toThrow();
       await ins(7, "live");
-      await expect(ins(7, "move")).rejects.toThrow();
+      await ins(7, "move"); // January 2027: recorded movement on the live day
+      await expect(ins(7, "meditate")).rejects.toThrow();
       await expect(ins(3, "live")).rejects.toThrow();
     });
     it("is unique per user, day and habit", async () => {
@@ -167,7 +168,7 @@ describe.skipIf(!runIntegration)("habit checklist (integration)", () => {
       expect(await isHabitStepDone(db, u, 4)).toBe(true);
       const comps = await listCompletions(db, u);
       expect(comps).toEqual([{ day: 4, action: "habit" }]);
-      expect(stepsFor(4, comps.map((c) => c.action))).toBe(1);
+      expect(stepsFor(4, comps.map((c) => c.action), undefined)).toBe(1);
       expect(await listHabitChecks(db, u)).toEqual([]); // no second copy
       expect(await outbox()).toBe(1);
       expect(await habit(u, 4, 4)).toMatchObject({ ok: true, checked: false });
@@ -204,7 +205,7 @@ describe.skipIf(!runIntegration)("habit checklist (integration)", () => {
       const rows = await listCompletions(db, u);
       expect(rows).toEqual([]);
       const stepsByDay: Record<number, number> = {};
-      for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action));
+      for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action), undefined);
       expect(computeProgress(stepsByDay, NOON4, schedule).counted).toBe(0);
     });
     it("a day counts with just the new habit, whatever the older ones are", async () => {
@@ -212,7 +213,7 @@ describe.skipIf(!runIntegration)("habit checklist (integration)", () => {
       await habit(u, 4, 4);
       const rows = await listCompletions(db, u);
       const stepsByDay: Record<number, number> = {};
-      for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action));
+      for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action), undefined);
       expect(computeProgress(stepsByDay, NOON4, schedule).counted).toBe(1);
     });
   });

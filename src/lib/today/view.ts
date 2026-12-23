@@ -53,8 +53,8 @@ export function todayModel(now: Date, schedule: Schedule | null): TodayModel {
 
 export const actionKey = (day: number, action: Action) => `${day}:${action}`;
 
-export function doneActionsFor(keys: Iterable<string>, day: number): Action[] {
-  const valid = new Set<string>(actionsForDay(day));
+export function doneActionsFor(keys: Iterable<string>, day: number, cohortStart: string | null | undefined): Action[] {
+  const valid = new Set<string>(actionsForDay(day, cohortStart));
   const out: Action[] = [];
   for (const k of keys) {
     const [d, a] = k.split(":");

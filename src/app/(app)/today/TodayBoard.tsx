@@ -7,6 +7,7 @@ import { copy } from "@/content/copy.he";
 import { SunDoodle } from "@/components/Doodles";
 import {
   actionsForDay,
+  recordedMovementOnLiveDay,
   computeProgress,
   cupLevel,
   dayCounts,
@@ -36,6 +37,8 @@ import { HabitWhy } from "../_components/HabitWhy";
 
 export type BoardProps = {
   schedule: Schedule;
+  /** תחילת המחזור של המשתמש (users.start_date): קובע את מבנה יום הלייב (lib/days/cup.ts). */
+  cohortStart: string | null;
   /** קבוצת הווטסאפ של המחזור; null = אין, והאריח לא מוצג. */
   groupUrl: string | null;
   nowIso: string;
@@ -126,9 +129,9 @@ export function TodayBoard(p: BoardProps) {
 
   const stepsByDay = useMemo(() => {
     const out: Record<number, number> = {};
-    for (let d = 1; d <= p.schedule.totalDays; d++) out[d] = stepsFor(d, doneActionsFor(optimistic, d));
+    for (let d = 1; d <= p.schedule.totalDays; d++) out[d] = stepsFor(d, doneActionsFor(optimistic, d, p.cohortStart), p.cohortStart);
     return out;
-  }, [optimistic, p.schedule.totalDays]);
+  }, [optimistic, p.schedule.totalDays, p.cohortStart]);
 
   const progress = computeProgress(stepsByDay, now, p.schedule);
   const todaySteps = p.day ? stepsByDay[p.day] : 0;
@@ -138,8 +141,8 @@ export function TodayBoard(p: BoardProps) {
     const key = actionKey(day, action);
     const before = stepsByDay[day];
     // מה יקרה במילוי: כוס שהתמלאה זה עתה, ו"נספרו 12 ימים" שהושלמו זה עתה (רק מסימון, לא מביטול).
-    const doneNow = doneActionsFor(optimistic, day);
-    const after = stepsFor(day, to ? [...doneNow, action] : doneNow.filter((a) => a !== action));
+    const doneNow = doneActionsFor(optimistic, day, p.cohortStart);
+    const after = stepsFor(day, to ? [...doneNow, action] : doneNow.filter((a) => a !== action), p.cohortStart);
     const fills = to && cupLevel(before) !== "full" && cupLevel(after) === "full";
     const completes = to && !progress.completed && !dayCounts(before) && dayCounts(after) && progress.counted + 1 >= CHALLENGE.daysToComplete;
     startTransition(async () => {
@@ -188,7 +191,9 @@ export function TodayBoard(p: BoardProps) {
   const stepsText = level === "empty" ? copy.today.cup.empty : level === "half" ? copy.today.cup.one : level === "three_quarters" ? copy.today.cup.two : copy.today.cup.three;
   const cupLabel = copy.a11y.cup[level === "empty" ? "empty" : level === "half" ? "one" : level === "three_quarters" ? "two" : "three"];
 
-  const actions = p.day ? actionsForDay(p.day) : [];
+  const actions = p.day ? actionsForDay(p.day, p.cohortStart) : [];
+  // יום לייב במבנה של דצמבר 2026 (לייב בבוקר במקום תנועה ומדיטציה). מינואר 2027 התנועה בסרטון והלייב בערב.
+  const liveMorning = p.live && !recordedMovementOnLiveDay(p.cohortStart);
   // בטבעת: "ימים נספרו" ושורת ספירה קצרה בלבד (עד 3 שורות, כמו בעיצוב). הודעה ארוכה עוברת לאריח משלה.
   // אחרי סוף האתגר אין "אפשר להמשיך": רק "האתגר הושלם" אם הושלם.
   const ended = p.phase === "ended";
@@ -267,8 +272,8 @@ export function TodayBoard(p: BoardProps) {
           ) : (
             <div ref={yestGroup} id={`${yestId}-g`} className="grp" role="group" aria-label={fill(copy.today.yesterdayDayLabel, { n: p.yesterday })}>
               <span className="grp-label">{fill(copy.common.dayLabel, { n: p.yesterday })}</span>
-              {actionsForDay(p.yesterday).map((a, i) => (
-                <ActionButton key={a} day={p.yesterday!} action={a} title={actionTitle(p.titles[p.yesterday!], a)} detail={actionDetail(p.titles[p.yesterday!], a)} pressed={optimistic.includes(actionKey(p.yesterday!, a))} onToggle={toggle} wide={i === 0 || a === "live"} />
+              {actionsForDay(p.yesterday, p.cohortStart).map((a, i, arr) => (
+                <ActionButton key={a} day={p.yesterday!} action={a} title={actionTitle(p.titles[p.yesterday!], a)} detail={actionDetail(p.titles[p.yesterday!], a)} pressed={optimistic.includes(actionKey(p.yesterday!, a))} onToggle={toggle} wide={i === 0 || a === "live" || arr.includes("live")} />
               ))}
             </div>
           )}
@@ -277,13 +282,15 @@ export function TodayBoard(p: BoardProps) {
 
       {p.day ? (
         <div className="ar-video">
-          {p.live && !p.videoAvailableLong && !p.videoAvailableShort ? (
+          {liveMorning && !p.videoAvailableLong && !p.videoAvailableShort ? (
             <LiveDayTile />
           ) : (
-            <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} liveRecording={p.live} />
+            <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} liveRecording={liveMorning} />
           )}
-          {p.audioAvailable || p.meditationVideoAvailable || actionsForDay(p.day).includes("meditate") ? (
+          {p.audioAvailable || p.meditationVideoAvailable || actions.includes("meditate") ? (
             <MeditationTile day={p.day} videoAvailable={p.meditationVideoAvailable} audioAvailable={p.audioAvailable} transcript={p.audioTranscript} poster={p.meditationPoster} />
+          ) : p.live && !liveMorning ? (
+            <LiveDayTile variant="evening" />
           ) : null}
         </div>
       ) : null}
@@ -329,11 +336,11 @@ export function TodayBoard(p: BoardProps) {
             <p className="act-hint">{p.live ? copy.today.marksLeadLive : copy.today.marksLead}</p>
           </div>
           <div className="act-grid">
-            {actions.map((a, i) => (
-              <ActionButton key={a} day={p.day!} action={a} title={actionTitle(p.titles[p.day!], a)} detail={actionDetail(p.titles[p.day!], a)} pressed={optimistic.includes(actionKey(p.day!, a))} onToggle={toggle} wide={i === 0 || a === "live"} />
+            {actions.map((a, i, arr) => (
+              <ActionButton key={a} day={p.day!} action={a} title={actionTitle(p.titles[p.day!], a)} detail={actionDetail(p.titles[p.day!], a)} pressed={optimistic.includes(actionKey(p.day!, a))} onToggle={toggle} wide={i === 0 || a === "live" || arr.includes("live")} />
             ))}
           </div>
-          <p className="act-hint">{p.live ? copy.today.cupExplainLive : copy.today.cupExplain}</p>
+          <p className="act-hint">{liveMorning ? copy.today.cupExplainLive : p.live ? copy.today.cupExplainLiveEvening : copy.today.cupExplain}</p>
         </section>
       ) : null}
 

@@ -5,7 +5,7 @@ import { getConfig } from "@/config";
 import { copy } from "@/content/copy.he";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth/dal";
-import { actionsForDay, isLiveDay, stepsFor, type Action } from "@/lib/days";
+import { actionsForDay, isLiveDay, recordedMovementOnLiveDay, stepsFor, type Action } from "@/lib/days";
 import { fill } from "@/lib/format";
 import { dayScreen, parseDayParam } from "@/lib/path/view";
 import { getAppClock } from "@/lib/preview/context";
@@ -53,8 +53,8 @@ export default async function DayPage({ params }: Props) {
 
   // הסימונים של היום הזה בלבד; לימים נעולים אין סימונים ממילא.
   const doneRaw = schedule ? await listDayCompletions(getDb(), user.userId, n) : [];
-  const done: Action[] = doneRaw.filter((a) => actionsForDay(n).includes(a));
-  const screen = dayScreen(n, now, schedule, stepsFor(n, done));
+  const done: Action[] = doneRaw.filter((a) => actionsForDay(n, cohortStart).includes(a));
+  const screen = dayScreen(n, now, schedule, stepsFor(n, done, cohortStart));
 
   if (screen.kind === "today") redirect("/today");
 
@@ -83,6 +83,8 @@ export default async function DayPage({ params }: Props) {
   const availableShort = hasVideo(n, getVideoConfig(cfg.env, undefined, cohortStart), "short");
   const audioAvailable = hasAudio(n, getAudioConfig(cfg.env));
   const meditationVideo = hasVideo(n, getVideoConfig(cfg.env, undefined, cohortStart), "meditation");
+  // יום לייב במבנה של דצמבר 2026 (לייב בבוקר, הסרטון הוא הקלטת הלייב). מינואר 2027 התנועה בסרטון והלייב בערב.
+  const liveMorning = isLiveDay(n) && !recordedMovementOnLiveDay(cohortStart);
   // "ההרגלים שלי" של היום הזה (1..n; כולם כבר נפתחו). אתמול ניתן לעריכה עד חצות; ישן יותר לקריאה בלבד.
   const habitRows = getHabitList(n).map(({ habitDay, title }) => ({ habitDay, title }));
   const olderChecked = await listDayHabitChecks(getDb(), user.userId, n);
@@ -96,20 +98,22 @@ export default async function DayPage({ params }: Props) {
         <HabitWhy why={dayNote(n).why} />
       </section>
 
-      {isLiveDay(n) && !availableLong && !availableShort ? (
+      {liveMorning && !availableLong && !availableShort ? (
         <LiveDayTile />
       ) : (
         <VideoTile
           day={n}
           availableLong={availableLong}
           availableShort={availableShort}
-          title={fill(isLiveDay(n) ? copy.day.liveRecordingTitle : copy.day.videoTitle, { n })}
+          title={fill(liveMorning ? copy.day.liveRecordingTitle : copy.day.videoTitle, { n })}
           forceChoice={previewDay !== null}
-          liveRecording={isLiveDay(n)}
+          liveRecording={liveMorning}
         />
       )}
-      {audioAvailable || meditationVideo || actionsForDay(n).includes("meditate") ? (
+      {audioAvailable || meditationVideo || actionsForDay(n, cohortStart).includes("meditate") ? (
         <MeditationTile day={n} videoAvailable={meditationVideo} audioAvailable={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} />
+      ) : isLiveDay(n) && !liveMorning ? (
+        <LiveDayTile variant="evening" />
       ) : null}
 
       {screen.markable ? (
@@ -120,6 +124,7 @@ export default async function DayPage({ params }: Props) {
           heading={fill(copy.today.yesterdayDayLabel, { n })}
           habits={habitRows}
           olderChecked={olderChecked}
+          cohortStart={cohortStart ?? null}
         />
       ) : (
         <>
@@ -128,7 +133,7 @@ export default async function DayPage({ params }: Props) {
               {fill(copy.today.yesterdayDayLabel, { n })}
             </h2>
             <ul className="ro-list">
-              {actionsForDay(n).map((a) => {
+              {actionsForDay(n, cohortStart).map((a) => {
                 const marked = done.includes(a);
                 return (
                   <li key={a} className="ro-item" data-marked={marked}>
