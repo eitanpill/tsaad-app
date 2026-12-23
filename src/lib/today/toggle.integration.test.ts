@@ -135,7 +135,7 @@ describe.skipIf(!runIntegration)("toggleActionCore (integration)", () => {
 
   it("without a configured start date nothing can be marked", async () => {
     const u = await mkUser();
-    expect(await toggleActionCore(db, { userId: u, day: 1, action: "habit", now: NOON4, schedule: null })).toEqual({
+    expect(await toggleActionCore(db, { userId: u, day: 1, action: "habit", now: NOON4, schedule: null, cohortStart: undefined })).toEqual({
       ok: false,
       error: "locked",
     });
@@ -194,7 +194,7 @@ describe.skipIf(!runIntegration)("toggleActionCore (integration)", () => {
   });
   it("syncTracker: false (owner day preview) saves the mark but queues nothing for GHL", async () => {
     const u = await mkUser();
-    const r = await toggleActionCore(db, { userId: u, day: 4, action: "habit", now: NOON4, schedule, desired: true, syncTracker: false });
+    const r = await toggleActionCore(db, { userId: u, day: 4, action: "habit", now: NOON4, schedule, desired: true, syncTracker: false, cohortStart: undefined });
     expect(r).toMatchObject({ ok: true, done: true, changed: true });
     expect(rowsOf<{ n: number }>(await db.execute(sql`select count(*)::int as n from sync_outbox where user_id = ${u}`))[0].n).toBe(0);
   });

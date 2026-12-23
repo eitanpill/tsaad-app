@@ -1,2 +1,2 @@
 ALTER TABLE "action_completions" DROP CONSTRAINT "action_completions_action_day";--> statement-breakpoint
-ALTER TABLE "action_completions" ADD CONSTRAINT "action_completions_action_day" CHECK ("action_completions"."action" in ('habit','move') or ("action_completions"."action" = 'live') = ("action_completions"."day" = 7));
+ALTER TABLE "action_completions" ADD CONSTRAINT "action_completions_action_day" CHECK ("action_completions"."action" in ('habit','move') or ("action_completions"."action" = 'live') = ("action_completions"."day" = 7)) NOT VALID;

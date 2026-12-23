@@ -287,10 +287,10 @@ export function TodayBoard(p: BoardProps) {
           ) : (
             <VideoTile day={p.day} availableLong={p.videoAvailableLong} availableShort={p.videoAvailableShort} poster={p.poster} forceChoice={p.previewing} liveRecording={liveMorning} />
           )}
+          {/* מינואר 2027: ביום הלייב אריח "לייב בערב" תמיד; אריח המדיטציה רק אם הוגדר לו תוכן (למשל הקלטת הלייב). */}
+          {p.live && !liveMorning ? <LiveDayTile variant="evening" /> : null}
           {p.audioAvailable || p.meditationVideoAvailable || actions.includes("meditate") ? (
             <MeditationTile day={p.day} videoAvailable={p.meditationVideoAvailable} audioAvailable={p.audioAvailable} transcript={p.audioTranscript} poster={p.meditationPoster} />
-          ) : p.live && !liveMorning ? (
-            <LiveDayTile variant="evening" />
           ) : null}
         </div>
       ) : null}

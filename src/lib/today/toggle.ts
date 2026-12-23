@@ -51,7 +51,7 @@ export async function toggleActionCore(
     now: Date;
     schedule: Schedule | null;
     /** תחילת המחזור של המשתמש (users.start_date): קובע את מבנה יום הלייב (ראו recordedMovementOnLiveDay). בלי ערך: המבנה הנוכחי. */
-    cohortStart?: string | null;
+    cohortStart: string | null | undefined;
     /** false: no tracker-sync row (an owner's day preview must never reach a real GHL contact). Default true. */
     syncTracker?: boolean;
   },

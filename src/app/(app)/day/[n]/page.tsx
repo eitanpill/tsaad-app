@@ -110,10 +110,9 @@ export default async function DayPage({ params }: Props) {
           liveRecording={liveMorning}
         />
       )}
+      {isLiveDay(n) && !liveMorning ? <LiveDayTile variant="evening" /> : null}
       {audioAvailable || meditationVideo || actionsForDay(n, cohortStart).includes("meditate") ? (
         <MeditationTile day={n} videoAvailable={meditationVideo} audioAvailable={audioAvailable} transcript={MEDITATION_TRANSCRIPTS[n]?.lines} />
-      ) : isLiveDay(n) && !liveMorning ? (
-        <LiveDayTile variant="evening" />
       ) : null}
 
       {screen.markable ? (
