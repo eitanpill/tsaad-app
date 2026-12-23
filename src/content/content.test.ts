@@ -136,7 +136,7 @@ describe("days", () => {
 
   it("matches Avital's final scripts (2026-11-23) for a few anchor days", () => {
     expect(DAYS[0].habit.title).toBe("כוס מים חמימים עם לימון כשקמים");
-    expect(DAYS[0].movement.title).toBe("איפוס לכל הגוף בעמידה");
+    expect(DAYS[0].movement.title).toBe("איפוס לכל הגוף בשכיבה");
     expect(DAYS[3].habit.title).toBe("5 דקות של אמבטיית שמש");
     expect(DAYS[3].movement.title).toBe("חיזוק פלג גוף תחתון");
     expect(DAYS[3].meditation.title).toBe("4 דקות של הקשבה לצלילים סביבנו");
