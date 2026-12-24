@@ -866,9 +866,11 @@
 | `landing.includes.heading` | מה מקבלים |  |
 | `landing.includes.lead` | יוגה, חיזוק ליבה, תנועה דינמית, כוח וגמישות, מכל עולמות התנועה והכושר. כל בוקר נראה קצת אחרת. |  |
 | `landing.includes.items.0` | תרגול ממני בכל בוקר, בשתי גרסאות: קצרה של כ־5 דקות וארוכה של כ־15 דקות |  |
-| `landing.includes.items.1` | שני מפגשי לייב איתי |  |
-| `landing.includes.items.2` | תזכורת בבוקר ותזכורת בערב |  |
-| `landing.includes.items.3` | אפליקציה אישית עם שביל של 14 ימים |  |
+| `landing.includes.items.1` | הרגל אחד קטן לכל יום |  |
+| `landing.includes.items.2` | מדיטציה מוקלטת, מ־3 דקות ביום הראשון עד 14 ביום האחרון |  |
+| `landing.includes.items.3` | שני מפגשי לייב איתי |  |
+| `landing.includes.items.4` | תזכורת בבוקר ותזכורת בערב |  |
+| `landing.includes.items.5` | אפליקציה אישית עם שביל של 14 ימים |  |
 | `landing.includes.shotAlt` | צילום מסך מאפליקציית האתגר: מסך הבוקר של יום 4, עם השביל של 14 הימים והתרגול של היום |  |
 | `landing.lives.heading` | שני מפגשי לייב איתי |  |
 | `landing.lives.day0` | מפגש פתיחה | חדש. מציין המקום [LIVE_DAY0_TIME] מוחלף מהקונפיג (LIVE_TIME_DAY0); בלי שעה מוצג live.timeTba. |
@@ -1309,4 +1311,4 @@
 - התקנה באנדרואיד (install.android, בנוסח מותנה).
 - קישור הלייב מופיע שעה לפני המפגש (live).
 
-סך הכול 1129 מחרוזות.
+סך הכול 1131 מחרוזות.
