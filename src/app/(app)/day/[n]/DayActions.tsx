@@ -27,6 +27,7 @@ export function DayActions({
   heading,
   habits,
   olderChecked,
+  cohortStart,
 }: {
   day: number;
   titles: DayTitles;
@@ -34,6 +35,8 @@ export function DayActions({
   heading: string;
   habits: HabitRow[];
   olderChecked: number[];
+  /** תחילת המחזור (users.start_date): קובע את מבנה יום הלייב. */
+  cohortStart: string | null;
 }) {
   const initial = useMemo(() => done.map((a) => actionKey(day, a)), [done, day]);
   const [saved, setSaved] = useState<string[]>(initial);
@@ -73,7 +76,7 @@ export function DayActions({
         </h2>
         <p className="act-hint">{fill(copy.today.marksLeadDay, { n: day })}</p>
         <div className="act-grid">
-        {actionsForDay(day).map((a, i) => (
+        {actionsForDay(day, cohortStart).map((a, i, arr) => (
           <ActionButton
             key={a}
             day={day}
@@ -81,7 +84,7 @@ export function DayActions({
             title={actionTitle(titles, a)}
             detail={actionDetail(titles, a)}
             pressed={optimistic.includes(actionKey(day, a))}
-            wide={i === 0 || a === "live"}
+            wide={i === 0 || a === "live" || arr.includes("live")}
             onToggle={(_, action) => setAction(action, !optimistic.includes(actionKey(day, action)))}
           />
         ))}

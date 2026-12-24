@@ -187,6 +187,35 @@ test.describe("states (axe, copy, server clock)", () => {
     await ctx.close();
   });
 
+  test("live day 7 from January 2027: habit + recorded movement + evening live, one step each, axe", async ({ browser }) => {
+    // a January-structure cohort: day 7 of a challenge that starts 2027-01-04 is 2027-01-10
+    await pool.query("update users set start_date = '2027-01-04' where id = $1", [userId]);
+    try {
+      await seed([]);
+      const { ctx, page } = await open(browser, "2027-01-10T10:00:00+02:00");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("היום יש מפגש לייב עם אביטל");
+      await expect(page.getByRole("button", { name: /^תנועה/ })).toHaveCount(1);
+      await expect(page.getByRole("button", { name: /^מדיטציה/ })).toHaveCount(0);
+      const tile = page.getByTestId("live-day-tile");
+      await expect(tile).toHaveAttribute("data-variant", "evening");
+      await expect(tile.getByRole("heading", { name: "בערב: לייב של שאלות ומדיטציה" })).toBeVisible();
+      await expect(page.getByText("היום יש שלוש פעולות: ההרגל, התנועה בסרטון והלייב בערב", { exact: false })).toBeVisible();
+      await axe(page);
+      await page.getByRole("button", { name: /^לייב עם אביטל/ }).click();
+      await expect(page.getByRole("img", { name: "הכוס של היום, חצי מלאה" })).toBeVisible();
+      await page.getByRole("button", { name: /^תנועה/ }).click();
+      await page.getByRole("button", { name: /^הרגל/ }).click();
+      await expect(page.getByRole("img", { name: "הכוס של היום, מלאה" })).toBeVisible();
+      await expect.poll(countRows).toBe(3);
+      await axe(page);
+      await shot(page, "today-day7-jan-full");
+      await ctx.close();
+    } finally {
+      await pool.query("update users set start_date = null where id = $1", [userId]);
+      await seed([]);
+    }
+  });
+
   test("yesterday prompt: mark until midnight, then it is rejected", async ({ browser }) => {
     await seed([[1, "habit"], [2, "habit"]]);
     const { ctx, page } = await open(browser, T.day4Late);

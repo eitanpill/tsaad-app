@@ -66,7 +66,7 @@ export default async function TodayPage() {
   const completions = rows.map((r) => actionKey(r.day, r.action));
   const day = model.day;
   const yesterday = model.yesterday;
-  const yesterdayDone = yesterday ? stepsFor(yesterday, rows.filter((r) => r.day === yesterday).map((r) => r.action)) : 0;
+  const yesterdayDone = yesterday ? stepsFor(yesterday, rows.filter((r) => r.day === yesterday).map((r) => r.action), cohortStart) : 0;
   const tz = schedule.timeZone;
   // "ההרגלים שלי": ההרגלים 1..היום (כולם כבר נפתחו) והישנים שסומנו היום.
   const habits = day !== null ? getHabitList(day).map(({ habitDay, title }) => ({ habitDay, title })) : [];
@@ -131,6 +131,7 @@ export default async function TodayPage() {
     <>
       <TodayBoard
         schedule={schedule}
+        cohortStart={cohortStart ?? null}
         groupUrl={groupUrlFor(cfg.env, cohortStart)}
         nowIso={now.toISOString()}
         completions={completions}

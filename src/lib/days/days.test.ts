@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  ACTIONS, actionsForDay, canMark, computeProgress, cupLevel, dayCounts, dayDate,
+  ACTIONS, actionsForDay, isActionValidForDay, recordedMovementOnLiveDay, canMark, computeProgress, cupLevel, dayCounts, dayDate,
   dayStatusAt, isDayUnlocked, makeSchedule, markDeadline, markState, registrationClosed, reminderDue,
   stepsFor, unlockedDays, unlockInstant,
 } from ".";
@@ -117,29 +117,47 @@ describe("marking rule: current day, yesterday until 24:00, older closed", () =>
 });
 
 describe("cup", () => {
-  it("normal day: habit/move/meditate, one step each", () => {
-    expect(actionsForDay(3)).toEqual(["habit", "move", "meditate"]);
-    expect(stepsFor(3, [])).toBe(0);
-    expect(stepsFor(3, ["habit"])).toBe(1);
-    expect(stepsFor(3, ["habit", "move"])).toBe(2);
-    expect(stepsFor(3, ["habit", "move", "meditate"])).toBe(3);
+  const JAN = "2027-01-11";
+  const DEC = "2026-12-07";
+  it("normal day: habit/move/meditate, one step each (both cohorts)", () => {
+    for (const c of [JAN, DEC, undefined]) {
+      expect(actionsForDay(3, c)).toEqual(["habit", "move", "meditate"]);
+      expect(stepsFor(3, [], c)).toBe(0);
+      expect(stepsFor(3, ["habit"], c)).toBe(1);
+      expect(stepsFor(3, ["habit", "move"], c)).toBe(2);
+      expect(stepsFor(3, ["habit", "move", "meditate"], c)).toBe(3);
+      expect(stepsFor(3, ["live"], c)).toBe(0); // live not valid on a normal day
+    }
   });
   it("day 14 is a recorded day (19.12.2026): habit, move and meditate, no live", () => {
-    expect(actionsForDay(14)).toEqual(["habit", "move", "meditate"]);
-    expect(stepsFor(14, ["live"])).toBe(0);
-  });
-  it("live day 7: habit + live, live counts as two", () => {
-    for (const d of [7]) {
-      expect(actionsForDay(d)).toEqual(["habit", "live"]);
-      expect(stepsFor(d, ["live"])).toBe(2);
-      expect(stepsFor(d, ["habit"])).toBe(1);
-      expect(stepsFor(d, ["habit", "live"])).toBe(3);
-      expect(stepsFor(d, ["move", "meditate"])).toBe(0); // not valid on live days
+    for (const c of [JAN, DEC]) {
+      expect(actionsForDay(14, c)).toEqual(["habit", "move", "meditate"]);
+      expect(stepsFor(14, ["live"], c)).toBe(0);
     }
-    expect(stepsFor(3, ["live"])).toBe(0); // live not valid on a normal day
+  });
+  it("December 2026 live day 7: habit + live, live counts as two", () => {
+    expect(recordedMovementOnLiveDay(DEC)).toBe(false);
+    expect(actionsForDay(7, DEC)).toEqual(["habit", "live"]);
+    expect(stepsFor(7, ["live"], DEC)).toBe(2);
+    expect(stepsFor(7, ["habit"], DEC)).toBe(1);
+    expect(stepsFor(7, ["habit", "live"], DEC)).toBe(3);
+    expect(stepsFor(7, ["move", "meditate"], DEC)).toBe(0); // not valid on the December live day
+  });
+  it("from January 2027 live day 7: habit + recorded movement + evening live (questions and meditation), one step each", () => {
+    for (const c of [JAN, "2027-01-01", "2027-03-01", undefined, null]) {
+      expect(recordedMovementOnLiveDay(c)).toBe(true);
+      expect(actionsForDay(7, c)).toEqual(["habit", "move", "live"]);
+      expect(stepsFor(7, ["live"], c)).toBe(1);
+      expect(stepsFor(7, ["habit", "live"], c)).toBe(2);
+      expect(stepsFor(7, ["habit", "move", "live"], c)).toBe(3);
+      expect(stepsFor(7, ["meditate"], c)).toBe(0); // the live replaces the meditation
+      expect(isActionValidForDay(7, "move", c)).toBe(true);
+      expect(isActionValidForDay(7, "meditate", c)).toBe(false);
+    }
+    expect(recordedMovementOnLiveDay("2026-12-31")).toBe(false);
   });
   it("ignores duplicates, caps at 3, maps to levels", () => {
-    expect(stepsFor(3, ["habit", "habit", "habit"])).toBe(1);
+    expect(stepsFor(3, ["habit", "habit", "habit"], undefined)).toBe(1);
     expect(["empty", "half", "three_quarters", "full"]).toEqual([0, 1, 2, 3].map(cupLevel));
     expect(cupLevel(9)).toBe("full");
     expect(cupLevel(-1)).toBe("empty");

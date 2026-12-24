@@ -34,7 +34,7 @@ export function isAction(v: unknown): v is Action {
 
 /**
  * סימון או ביטול סימון של פעולה אחת, לפי הכללים של השרת (בלי אמון בלקוח):
- *  - day ו־action חייבים להיות תקפים (יום 1..14; לייב רק בימי לייב, תנועה ומדיטציה רק בימים רגילים).
+ *  - day ו־action חייבים להיות תקפים (יום 1..14; לייב רק בימי לייב; ביום לייב אין מדיטציה, ותנועה רק במחזורים מינואר 2027).
  *  - יום שעוד לא נפתח: "locked". יום שנסגר (אחרי חצות של אתמול): "closed".
  *  - אידמפוטנטי: `desired` קובע את המצב הרצוי (ניסיון חוזר לא הופך את הסימון). בלי `desired`, הפעולה מתהפכת.
  *  - סימון: insert ... on conflict do nothing (יש unique על משתמש/יום/פעולה). ביטול: delete.
@@ -50,6 +50,8 @@ export async function toggleActionCore(
     desired?: boolean;
     now: Date;
     schedule: Schedule | null;
+    /** תחילת המחזור של המשתמש (users.start_date): קובע את מבנה יום הלייב (ראו recordedMovementOnLiveDay). בלי ערך: המבנה הנוכחי. */
+    cohortStart: string | null | undefined;
     /** false: no tracker-sync row (an owner's day preview must never reach a real GHL contact). Default true. */
     syncTracker?: boolean;
   },
@@ -60,7 +62,7 @@ export async function toggleActionCore(
   if (typeof day !== "number" || !Number.isInteger(day) || day < 1 || day > schedule.totalDays) {
     return { ok: false, error: "invalid" };
   }
-  if (!isAction(action) || !isActionValidForDay(day, action)) return { ok: false, error: "invalid" };
+  if (!isAction(action) || !isActionValidForDay(day, action, args.cohortStart)) return { ok: false, error: "invalid" };
 
   const state = markState(day, now, schedule);
   if (!state.ok) return { ok: false, error: state.reason };
@@ -96,7 +98,7 @@ export async function toggleActionCore(
       day,
       action,
       done: now2.includes(action),
-      steps: stepsFor(day, now2),
+      steps: stepsFor(day, now2, args.cohortStart),
       changed,
     };
   });
