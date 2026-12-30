@@ -8,7 +8,7 @@ describe("groupUrlFor", () => {
     expect(groupUrlFor({}, "2026-12-07")).toBe(COMMUNITY_GROUP_URL);
   });
   it("January cohort gets its own group, not December's", () => {
-    expect(groupUrlFor({}, "2027-01-11")).toBe("https://chat.whatsapp.com/JZ6dRVHlNfY6I7IpxBdhcp?s=cl&p=a&iam=2");
+    expect(groupUrlFor({}, "2027-01-11")).toBe("https://chat.whatsapp.com/Ggyhas32Dib2YrnyJ4jqJy?s=cl&p=a&iam=2");
     expect(groupUrlFor({}, "2027-01-11")).not.toBe(COMMUNITY_GROUP_URL);
   });
   it("a cohort with no group gets none", () => {

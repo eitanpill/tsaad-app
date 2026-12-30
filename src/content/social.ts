@@ -11,6 +11,6 @@ export const COMMUNITY_GROUP_URL = "https://chat.whatsapp.com/Ia9DGnLQGSAF4h4LcV
  */
 export const COHORT_GROUP_URLS: Readonly<Record<string, string>> = Object.freeze({
   "2026-12-07": COMMUNITY_GROUP_URL,
-  // מחזור 2 (ינואר): בדיוק הקישור שפיט שלח ב־23.12.
-  "2027-01-11": "https://chat.whatsapp.com/JZ6dRVHlNfY6I7IpxBdhcp?s=cl&p=a&iam=2",
+  // מחזור 2 (ינואר): בדיוק הקישור שפיט שלח ב־30.12 (הקודם אופס).
+  "2027-01-11": "https://chat.whatsapp.com/Ggyhas32Dib2YrnyJ4jqJy?s=cl&p=a&iam=2",
 });
