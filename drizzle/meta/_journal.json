@@ -169,6 +169,13 @@
       "when": 1797750315699,
       "tag": "0023_day14_recorded",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797999395987,
+      "tag": "0024_live_day_recorded_movement",
+      "breakpoints": true
     }
   ]
 }

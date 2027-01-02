@@ -43,6 +43,7 @@ export async function toggleAction(
       desired: typeof desired === "boolean" ? desired : undefined,
       now: clock.now,
       schedule: clock.schedule,
+      cohortStart: clock.cohortStart,
       // marks made in an owner's day preview stay in the app: never queued for the GHL tracker
       syncTracker: clock.previewDay === null,
     });

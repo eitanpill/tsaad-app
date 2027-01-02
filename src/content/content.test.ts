@@ -122,11 +122,12 @@ describe("days", () => {
     });
   });
 
-  it("marks only day 7 as live (day 14 is recorded since 19.12.2026), with the title לייב for movement and meditation", () => {
+  it("marks only day 7 as live (day 14 is recorded since 19.12.2026), with a recorded movement and the meditation title לייב", () => {
     const live = DAYS.filter((d) => d.live).map((d) => d.day);
     expect(live).toEqual([7]);
     for (const d of DAYS.filter((x) => x.live)) {
-      expect(d.movement.title).toBe("לייב");
+      // מינואר 2027 התנועה של יום 7 מוקלטת (במחזור דצמבר 2026 אין ביום הזה תנועה).
+      expect(d.movement.title).toBe("תרגול תנועה מוקלט");
       expect(d.meditation.title).toBe("לייב");
     }
     for (const d of DAYS.filter((x) => !x.live)) {

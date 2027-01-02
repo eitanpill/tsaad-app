@@ -35,7 +35,7 @@ test.describe("live: before the window", () => {
     const { ctx, page } = await open(browser, s, T.day7Morning, "/live");
     const bodies = collectBodies(page);
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("חצי הדרך, יחד עם אביטל");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("חצי הדרך: שאלות ומדיטציה עם אביטל");
     await expect(page.locator(".lv-when time")).toContainText("20:00");
     await expect(page.locator(".lv-when time")).toHaveAttribute("datetime", "2026-12-07T18:00:00.000Z");
 
@@ -81,7 +81,7 @@ test.describe("live: before the window", () => {
     const items = page.locator(".lv-all li");
     await expect(items).toHaveCount(3);
     await expect(items.nth(0)).toContainText("מפגש פתיחה");
-    await expect(items.nth(1)).toContainText("חצי הדרך, יחד עם אביטל");
+    await expect(items.nth(1)).toContainText("חצי הדרך: שאלות ומדיטציה עם אביטל");
     await expect(items.nth(2)).toContainText("מפגש הסיום");
     // on this server day 0 has no time (to be announced); it is over because day 1 has opened
     await expect(items.nth(0).locator(".lv-all-state")).toHaveText("הסתיים");
@@ -239,7 +239,7 @@ test.describe("live: calendar file (.ics)", () => {
     const body = (await res.text()).replace(/\r\n /g, "");
     expect(body).toContain("BEGIN:VCALENDAR");
     expect(body).toContain("DTSTART:20261207T180000Z");
-    expect(body).toContain("SUMMARY:צעד קטן ביום: חצי הדרך\\, יחד עם אביטל");
+    expect(body).toContain("SUMMARY:צעד קטן ביום: חצי הדרך: שאלות ומדיטציה עם אביטל");
     expect(body).not.toContain("live.example.test");
     await ctx.close();
   });

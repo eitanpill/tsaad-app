@@ -39,8 +39,8 @@ export async function buildTrackerPayload(
   day: number,
 ): Promise<TrackerPayload | null> {
   assertDay(day, { totalDays: CHALLENGE.totalDays });
-  const user = rowsOf<{ ghl_contact_id: string | null; disabled_at: Date | string | null }>(
-    await db.execute(sql`select ghl_contact_id, disabled_at from users where id = ${userId}`),
+  const user = rowsOf<{ ghl_contact_id: string | null; disabled_at: Date | string | null; start_date: string | null }>(
+    await db.execute(sql`select ghl_contact_id, disabled_at, start_date from users where id = ${userId}`),
   )[0];
   if (!user?.ghl_contact_id || user.disabled_at) return null;
 
@@ -50,7 +50,7 @@ export async function buildTrackerPayload(
   const byDay = new Map<number, Action[]>();
   for (const c of completions) byDay.set(c.day, [...(byDay.get(c.day) ?? []), c.action]);
   let counted = 0;
-  for (const [d, actions] of byDay) if (dayCounts(stepsFor(d, actions))) counted++;
+  for (const [d, actions] of byDay) if (dayCounts(stepsFor(d, actions, user.start_date))) counted++;
 
   // נוכחות בלייב: מקור האמת היחיד הוא action_completions (פעולה "live", ימים 7 ו־14).
   // יש שורה = נכח/ה; אין שורה = עדיין לא סומן (null). אין ערך false: ביטול הסימון מוחק את השורה.

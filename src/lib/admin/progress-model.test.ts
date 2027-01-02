@@ -59,9 +59,23 @@ describe("progress groups", () => {
     expect(by.a.days[4].open).toBe(false);
   });
 
-  it("live day counts two steps", () => {
-    const [r] = buildProgressRows({ users: [u("x")], completions: [c("x", 7, "live")], habitChecks: [], currentDay: 7, adminUsernames: undefined });
+  it("December 2026 live day counts two steps", () => {
+    const [r] = buildProgressRows({ users: [u("x", { startDate: "2026-12-07" })], completions: [c("x", 7, "live")], habitChecks: [], currentDay: 7, adminUsernames: undefined });
     expect(r.days[6].steps).toBe(2);
+    expect(r.days[6].actions).toEqual(["live"]);
+    expect(r.liveCount).toBe(1);
+  });
+
+  it("from January 2027 the live day has recorded movement and the live counts one step", () => {
+    const [r] = buildProgressRows({
+      users: [u("x", { startDate: "2027-01-11" })],
+      completions: [c("x", 7, "live"), c("x", 7, "move")],
+      habitChecks: [],
+      currentDay: 7,
+      adminUsernames: undefined,
+    });
+    expect(r.days[6].steps).toBe(2);
+    expect(r.days[6].actions).toEqual(["move", "live"]);
     expect(r.liveCount).toBe(1);
   });
 

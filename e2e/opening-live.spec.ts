@@ -107,7 +107,7 @@ test.describe("/live lists the three sessions", () => {
     await expect(items.nth(0)).toHaveAttribute("aria-current", "step");
     await expect(items.nth(0).locator("time")).toContainText("19:00");
     await expect(items.nth(0).locator(".lv-all-state")).toHaveText("הקישור פתוח עכשיו");
-    await expect(items.nth(1)).toContainText("חצי הדרך, יחד עם אביטל");
+    await expect(items.nth(1)).toContainText("חצי הדרך: שאלות ומדיטציה עם אביטל");
     await expect(items.nth(1).locator("time")).toContainText("20:00");
     await expect(items.nth(1).locator(".lv-all-state")).toHaveText("בקרוב");
     await expect(items.nth(2).locator("time")).toContainText("20:00");
@@ -122,7 +122,7 @@ test.describe("/live lists the three sessions", () => {
   test("after day 0 passes, day 7 takes the focus and day 0 reads as ended", async ({ browser }) => {
     const { ctx, page } = await open(browser, s, T.day4Noon, "/live");
     await expect(page.locator('.lv-all li[data-day="0"] .lv-all-state')).toHaveText("הסתיים");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("חצי הדרך, יחד עם אביטל");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("חצי הדרך: שאלות ומדיטציה עם אביטל");
     await expect(page.getByRole("button", { name: "סימון: הייתי במפגש" })).toHaveCount(0); // day 7 not started, and day 0 never has one
     await ctx.close();
   });

@@ -175,10 +175,12 @@ export function buildProgressRows(args: {
     let lastMarkAt: Date | null = null;
     let olderHabitsTotal = 0;
     const count: Record<Action, number> = { habit: 0, move: 0, meditate: 0, live: 0 };
+    // מבנה יום הלייב לפי המחזור (null = המחזור הפתוח, כלומר המבנה הנוכחי).
+    const cohort = u.startDate;
     for (let day = 1; day <= total; day++) {
-      const valid = actionsForDay(day);
+      const valid = actionsForDay(day, cohort);
       const actions = valid.filter((a) => comps.some((c) => c.day === day && c.action === a));
-      const steps = stepsFor(day, actions);
+      const steps = stepsFor(day, actions, cohort);
       const oh = older.get(`${u.id}:${day}`) ?? 0;
       days.push({ day, open: day <= lastOpen, steps, actions, olderHabits: oh });
       olderHabitsTotal += oh;
