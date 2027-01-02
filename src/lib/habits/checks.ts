@@ -58,6 +58,8 @@ export async function toggleHabitCheckCore(
     desired?: boolean;
     now: Date;
     schedule: Schedule | null;
+    /** תחילת המחזור (users.start_date), מועבר לסימון שלב ה"הרגל". */
+    cohortStart: string | null | undefined;
     syncTracker?: boolean;
   },
 ): Promise<HabitToggleResult> {
@@ -83,6 +85,7 @@ export async function toggleHabitCheckCore(
       desired: args.desired,
       now,
       schedule,
+      cohortStart: args.cohortStart,
       syncTracker: args.syncTracker,
     });
     if (!r.ok) return { ok: false, error: r.error === "rate_limited" ? "forbidden" : r.error };

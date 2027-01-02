@@ -52,6 +52,7 @@ export async function toggleHabit(day: number, habitDay: number, desired?: boole
       desired: parsed.data.desired,
       now: clock.now,
       schedule: clock.schedule,
+      cohortStart: clock.cohortStart,
       // like toggleAction: a preview-day mark stays in the app and never reaches the GHL tracker
       syncTracker: clock.previewDay === null,
     });

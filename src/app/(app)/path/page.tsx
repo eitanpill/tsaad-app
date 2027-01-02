@@ -18,12 +18,12 @@ export const metadata: Metadata = { title: `${copy.nav.path} | ${copy.brand.name
 /** השביל: 14 אבנים לפי שעון השרת והסימונים של המשתמש. כל נתון נקרא בשרת; הלקוח מקבל רק מצב לכל אבן. */
 export default async function PathPage() {
   const user = await requireUser();
-  const { now, schedule } = await getAppClock();
+  const { now, schedule, cohortStart } = await getAppClock();
   const db = getDb();
   const rows = await listCompletions(db, user.userId);
   const habitRows = await listHabitChecks(db, user.userId);
   const stepsByDay: Record<number, number> = {};
-  for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action));
+  for (let d = 1; d <= 14; d++) stepsByDay[d] = stepsFor(d, rows.filter((r) => r.day === d).map((r) => r.action), cohortStart);
 
   const model = pathModel(now, schedule, stepsByDay);
   // "ההרגלים שלי": לכל יום שנפתח, כמה מההרגלים של אותו יום סומנו (ההרגל החדש = שלב ה"הרגל").
